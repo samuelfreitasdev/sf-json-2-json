@@ -1,0 +1,179 @@
+package br.com.sf.json2json.transformer.api.components.services
+
+import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.SourceTransform
+import br.com.sf.json2json.transformer.api.components.validation.ScalarTypeValidator
+import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
+import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
+import com.jayway.jsonpath.Configuration
+import com.jayway.jsonpath.DocumentContext
+import com.jayway.jsonpath.JsonPath
+import com.jayway.jsonpath.PathNotFoundException
+
+/** Handles extraction and processing of source values from JSON documents. */
+class SourceValueExtractor {
+
+    fun extractSourceValue(
+        pathMapping: PathMapping,
+        jsonContext: DocumentContext,
+        configuration: Configuration
+    ): SourceValueResult {
+        val srcPath = pathMapping.source
+        val additionalTransform = pathMapping.additionalTransform
+
+        validatePathMapping(pathMapping)
+
+        val constantSourceValue = additionalTransform?.constantSourceValue
+        val additionalSourcePath = additionalTransform?.sourcePath
+        val operator = additionalTransform?.operator
+
+        validateAdditionalTransform(
+            pathMapping,
+            additionalTransform,
+            constantSourceValue,
+            additionalSourcePath,
+            operator
+        )
+
+        return when {
+            isConstantValueMapping(srcPath, constantSourceValue, operator) -> {
+                SourceValueResult(constantSourceValue, true)
+            }
+            srcPath != null -> {
+                extractFromJsonPath(srcPath, jsonContext, configuration)
+            }
+            else -> SourceValueResult(null, false)
+        }
+    }
+
+    fun extractAdditionalSourceValue(
+        additionalTransform: SourceTransform?,
+        jsonContext: DocumentContext
+    ): Any? {
+        if (additionalTransform == null) return null
+
+        return when {
+            additionalTransform.constantSourceValue != null ->
+                additionalTransform.constantSourceValue
+            additionalTransform.sourcePath != null -> {
+                try {
+                    jsonContext.read<Any?>(JsonPath.compile(additionalTransform.sourcePath))
+                } catch (_: PathNotFoundException) {
+                    null // Ignore missing values in source document
+                }
+            }
+            else -> null
+        }
+    }
+
+    private fun validatePathMapping(pathMapping: PathMapping) {
+        val srcPath = pathMapping.source
+        val additionalTransform = pathMapping.additionalTransform
+        val target = pathMapping.target
+
+        if (srcPath == null && additionalTransform == null) {
+            throw TransformationException(
+                JsonPathTransformerValidationError.getStringFromBundle(
+                    JsonPathTransformerValidationError.NO_SOURCE_VALUE_FOR_MAPPING,
+                    target
+                )
+            )
+        }
+    }
+
+    private fun validateAdditionalTransform(
+        pathMapping: PathMapping,
+        additionalTransform: SourceTransform?,
+        constantSourceValue: Any?,
+        additionalSourcePath: String?,
+        operator: String?
+    ) {
+        if (additionalTransform == null) return
+
+        val srcPath = pathMapping.source
+
+        if (constantSourceValue != null && additionalSourcePath != null) {
+            throw TransformationException(
+                JsonPathTransformerValidationError.getStringFromBundle(
+                    JsonPathTransformerValidationError.AMBIGUOUS_ADDITIONAL_TRANSFORM,
+                    srcPath
+                )
+            )
+        }
+
+        if (srcPath == null && constantSourceValue != null && operator != null) {
+            throw TransformationException(
+                JsonPathTransformerValidationError.getStringFromBundle(
+                    JsonPathTransformerValidationError.INVALID_OPERATOR_NULL_SRC_PATH,
+                    operator
+                )
+            )
+        }
+
+        if (additionalSourcePath != null && operator == null) {
+            throw TransformationException(
+                JsonPathTransformerValidationError.getStringFromBundle(
+                    JsonPathTransformerValidationError.MISSING_OPERATOR,
+                    srcPath,
+                    additionalSourcePath
+                )
+            )
+        }
+    }
+
+    private fun isConstantValueMapping(
+        srcPath: String?,
+        constantSourceValue: Any?,
+        operator: String?
+    ): Boolean {
+        return srcPath == null && constantSourceValue != null && operator == null
+    }
+
+    private fun extractFromJsonPath(
+        srcPath: String,
+        jsonContext: DocumentContext,
+        configuration: Configuration
+    ): SourceValueResult {
+        return try {
+            val compiledSrcPath = JsonPath.compile(srcPath)
+            val srcValue =
+                jsonContext.read<Any?>(compiledSrcPath) ?: return SourceValueResult(null, false)
+
+            val processedValue = processArrayValue(srcValue, srcPath, configuration)
+            SourceValueResult(processedValue, false)
+        } catch (ex: PathNotFoundException) {
+            SourceValueResult(null, false)
+        }
+    }
+
+    private fun processArrayValue(
+        srcValue: Any?,
+        srcPath: String,
+        configuration: Configuration
+    ): Any? {
+        if (ScalarTypeValidator.isScalar(srcValue)) {
+            return srcValue
+        }
+
+        if (!configuration.jsonProvider().isArray(srcValue)) {
+            throw TransformationException(
+                JsonPathTransformerValidationError.getStringFromBundle(
+                    JsonPathTransformerValidationError.SOURCE_NOT_SCALAR,
+                    srcPath,
+                    srcValue!!.javaClass.name
+                )
+            )
+        }
+
+        val arrayLength = configuration.jsonProvider().length(srcValue)
+        return when {
+            // TODO check for bugs for arrays
+            //            arrayLength == 1 -> configuration.jsonProvider().getArrayIndex(srcValue,
+            // 0)
+            arrayLength == 0 -> null
+            else -> srcValue // Return the array as-is for multi-element arrays
+        }
+    }
+
+    data class SourceValueResult(val value: Any?, val isConstant: Boolean)
+}
