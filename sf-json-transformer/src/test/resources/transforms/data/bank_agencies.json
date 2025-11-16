@@ -1,0 +1,42 @@
+[
+  {
+    "agency": {
+      "key": "ny12345",
+      "location": {
+        "city": "New York"
+      },
+      "ids": [
+        "id1",
+        "id2",
+        "id3",
+        "id4"
+      ]
+    }
+  },
+  {
+    "agency": {
+      "key": "tx12345",
+      "location": {
+        "city": "Texas"
+      },
+      "ids": [
+        "id5",
+        "id6",
+        "id7",
+        "id8"
+      ]
+    }
+  },
+  {
+    "agency": {
+      "key": "jp12345",
+      "location": {
+        "city": "japan"
+      },
+      "ids": [
+        "id9",
+        "id10"
+      ]
+    }
+  }
+]

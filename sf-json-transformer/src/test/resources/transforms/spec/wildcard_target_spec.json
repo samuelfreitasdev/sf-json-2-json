@@ -1,0 +1,16 @@
+{
+  "pathMappings": [
+    {
+      "source": "$[*].agency.key",
+      "target": "$.agency[*].key"
+    },
+    {
+      "source": "$[*].agency.ids[*]",
+      "target": "$.agency[*].codes[*]"
+    },
+    {
+      "source": "$[*].agency.ids[*]",
+      "target": "$.flatten[*].code"
+    }
+  ]
+}

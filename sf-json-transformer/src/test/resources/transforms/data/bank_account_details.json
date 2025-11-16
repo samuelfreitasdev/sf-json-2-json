@@ -1,0 +1,24 @@
+{
+  "account": {
+    "key": "91919101-1",
+    "agency": {
+      "key": "agency_12345",
+      "location": {
+        "city": "New York"
+      }
+    },
+    "timezone": "GMT-3"
+  },
+  "statement": [
+    {
+      "order": 0,
+      "type": "DEPOSIT",
+      "value": 2000.00
+    },
+    {
+      "order": 1,
+      "type": "WITHDRAW",
+      "value": 1000.00
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "pathMappings": [
+    {
+      "source": "$.account.key",
+      "target": "$.key"
+    },
+    {
+      "target": "$.timezone",
+      "additionalTransform": {
+        "constantSourceValue": "UTC"
+      }
+    },
+    {
+      "source": "$.account.statement[?(@.order == 0)].value",
+      "target": "$.starterValue"
+    },
+    {
+      "source": "$.account.statement[?(@.order == 1)].value",
+      "target": "$.statements[0].currentValue"
+    }
+  ]
+}
