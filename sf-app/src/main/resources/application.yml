@@ -1,0 +1,44 @@
+spring:
+  output:
+    ansi:
+      enabled: always
+  sql:
+    init:
+      mode: always
+      data-locations: classpath*:db/data-pg.sql
+  data:
+    r2dbc:
+      repositories:
+        enabled: true
+  r2dbc:
+    url: '@db.url@'
+    username: '@db.user@'
+    password: '@db.password@'
+  flyway:
+    enabled: false
+  jackson:
+    serialization:
+      indent_output: true
+      write_dates_as_timestamps: false
+      write_durations_as_timestamps: false
+  jmx:
+    enabled: true
+  docker:
+    compose:
+      enabled: true
+  main:
+    lazy-initialization: true
+    web-application-type: reactive
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+
+springdoc:
+  api-docs:
+    enabled: true
