@@ -1,11 +1,8 @@
 package br.com.sf.json2json.transformer.api
 
 import br.com.sf.json2json.transformer.api.utils.JsonPathUtils
-import com.jayway.jsonpath.Configuration
+import com.jayway.jsonpath.Configuration.defaultConfiguration
 import com.jayway.jsonpath.JsonPath
-import com.jayway.jsonpath.Option
-import com.jayway.jsonpath.spi.json.JacksonJsonProvider
-import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider
 import org.hamcrest.CoreMatchers
 import org.hamcrest.MatcherAssert
 import org.junit.jupiter.api.Test
@@ -14,15 +11,8 @@ class JsonPathExtensionsTest {
 
     @Test
     fun deeplySet() {
-        val configuration =
-            Configuration.builder()
-                .options(Option.SUPPRESS_EXCEPTIONS)
-                .mappingProvider(JacksonMappingProvider())
-                .mappingProvider(JacksonMappingProvider())
-                .jsonProvider(JacksonJsonProvider())
-                .build()
 
-        val json = JsonPath.parse("{}", configuration)
+        val json = JsonPath.parse("{}", JsonEntityTransformer.Companion.defaultConfiguration())
 
         JsonPathUtils.deeplySet(json, JsonPath.compile("$.a.b.c"), 1)
         JsonPathUtils.deeplySet(json, JsonPath.compile("$.a.b.d"), 1)

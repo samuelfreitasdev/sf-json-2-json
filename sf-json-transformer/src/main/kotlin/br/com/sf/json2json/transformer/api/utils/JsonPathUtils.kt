@@ -9,6 +9,9 @@ import com.jayway.jsonpath.spi.json.JacksonJsonProvider
 import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider
 import kotlin.math.max
 
+/**
+ * Based in a code from: https://github.com/json-path/JsonPath/issues/256
+ */
 class JsonPathUtils {
 
     companion object {
@@ -21,22 +24,13 @@ class JsonPathUtils {
             path: JsonPath,
             value: Any?
         ): LinkedHashMap<String, Any?> {
-            json
-                .configuration()
-                .addOptions(Option.SUPPRESS_EXCEPTIONS)
-                .mappingProvider(JacksonMappingProvider())
-                .jsonProvider(JacksonJsonProvider())
+            assert(path.isDefinite) { "Path must be absolute: ${path.path}" }
 
-            return deeplySet(json, path, value, true)
-        }
-
-        private fun deeplySet(
-            json: DocumentContext,
-            path: JsonPath,
-            value: Any?,
-            expandArray: Boolean
-        ): LinkedHashMap<String, Any?> {
-            //            assert(path.isDefinite) { "Path must be absolute: ${path.path}" }
+//            json
+//                .configuration()
+//                .addOptions(Option.SUPPRESS_EXCEPTIONS)
+//                .mappingProvider(JacksonMappingProvider())
+//                .jsonProvider(JacksonJsonProvider())
 
             val parts: List<String> =
                 path.path
@@ -64,7 +58,7 @@ class JsonPathUtils {
                  * 1. if there is existing array, check if it has enough capacity, if not expand it
                  * 2. create a new array with an initial capacity if none exists yet
                  */
-                if (isNodeArray && expandArray) {
+                if (isNodeArray) {
                     val nodeIndex = node.toInt()
                     var expandSize = nodeIndex + 1
                     var arrayNode: MutableList<Any?>?
