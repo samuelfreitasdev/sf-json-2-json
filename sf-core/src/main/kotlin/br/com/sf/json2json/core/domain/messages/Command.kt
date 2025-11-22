@@ -2,7 +2,6 @@ package br.com.sf.json2json.core.domain.messages
 
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 
-
 data class CreateSpecCommand(val name: String, val spec: TransformationModel)
 
 data class DeleteSpecCommand(val name: String)

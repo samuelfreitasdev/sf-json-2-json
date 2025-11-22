@@ -4,14 +4,9 @@ import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTargetExcept
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.InvalidModificationException
 import com.jayway.jsonpath.JsonPath
-import com.jayway.jsonpath.Option
-import com.jayway.jsonpath.spi.json.JacksonJsonProvider
-import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider
 import kotlin.math.max
 
-/**
- * Based in a code from: https://github.com/json-path/JsonPath/issues/256
- */
+/** Based in a code from: https://github.com/json-path/JsonPath/issues/256 */
 class JsonPathUtils {
 
     companion object {
@@ -26,11 +21,11 @@ class JsonPathUtils {
         ): LinkedHashMap<String, Any?> {
             assert(path.isDefinite) { "Path must be absolute: ${path.path}" }
 
-//            json
-//                .configuration()
-//                .addOptions(Option.SUPPRESS_EXCEPTIONS)
-//                .mappingProvider(JacksonMappingProvider())
-//                .jsonProvider(JacksonJsonProvider())
+            //            json
+            //                .configuration()
+            //                .addOptions(Option.SUPPRESS_EXCEPTIONS)
+            //                .mappingProvider(JacksonMappingProvider())
+            //                .jsonProvider(JacksonJsonProvider())
 
             val parts: List<String> =
                 path.path

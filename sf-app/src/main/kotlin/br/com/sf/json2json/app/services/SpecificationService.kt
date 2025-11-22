@@ -6,9 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import org.springframework.stereotype.Service
 
 @Service
-class SpecificationService(
-    private val specificationPort: SpecificationPort
-) {
+class SpecificationService(private val specificationPort: SpecificationPort) {
 
     fun findAll(
         query: String = "",

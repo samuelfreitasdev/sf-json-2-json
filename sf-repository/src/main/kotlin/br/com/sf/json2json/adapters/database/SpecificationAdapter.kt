@@ -9,27 +9,24 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 @Component
-open class SpecificationAdapter(
-    private val specificationRepository: SpecificationRepository
-) : SpecificationPort {
+open class SpecificationAdapter(private val specificationRepository: SpecificationRepository) :
+    SpecificationPort {
 
-    override fun findAll(
-        query: String, offset: Int, limit: Int
-    ): Flow<Specification> {
+    override fun findAll(query: String, offset: Int, limit: Int): Flow<Specification> {
         val page = Pageable.ofSize(limit).withPage(offset / limit)
-        return specificationRepository.findAllByName(query, page)
+        return specificationRepository
+            .findAllByName(query, page)
             .map { it.toSpecification() }
             .asFlow()
     }
 
     override suspend fun count(query: String): Flow<Long> {
-        return specificationRepository
-            .countByNameLike(query)
-            .asFlow()
+        return specificationRepository.countByNameLike(query).asFlow()
     }
 
     override suspend fun getById(name: String): Flow<Specification?> {
-        return specificationRepository.findByNameAndIsActiveTrue(name)
+        return specificationRepository
+            .findByNameAndIsActiveTrue(name)
             .map { it.toSpecification() }
             .asFlow()
     }
@@ -48,7 +45,8 @@ open class SpecificationAdapter(
     @Transactional
     override suspend fun update(specification: Specification): Flow<Int> {
         val disabled = specificationRepository.updateDisabledByName(specification.name)
-        return specificationRepository.findByNameAndIsActiveTrue(specification.name)
+        return specificationRepository
+            .findByNameAndIsActiveTrue(specification.name)
             .mapNotNull { it.version }
             .flatMap { version ->
                 specificationRepository.save(
