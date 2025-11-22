@@ -14,6 +14,7 @@ dependencies {
 	implementation(project(":sf-core"))
 
 	implementation(libs.kotlin.coroutines.reactive)
+	implementation(libs.kotlin.coroutines.reactor)
 	implementation(libs.bundles.spring)
 	implementation(libs.springdoc.openapi)
 

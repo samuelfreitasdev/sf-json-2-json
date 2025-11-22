@@ -18,6 +18,7 @@ java {
 
 dependencies {
     implementation(libs.bundles.kotlin)
+    implementation(libs.bundles.kotlin.coroutines)
 
     testImplementation(libs.kotlin.coroutines.test)
     testImplementation(libs.bundles.junit)

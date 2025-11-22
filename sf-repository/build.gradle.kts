@@ -9,8 +9,11 @@ val flywayMigration = configurations.create("flywayMigration")
 dependencies {
     implementation(project(":sf-core"))
 
-    runtimeOnly(libs.slf4j)
+    implementation(libs.spring.r2dbc)
+
+    runtimeOnly(libs.pg.jdbc)
     runtimeOnly(libs.pg.r2dbc)
+    runtimeOnly(libs.slf4j)
     flywayMigration(libs.pg.jdbc)
 }
 
