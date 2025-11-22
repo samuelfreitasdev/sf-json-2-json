@@ -1,0 +1,12 @@
+services:
+  db:
+    container_name: 'sf-json-2-json-db'
+    image: 'postgres:alpine'
+    shm_size: 128mb
+    ports:
+      - '5432:5432'
+    restart: always
+    environment:
+      POSTGRES_DB: 'sf-json-2-json'
+      POSTGRES_USER: 'postgres'
+      POSTGRES_PASSWORD: 'postgres'

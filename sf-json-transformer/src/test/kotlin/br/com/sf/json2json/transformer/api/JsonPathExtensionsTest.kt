@@ -12,7 +12,7 @@ class JsonPathExtensionsTest {
     @Test
     fun deeplySet() {
 
-        val json = JsonPath.parse("{}", JsonEntityTransformer.Companion.defaultConfiguration())
+        val json = JsonPath.parse("{}", defaultConfiguration())
 
         JsonPathUtils.deeplySet(json, JsonPath.compile("$.a.b.c"), 1)
         JsonPathUtils.deeplySet(json, JsonPath.compile("$.a.b.d"), 1)
