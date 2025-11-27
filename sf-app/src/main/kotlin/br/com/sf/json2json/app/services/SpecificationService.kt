@@ -1,6 +1,7 @@
 package br.com.sf.json2json.app.services
 
 import br.com.sf.json2json.core.domain.model.Specification
+import br.com.sf.json2json.core.domain.model.SpecificationSummary
 import br.com.sf.json2json.core.domain.ports.repo.SpecificationPort
 import kotlinx.coroutines.flow.Flow
 import org.springframework.stereotype.Service
@@ -20,8 +21,8 @@ class SpecificationService(private val specificationPort: SpecificationPort) {
         return specificationPort.count(query)
     }
 
-    suspend fun getById(name: String): Flow<Specification?> {
-        return specificationPort.getById(name)
+    suspend fun getByName(name: String): Flow<SpecificationSummary> {
+        return specificationPort.getByName(name)
     }
 
     suspend fun create(specification: Specification): Flow<Specification> {

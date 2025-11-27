@@ -8,4 +8,5 @@ data class Specification(
     val specification: TransformationModel,
     val createdAt: ZonedDateTime? = null,
     val version: Int? = null,
+    val isActive: Boolean = true,
 )

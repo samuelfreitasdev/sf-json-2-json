@@ -1,6 +1,7 @@
 package br.com.sf.json2json.core.domain.ports.repo
 
 import br.com.sf.json2json.core.domain.model.Specification
+import br.com.sf.json2json.core.domain.model.SpecificationSummary
 import kotlinx.coroutines.flow.Flow
 
 interface SpecificationPort {
@@ -12,7 +13,7 @@ interface SpecificationPort {
 
     suspend fun count(query: String = ""): Flow<Long>
 
-    suspend fun getById(name: String): Flow<Specification?>
+    suspend fun getByName(name: String): Flow<SpecificationSummary>
 
     suspend fun create(specification: Specification): Flow<Specification>
 

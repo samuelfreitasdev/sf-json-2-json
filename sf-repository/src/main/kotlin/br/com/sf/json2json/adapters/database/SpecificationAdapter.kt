@@ -1,8 +1,10 @@
 package br.com.sf.json2json.adapters.database
 
 import br.com.sf.json2json.core.domain.model.Specification
+import br.com.sf.json2json.core.domain.model.SpecificationSummary
 import br.com.sf.json2json.core.domain.ports.repo.SpecificationPort
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.reactive.asFlow
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Component
@@ -24,11 +26,14 @@ open class SpecificationAdapter(private val specificationRepository: Specificati
         return specificationRepository.countByNameLike(query).asFlow()
     }
 
-    override suspend fun getById(name: String): Flow<Specification?> {
-        return specificationRepository
-            .findByNameAndIsActiveTrue(name)
-            .map { it.toSpecification() }
-            .asFlow()
+    override suspend fun getByName(name: String): Flow<SpecificationSummary> {
+        return flow {
+            specificationRepository
+                .findByName(name)
+                .map { it.toSpecification() }
+                .toList()
+                .let { SpecificationSummary(it) }
+        }
     }
 
     override suspend fun create(specification: Specification): Flow<Specification> {
