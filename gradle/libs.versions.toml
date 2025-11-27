@@ -10,7 +10,7 @@ springdoc = "2.3.0"
 jsonpath = "2.10.0"
 
 jackson = "2.15.3"
-flyway = "9.17.0"
+flyway = "11.17.2"
 postgres = "42.7.8"
 sfl4j = "2.0.7"
 gradle-node = "7.0.2"
@@ -62,6 +62,8 @@ spring-testcontainers = { module = "org.springframework.boot:spring-boot-testcon
 
 springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webflux-ui", version.ref = "springdoc" }
 flyway = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+flyway-gradle-plugin = { module = "org.flywaydb:flyway-gradle-plugin", version.ref = "flyway" }
 
 jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "jackson" }
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jackson" }
@@ -78,6 +80,7 @@ slf4j = { module = "org.slf4j:jcl-over-slf4j", version.ref = "sfl4j" }
 [bundles]
 kotlin = ["kotlin-stdlib", "kotlin-reflect", "kotlin-logging"]
 kotlin-coroutines = ["kotlin-coroutines-core", "kotlin-coroutines-reactive", "kotlin-coroutines-reactor"]
+flyway = ["flyway", "flyway-postgresql", "flyway-gradle-plugin"]
 spring = ["spring-webflux", "spring-actuator", "spring-r2dbc", "flyway"]
 spring-test = ["spring-test", "spring-testcontainers"]
 jackson = ["jackson-core", "jackson-annotations", "jackson-databind", "jackson-kotlin", "jackson-jsr310"]

@@ -14,8 +14,15 @@ spring:
     url: '@db.url@'
     username: '@db.user@'
     password: '@db.password@'
+  datasource:
+    url: '@db.url@'
+    username: '@db.user@'
+    password: '@db.password@'
   flyway:
-    enabled: false
+    enabled: true
+    url: '@db.url@'
+    user: '@db.user@'
+    password: '@db.password@'
   jackson:
     serialization:
       indent_output: true
