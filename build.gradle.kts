@@ -21,7 +21,7 @@ repositories {
 spotless {
     format("misc") {
         target("**/.gitignore", "README.md")
-        indentWithTabs()
+        leadingSpacesToTabs()
         trimTrailingWhitespace()
         endWithNewline()
     }
