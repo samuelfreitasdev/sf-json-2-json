@@ -26,8 +26,7 @@ data class SourceTransform(
         NOT(UNARY_BOOLEAN),
         XOR(BOOLEAN),
         TO_EPOCHMILLIS(UNARY_TIME),
-        TO_ISO8601(UNARY_TIME),
-        ;
+        TO_ISO8601(UNARY_TIME);
 
         val type: String?
 

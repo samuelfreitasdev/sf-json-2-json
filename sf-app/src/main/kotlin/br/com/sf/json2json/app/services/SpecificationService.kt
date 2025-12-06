@@ -9,11 +9,7 @@ import org.springframework.stereotype.Service
 @Service
 class SpecificationService(private val specificationPort: SpecificationPort) {
 
-    fun findAll(
-        query: String = "",
-        offset: Int = 0,
-        limit: Int = 25,
-    ): Flow<Specification> {
+    fun findAll(query: String = "", offset: Int = 0, limit: Int = 25): Flow<Specification> {
         return specificationPort.findAll(query, offset, limit)
     }
 

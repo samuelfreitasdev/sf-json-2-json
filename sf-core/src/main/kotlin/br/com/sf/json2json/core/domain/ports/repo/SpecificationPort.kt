@@ -5,11 +5,7 @@ import br.com.sf.json2json.core.domain.model.SpecificationSummary
 import kotlinx.coroutines.flow.Flow
 
 interface SpecificationPort {
-    fun findAll(
-        query: String = "",
-        offset: Int = 0,
-        limit: Int = 25,
-    ): Flow<Specification>
+    fun findAll(query: String = "", offset: Int = 0, limit: Int = 25): Flow<Specification>
 
     suspend fun count(query: String = ""): Flow<Long>
 

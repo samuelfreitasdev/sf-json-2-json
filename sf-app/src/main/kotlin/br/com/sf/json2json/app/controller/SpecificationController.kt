@@ -33,17 +33,13 @@ class SpecificationController(private val specificationService: SpecificationSer
     }
 
     @GetMapping("/{name}", produces = [MediaType.APPLICATION_JSON_VALUE])
-    suspend fun show(
-        @PathVariable name: String,
-    ): ResponseEntity<SpecificationSummary> {
+    suspend fun show(@PathVariable name: String): ResponseEntity<SpecificationSummary> {
         return specificationService.getByName(name).map { ResponseEntity.ofNullable(it) }.single()
     }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("", produces = [MediaType.APPLICATION_JSON_VALUE])
-    suspend fun create(
-        @RequestBody specification: Specification,
-    ): ResponseEntity<Specification> {
+    suspend fun create(@RequestBody specification: Specification): ResponseEntity<Specification> {
         return specificationService
             .create(specification)
             .map { ResponseEntity(it, HttpStatus.CREATED) }

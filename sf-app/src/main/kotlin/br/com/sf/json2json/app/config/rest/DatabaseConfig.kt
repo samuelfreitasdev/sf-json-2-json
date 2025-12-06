@@ -17,15 +17,11 @@ class DatabaseConfig {
         prefix = "spring.flyway",
         name = ["enabled"],
         havingValue = "true",
-        matchIfMissing = false
+        matchIfMissing = false,
     )
     fun flyway(flywayProperties: FlywayProperties): Flyway =
         Flyway.configure()
-            .dataSource(
-                flywayProperties.url,
-                flywayProperties.user,
-                flywayProperties.password,
-            )
+            .dataSource(flywayProperties.url, flywayProperties.user, flywayProperties.password)
             .locations(*flywayProperties.locations.toTypedArray())
             .baselineOnMigrate(true)
             .load()

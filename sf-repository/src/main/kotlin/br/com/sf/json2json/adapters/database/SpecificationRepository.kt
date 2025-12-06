@@ -11,10 +11,7 @@ import reactor.core.publisher.Mono
 @Repository
 interface SpecificationRepository : ReactiveCrudRepository<SpecificationEntity, Long> {
 
-    fun findAllByName(
-        name: String,
-        page: Pageable,
-    ): Flux<SpecificationEntity>
+    fun findAllByName(name: String, page: Pageable): Flux<SpecificationEntity>
 
     fun countByNameLike(name: String): Mono<Long>
 

@@ -10,6 +10,6 @@ data class SpecificationSummary(
     ) : this(
         specifications.first().name,
         specifications,
-        specifications.first { it.isActive }.version ?: 0
+        specifications.first { it.isActive }.version ?: 0,
     )
 }

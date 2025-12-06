@@ -1,4 +1,4 @@
-package br.com.sf.json2json.config
+package br.com.sf.json2json.app.config
 
 import br.com.sf.json2json.core.serialization.Serde
 import com.fasterxml.jackson.databind.ObjectMapper
@@ -11,10 +11,7 @@ class SerdeConfig {
     @Bean
     fun serde(objectMapper: ObjectMapper) =
         object : Serde {
-            override fun <T : Any> fromJson(
-                content: String,
-                type: Type,
-            ): T {
+            override fun <T : Any> fromJson(content: String, type: Type): T {
                 return objectMapper.readValue(content, objectMapper.constructType(type))
             }
 
