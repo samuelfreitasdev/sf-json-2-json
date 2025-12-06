@@ -2,21 +2,22 @@
 kotlin = "2.2.21"
 kotlin-coroutines = "1.10.2"
 kotlin-logging = "7.0.13"
+spring-boot = "4.0.0"
+spring-dependency = "1.1.7"
 junit = "6.0.1"
-spring-boot = "3.3.3"
-spring-dependency = "1.1.6"
+testcontainers = "2.0.2"
 spotless = "8.1.0"
 springdoc = "2.3.0"
 jsonpath = "2.10.0"
 
 jackson = "2.15.3"
-flyway = "11.17.2"
+flyway = "11.18.0"
 postgres = "42.7.8"
 sfl4j = "2.0.7"
 gradle-node = "7.0.2"
 gradle-jib = "3.4.0"
-gradle-git = "2.4.1"
-gradle-release = "3.0.2"
+gradle-git = "2.4.2"
+gradle-release = "3.1.0"
 gradle-properties = "1.5.2"
 
 [plugins]
@@ -45,23 +46,27 @@ kotlin-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-te
 
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
-junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.10.2" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit" }
 
-testcontainers-junit = { module = "org.testcontainers:junit-jupiter" }
-testcontainers-postgresql = { module = "org.testcontainers:postgresql" }
+testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
+testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
 
 spring-webflux = { module = "org.springframework.boot:spring-boot-starter-webflux", version.ref = "spring-boot" }
 spring-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator", version.ref = "spring-boot" }
 spring-r2dbc = { module = "org.springframework.boot:spring-boot-starter-data-r2dbc", version.ref = "spring-boot" }
+spring-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway", version.ref = "spring-boot" }
 spring-devtools = { module = "org.springframework.boot:spring-boot-devtools", version.ref = "spring-boot" }
 spring-compose = { module = "org.springframework.boot:spring-boot-docker-compose", version.ref = "spring-boot" }
 spring-annotations = { module = "org.springframework.boot:spring-boot-configuration-processor", version.ref = "spring-boot" }
 spring-test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "spring-boot" }
+spring-flyway-test = { module = "org.springframework.boot:spring-boot-starter-flyway-test", version.ref = "spring-boot" }
 spring-testcontainers = { module = "org.springframework.boot:spring-boot-testcontainers", version.ref = "spring-boot" }
 
 springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webflux-ui", version.ref = "springdoc" }
-flyway = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+#flyway = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+
 flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
 flyway-gradle-plugin = { module = "org.flywaydb:flyway-gradle-plugin", version.ref = "flyway" }
 
@@ -80,9 +85,10 @@ slf4j = { module = "org.slf4j:jcl-over-slf4j", version.ref = "sfl4j" }
 [bundles]
 kotlin = ["kotlin-stdlib", "kotlin-reflect", "kotlin-logging"]
 kotlin-coroutines = ["kotlin-coroutines-core", "kotlin-coroutines-reactive", "kotlin-coroutines-reactor"]
-flyway = ["flyway", "flyway-postgresql", "flyway-gradle-plugin"]
-spring = ["spring-webflux", "spring-actuator", "spring-r2dbc", "flyway"]
-spring-test = ["spring-test", "spring-testcontainers"]
+#flyway = ["flyway", "flyway-postgresql", "flyway-gradle-plugin"]
+flyway = ["spring-flyway", "flyway-postgresql", "flyway-gradle-plugin"]
+spring = ["spring-webflux", "spring-actuator", "spring-r2dbc"]
+spring-test = ["spring-test", "spring-testcontainers", "spring-flyway-test"]
 jackson = ["jackson-core", "jackson-annotations", "jackson-databind", "jackson-kotlin", "jackson-jsr310"]
 junit = ["junit-jupiter-api", "junit-jupiter-engine", "junit-platform-launcher", "junit-vintage-engine"]
 testcontainers = ["testcontainers-junit", "testcontainers-postgresql"]

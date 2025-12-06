@@ -1,11 +1,11 @@
-import net.researchgate.release.ReleaseExtension
+//import net.researchgate.release.ReleaseExtension
 
 plugins {
     base
     id("idea")
     id("com.diffplug.spotless")
-    id("net.saliman.properties")
-    alias(libs.plugins.release)
+//    id("net.saliman.properties")
+//    alias(libs.plugins.release)
 }
 
 allprojects {
@@ -27,9 +27,9 @@ spotless {
     }
 }
 
-configure<ReleaseExtension> {
-    tagTemplate.set("v\$version")
-    with(git) {
-        requireBranch.set("master")
-    }
-}
+//configure<ReleaseExtension> {
+//    tagTemplate.set("v\$version")
+//    with(git) {
+//        requireBranch.set("master")
+//    }
+//}
