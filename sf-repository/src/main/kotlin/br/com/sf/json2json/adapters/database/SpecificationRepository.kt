@@ -25,5 +25,6 @@ interface SpecificationRepository : ReactiveCrudRepository<SpecificationEntity, 
     fun updateDisabledByName(name: String): Mono<Int>
 
     fun deleteAllByName(name: String)
+
     fun findByName(name: String): MutableList<SpecificationEntity>
 }

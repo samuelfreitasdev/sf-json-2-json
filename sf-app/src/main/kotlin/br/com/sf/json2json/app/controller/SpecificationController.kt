@@ -16,9 +16,7 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/api/specification")
-class SpecificationController(
-    private val specificationService: SpecificationService
-) {
+class SpecificationController(private val specificationService: SpecificationService) {
 
     @GetMapping("", produces = [MediaType.APPLICATION_JSON_VALUE])
     suspend fun index(
@@ -31,9 +29,7 @@ class SpecificationController(
 
         val values = specificationService.findAll(q, page * size, size).toList()
 
-        return PageImpl(
-            values, PageRequest.of(page, size), count
-        )
+        return PageImpl(values, PageRequest.of(page, size), count)
     }
 
     @GetMapping("/{name}", produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -48,7 +44,10 @@ class SpecificationController(
     suspend fun create(
         @RequestBody specification: Specification,
     ): ResponseEntity<Specification> {
-        return specificationService.create(specification).map { ResponseEntity(it, HttpStatus.CREATED) }.single()
+        return specificationService
+            .create(specification)
+            .map { ResponseEntity(it, HttpStatus.CREATED) }
+            .single()
     }
 
     @PutMapping("/{id}/update", produces = [MediaType.APPLICATION_JSON_VALUE])
@@ -56,7 +55,9 @@ class SpecificationController(
         @PathVariable id: Long,
         @RequestBody specification: Specification,
     ): ResponseEntity<Void> {
-        return specificationService.update(specification).single().let { ResponseEntity.noContent().build() }
+        return specificationService.update(specification).single().let {
+            ResponseEntity.noContent().build()
+        }
     }
 
     @DeleteMapping("/{name}", produces = [MediaType.APPLICATION_JSON_VALUE])

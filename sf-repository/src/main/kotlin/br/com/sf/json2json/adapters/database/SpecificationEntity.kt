@@ -2,13 +2,13 @@ package br.com.sf.json2json.adapters.database
 
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.transformer.model.TransformationModel
+import java.time.ZonedDateTime
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Immutable
 import org.springframework.data.annotation.Version
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
-import java.time.ZonedDateTime
 
 @Table("SPECIFICATION")
 @Immutable

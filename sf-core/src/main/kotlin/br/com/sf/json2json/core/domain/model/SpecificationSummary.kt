@@ -5,7 +5,9 @@ data class SpecificationSummary(
     val specifications: List<Specification>,
     val currentVersion: Int,
 ) {
-    constructor(specifications: List<Specification>) : this(
+    constructor(
+        specifications: List<Specification>
+    ) : this(
         specifications.first().name,
         specifications,
         specifications.first { it.isActive }.version ?: 0
