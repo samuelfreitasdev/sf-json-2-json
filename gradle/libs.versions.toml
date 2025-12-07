@@ -7,10 +7,10 @@ spring-dependency = "1.1.7"
 junit = "6.0.1"
 testcontainers = "2.0.2"
 spotless = "8.1.0"
-springdoc = "2.3.0"
+springdoc = "3.0.0"
 jsonpath = "2.10.0"
 
-jackson = "2.15.3"
+jackson2 = "2.20.0"
 flyway = "11.18.0"
 postgres = "42.7.8"
 sfl4j = "2.0.7"
@@ -18,7 +18,7 @@ gradle-node = "7.0.2"
 gradle-jib = "3.4.0"
 gradle-git = "2.4.2"
 gradle-release = "3.1.0"
-gradle-properties = "1.5.2"
+gradle-properties = "1.6.0"
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
@@ -70,11 +70,13 @@ springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webflux-
 flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
 flyway-gradle-plugin = { module = "org.flywaydb:flyway-gradle-plugin", version.ref = "flyway" }
 
-jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "jackson" }
-jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jackson" }
-jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
-jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
-jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
+jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
+jackson3-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
+jackson-core = { module = "com.fasterxml.jackson.core:jackson-core" }
+jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
+jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" }
 jsonpath = { module = "com.jayway.jsonpath:json-path", version.ref = "jsonpath" }
 
 pg-jdbc = { module = "org.postgresql:postgresql", version.ref = "postgres" }
@@ -90,5 +92,6 @@ flyway = ["spring-flyway", "flyway-postgresql", "flyway-gradle-plugin"]
 spring = ["spring-webflux", "spring-actuator", "spring-r2dbc"]
 spring-test = ["spring-test", "spring-testcontainers", "spring-flyway-test"]
 jackson = ["jackson-core", "jackson-annotations", "jackson-databind", "jackson-kotlin", "jackson-jsr310"]
+jackson2 = ["jackson-core", "jackson-annotations", "jackson-databind", "jackson-kotlin", "jackson-jsr310"]
 junit = ["junit-jupiter-api", "junit-jupiter-engine", "junit-platform-launcher", "junit-vintage-engine"]
 testcontainers = ["testcontainers-junit", "testcontainers-postgresql"]

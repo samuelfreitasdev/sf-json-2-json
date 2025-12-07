@@ -2,7 +2,7 @@ plugins {
     java
     kotlin("jvm")
     id("com.diffplug.spotless")
-//    id("net.saliman.properties")
+    id("net.saliman.properties")
 }
 
 repositories {
@@ -53,11 +53,12 @@ spotless {
             }
         )
         ktfmt()
-            .googleStyle()
-            .configure {
-                it.setMaxWidth(100)
-                it.setBlockIndent(4)
-                it.setContinuationIndent(4)
-            }
+            .kotlinlangStyle()
+//            .googleStyle()
+//            .configure {
+//                it.setMaxWidth(100)
+//                it.setBlockIndent(4)
+//                it.setContinuationIndent(4)
+//            }
     }
 }

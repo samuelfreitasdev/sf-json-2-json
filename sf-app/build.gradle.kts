@@ -18,6 +18,7 @@ dependencies {
     implementation(libs.bundles.spring)
     implementation(libs.springdoc.openapi)
 
+    implementation(platform(libs.jackson.bom))
     implementation(libs.bundles.jackson)
 
     annotationProcessor(libs.spring.annotations)
