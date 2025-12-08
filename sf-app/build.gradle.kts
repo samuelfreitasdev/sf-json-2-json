@@ -23,8 +23,8 @@ dependencies {
     implementation(libs.bundles.jackson)
 
     annotationProcessor(libs.spring.annotations)
+    developmentOnly(libs.spring.compose)
 //    developmentOnly(libs.spring.devtools)
-//    developmentOnly(libs.spring.compose)
 
     runtimeOnly(libs.slf4j)
     runtimeOnly(libs.pg.r2dbc)

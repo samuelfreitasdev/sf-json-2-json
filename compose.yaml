@@ -1,6 +1,6 @@
 services:
   db:
-    container_name: 'sf-json-2-json-db'
+    container_name: 'sf-json-2-json-postgres'
     image: 'postgres:alpine'
     shm_size: 128mb
     ports:
