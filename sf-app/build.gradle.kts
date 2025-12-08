@@ -1,4 +1,4 @@
-//import com.gorylenko.GitPropertiesPluginExtension
+import com.gorylenko.GitPropertiesPluginExtension
 
 plugins {
     id("app.base")
@@ -68,8 +68,8 @@ tasks {
     }
 }
 
-//configure<GitPropertiesPluginExtension> {
-//    dotGitDirectory.set(file("${project.rootDir}/.git"))
-//    dateFormat = "yyyy-MM-dd'T'HH:mmZ"
-//    dateFormatTimeZone = "GMT"
-//}
+configure<GitPropertiesPluginExtension> {
+    dotGitDirectory.set(file("${project.rootDir}/.git"))
+    dateFormat = "yyyy-MM-dd'T'HH:mmZ"
+    dateFormatTimeZone = "GMT"
+}
