@@ -10,7 +10,7 @@ spotless = "8.1.0"
 springdoc = "3.0.0"
 jsonpath = "2.10.0"
 
-jackson2 = "2.20.0"
+jackson = "3.0.3"
 flyway = "11.18.0"
 postgres = "42.7.8"
 sfl4j = "2.0.7"
@@ -70,13 +70,11 @@ springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webflux-
 flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
 flyway-gradle-plugin = { module = "org.flywaydb:flyway-gradle-plugin", version.ref = "flyway" }
 
-jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
-jackson3-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
-jackson-core = { module = "com.fasterxml.jackson.core:jackson-core" }
+jackson-bom = { module = "tools.jackson:jackson-bom", version.ref = "jackson" }
+jackson-core = { module = "tools.jackson.core:jackson-core" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind" }
+jackson-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
-jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
-jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
-jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310" }
 jsonpath = { module = "com.jayway.jsonpath:json-path", version.ref = "jsonpath" }
 
 pg-jdbc = { module = "org.postgresql:postgresql", version.ref = "postgres" }
@@ -91,7 +89,6 @@ kotlin-coroutines = ["kotlin-coroutines-core", "kotlin-coroutines-reactive", "ko
 flyway = ["spring-flyway", "flyway-postgresql", "flyway-gradle-plugin"]
 spring = ["spring-webflux", "spring-actuator", "spring-r2dbc"]
 spring-test = ["spring-test", "spring-testcontainers", "spring-flyway-test"]
-jackson = ["jackson-core", "jackson-annotations", "jackson-databind", "jackson-kotlin", "jackson-jsr310"]
-jackson2 = ["jackson-core", "jackson-annotations", "jackson-databind", "jackson-kotlin", "jackson-jsr310"]
+jackson = ["jackson-core", "jackson-databind", "jackson-kotlin", "jackson-annotations"]
 junit = ["junit-jupiter-api", "junit-jupiter-engine", "junit-platform-launcher", "junit-vintage-engine"]
 testcontainers = ["testcontainers-junit", "testcontainers-postgresql"]
