@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency)
     alias(libs.plugins.kotlin.spring)
-//    alias(libs.plugins.git.properties)
+    alias(libs.plugins.git.properties)
     alias(libs.plugins.jib)
 }
 
