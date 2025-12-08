@@ -12,7 +12,7 @@ repositories {
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
@@ -26,7 +26,7 @@ dependencies {
 
 tasks {
     kotlin {
-        jvmToolchain(21)
+        jvmToolchain(25)
     }
 
     withType<Test> {
@@ -54,11 +54,5 @@ spotless {
         )
         ktfmt()
             .kotlinlangStyle()
-//            .googleStyle()
-//            .configure {
-//                it.setMaxWidth(100)
-//                it.setBlockIndent(4)
-//                it.setContinuationIndent(4)
-//            }
     }
 }

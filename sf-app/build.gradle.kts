@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.git.properties)
     alias(libs.plugins.jib)
+//    alias(libs.plugins.graalvm)
 }
 
 dependencies {
@@ -67,6 +68,10 @@ tasks {
         }
     }
 }
+
+//graalvmNative {
+//    toolchainDetection.set(true)
+//}
 
 configure<GitPropertiesPluginExtension> {
     dotGitDirectory.set(file("${project.rootDir}/.git"))

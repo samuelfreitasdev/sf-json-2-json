@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.2.21"
+kotlin = "2.3.0-RC2"
 kotlin-coroutines = "1.10.2"
 kotlin-logging = "7.0.13"
 spring-boot = "4.0.0"
@@ -19,6 +19,7 @@ gradle-jib = "3.4.0"
 gradle-git = "2.5.4"
 gradle-release = "3.1.0"
 gradle-properties = "1.6.0"
+graalvm = "0.11.1"
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
@@ -30,6 +31,7 @@ git-properties = { id = "com.gorylenko.gradle-git-properties", version.ref = "gr
 node = { id = "com.github.node-gradle.node", version.ref = "gradle-node" }
 jib = { id = "com.google.cloud.tools.jib", version.ref = "gradle-jib" }
 release = { id = "net.researchgate.release", version.ref = "gradle-release" }
+graalvm = { id = "org.graalvm.buildtools.native", version.ref = "graalvm" }
 
 [libraries]
 gradleplugin-kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
