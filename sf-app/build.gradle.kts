@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.spring.dependency)
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.git.properties)
-    alias(libs.plugins.jib)
+//    alias(libs.plugins.jib)
 //    alias(libs.plugins.graalvm)
 }
 

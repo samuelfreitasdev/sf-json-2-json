@@ -55,7 +55,7 @@ open class SpecificationAdapter(private val specificationRepository: Specificati
             .mapNotNull { it.version }
             .flatMap { version ->
                 specificationRepository.save(
-                    SpecificationEntity(specification.copy(version = version?.plus(1)))
+                    SpecificationEntity(specification.copy(version = version.plus(1)))
                 )
             }
             .then(disabled)
