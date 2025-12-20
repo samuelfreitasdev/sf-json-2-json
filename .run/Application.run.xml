@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Application" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="sf-json2json.sf-app.main" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="br.com.sf.json2json.Application" />
+    <option name="VM_PARAMETERS" value="-XX:+UnlockExperimentalVMOptions -XX:+UnlockDiagnosticVMOptions -XX:+UseZGC -XX:MaxGCPauseMillis=5 -XX:ZCollectionInterval=0.5 -XX:+ZProactive -XX:+AlwaysPreTouch -XX:+UseNUMA -XX:+UseFastUnorderedTimeStamps -XX:+UseAES -XX:+UseAESIntrinsics -XX:+UseStringDeduplication -XX:+OptimizeStringConcat -XX:+UseDynamicNumberOfGCThreads -XX:+UseNewCode -XX:MaxInlineSize=300 -XX:InitialCodeCacheSize=256m -XX:ReservedCodeCacheSize=256m -XX:ThreadStackSize=512k -XX:+UseFMA -XX:+UseLoopPredicate -XX:+UseVectorCmov" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

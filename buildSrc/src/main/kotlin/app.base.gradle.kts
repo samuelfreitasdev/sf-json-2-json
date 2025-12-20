@@ -10,12 +10,6 @@ repositories {
     mavenCentral()
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(25))
-    }
-}
-
 dependencies {
     implementation(libs.bundles.kotlin)
     implementation(libs.bundles.kotlin.coroutines)
@@ -25,9 +19,6 @@ dependencies {
 }
 
 tasks {
-    kotlin {
-        jvmToolchain(25)
-    }
 
     withType<Test> {
         useJUnitPlatform()

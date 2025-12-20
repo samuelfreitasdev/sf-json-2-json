@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.git.properties)
 //    alias(libs.plugins.jib)
-    alias(libs.plugins.graalvm)
+//    alias(libs.plugins.graalvm)
 }
 
 dependencies {
@@ -24,7 +24,7 @@ dependencies {
 
     annotationProcessor(libs.spring.annotations)
     developmentOnly(libs.spring.compose)
-//    developmentOnly(libs.spring.devtools)
+    developmentOnly(libs.spring.devtools)
 
     runtimeOnly(libs.slf4j)
     runtimeOnly(libs.pg.r2dbc)
@@ -42,13 +42,13 @@ tasks {
     processResources {
 //		val webCli = ":sf-webcli"
 //		dependsOn("$webCli:build")
-		dependsOn(":build")
+        dependsOn(":build")
         doLast {
             val resourceDest = project.layout.buildDirectory.dir("resources/main").get()
 
-			val appProps = project.properties.filterKeys {
-				it == "environmentName" || it.startsWith("flyway") || it.startsWith("db")
-			}
+            val appProps = project.properties.filterKeys {
+                it == "environmentName" || it.startsWith("flyway") || it.startsWith("db")
+            }
 
             project.copy {
                 from("src/main/resources")
@@ -77,4 +77,35 @@ configure<GitPropertiesPluginExtension> {
     dotGitDirectory.set(file("${project.rootDir}/.git"))
     dateFormat = "yyyy-MM-dd'T'HH:mmZ"
     dateFormatTimeZone = "GMT"
+}
+
+tasks {
+    bootRun {
+        jvmArgs(
+            "--sun-misc-unsafe-memory-access=allow",
+            "--enable-native-access=ALL-UNNAMED",
+            "-XX:+UnlockExperimentalVMOptions",
+            "-XX:+UnlockDiagnosticVMOptions",
+            "-XX:+UseZGC",
+            "-XX:MaxGCPauseMillis = 5",
+            "-XX:ZCollectionInterval = 0.5",
+            "-XX:+ZProactive",
+            "-XX:+AlwaysPreTouch",
+            "-XX:+UseNUMA",
+            "-XX:+UseFastUnorderedTimeStamps",
+            "-XX:+UseAES",
+            "-XX:+UseAESIntrinsics",
+            "-XX:+UseStringDeduplication",
+            "-XX:+OptimizeStringConcat",
+            "-XX:+UseDynamicNumberOfGCThreads",
+            "-XX:+UseNewCode",
+            "-XX:MaxInlineSize = 300",
+            "-XX:InitialCodeCacheSize = 256m",
+            "-XX:ReservedCodeCacheSize = 256m",
+            "-XX:ThreadStackSize = 512k",
+            "-XX:+UseFMA",
+            "-XX:+UseLoopPredicate",
+            "-XX:+UseVectorCmov",
+        )
+    }
 }
