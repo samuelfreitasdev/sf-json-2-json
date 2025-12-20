@@ -12,7 +12,7 @@ repositories {
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(24))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
@@ -26,7 +26,7 @@ dependencies {
 
 tasks {
     kotlin {
-        jvmToolchain(24)
+        jvmToolchain(25)
     }
 
     withType<Test> {

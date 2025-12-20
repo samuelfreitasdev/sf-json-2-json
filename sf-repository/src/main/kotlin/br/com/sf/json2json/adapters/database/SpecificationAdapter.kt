@@ -4,7 +4,6 @@ import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.domain.model.SpecificationSummary
 import br.com.sf.json2json.core.domain.ports.repo.SpecificationPort
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.reactive.asFlow
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Component
@@ -27,13 +26,12 @@ open class SpecificationAdapter(private val specificationRepository: Specificati
     }
 
     override suspend fun getByName(name: String): Flow<SpecificationSummary> {
-        return flow {
-            specificationRepository
-                .findByName(name)
-                .map { it.toSpecification() }
-                .toList()
-                .let { SpecificationSummary(it) }
-        }
+        return specificationRepository
+            .findByName(name)
+            .map { it.toSpecification() }
+            .collectList()
+            .map { SpecificationSummary(it) }
+            .asFlow()
     }
 
     override suspend fun create(specification: Specification): Flow<Specification> {
@@ -44,7 +42,7 @@ open class SpecificationAdapter(private val specificationRepository: Specificati
     }
 
     override suspend fun deleteByName(name: String) {
-        specificationRepository.deleteAllByName(name)
+        specificationRepository.deleteAllByName(name).block()
     }
 
     @Transactional

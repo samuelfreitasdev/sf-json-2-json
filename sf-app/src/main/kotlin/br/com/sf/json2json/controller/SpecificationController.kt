@@ -1,8 +1,8 @@
-package br.com.sf.json2json.app.controller
+package br.com.sf.json2json.controller
 
-import br.com.sf.json2json.app.services.SpecificationService
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.domain.model.SpecificationSummary
+import br.com.sf.json2json.services.SpecificationService
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.flow.toList

@@ -1,4 +1,4 @@
-package br.com.sf.json2json.app.config
+package br.com.sf.json2json.config
 
 import br.com.sf.json2json.core.serialization.Serde
 import com.fasterxml.jackson.databind.ObjectMapper

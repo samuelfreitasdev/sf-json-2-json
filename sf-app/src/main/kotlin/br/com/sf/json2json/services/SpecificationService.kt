@@ -1,4 +1,4 @@
-package br.com.sf.json2json.app.services
+package br.com.sf.json2json.services
 
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.domain.model.SpecificationSummary
