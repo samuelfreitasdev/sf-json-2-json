@@ -1,4 +1,4 @@
-package br.com.sf.json2json.adapters.database
+package br.com.sf.json2json.adapters.specification
 
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.domain.model.SpecificationSummary
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 @Component
-open class SpecificationAdapter(private val specificationRepository: SpecificationRepository) :
+class SpecificationAdapter(private val specificationRepository: SpecificationRepository) :
     SpecificationPort {
 
     override fun findAll(query: String, offset: Int, limit: Int): Flow<Specification> {

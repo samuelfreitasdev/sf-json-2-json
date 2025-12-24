@@ -6,8 +6,11 @@ buildscript {
 
 plugins {
     id("app.base")
+//    alias(libs.plugins.spring.boot)
+    alias(libs.plugins.spring.dependency)
+    alias(libs.plugins.kotlin.spring)
+
     alias(libs.plugins.flyway)
-    `java-library`
 }
 
 dependencies {
@@ -15,11 +18,13 @@ dependencies {
 
     implementation(libs.bundles.spring)
     implementation(libs.bundles.flyway)
-    implementation(libs.spring.r2dbc)
+    implementation(libs.bundles.spring.data)
+//    implementation(libs.spring.r2dbc)
 
-    runtimeOnly(libs.pg.jdbc)
-    runtimeOnly(libs.pg.r2dbc)
+//    runtimeOnly(libs.pg.jdbc)
+//    runtimeOnly(libs.pg.r2dbc)
     runtimeOnly(libs.slf4j)
+    implementation(kotlin("stdlib"))
 }
 
 tasks.flywayMigrate {
@@ -33,4 +38,7 @@ flyway {
     driver = project.property("flyway.driver").toString()
     locations = arrayOf("classpath:db/specific/postgres")
     cleanDisabled = false
+}
+repositories {
+    mavenCentral()
 }

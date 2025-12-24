@@ -1,4 +1,4 @@
-package br.com.sf.json2json.adapters.database
+package br.com.sf.json2json.adapters.specification
 
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.transformer.model.TransformationModel
@@ -10,15 +10,15 @@ import org.springframework.data.annotation.Version
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
 
-@Table("SPECIFICATION")
+@Table("specification")
 @Immutable
 data class SpecificationEntity(
     @Id val id: Long? = null,
     val name: String,
     val specification: TransformationModel,
-    @CreatedDate @Column("CREATED_AT") val createdAt: ZonedDateTime? = null,
+    @CreatedDate @Column("created_at") val createdAt: ZonedDateTime? = null,
     @Version val version: Int? = null,
-    @Column("IS_ACTIVE") val isActive: Boolean = true,
+    @Column("is_active") val isActive: Boolean = true,
 ) {
     constructor(
         specification: Specification

@@ -6,6 +6,7 @@ spring:
     init:
       mode: always
       data-locations: classpath*:db/data-pg.sql
+
   data:
     r2dbc:
       repositories:
@@ -14,10 +15,10 @@ spring:
     url: '@db.url@'
     username: '@db.user@'
     password: '@db.password@'
-  datasource:
-    url: '@db.url@'
-    username: '@db.user@'
-    password: '@db.password@'
+#  datasource:
+#    url: '@db.url@'
+#    username: '@db.user@'
+#    password: '@db.password@'
   flyway:
     enabled: true
     url: '@db.url@'

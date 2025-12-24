@@ -13,10 +13,12 @@ plugins {
 dependencies {
 
     implementation(project(":sf-core"))
+    implementation(project(":sf-repository"))
 
     implementation(libs.kotlin.coroutines.reactive)
     implementation(libs.kotlin.coroutines.reactor)
     implementation(libs.bundles.spring)
+    implementation(libs.bundles.spring.data)
     implementation(libs.springdoc.openapi)
 
     implementation(platform(libs.jackson.bom))

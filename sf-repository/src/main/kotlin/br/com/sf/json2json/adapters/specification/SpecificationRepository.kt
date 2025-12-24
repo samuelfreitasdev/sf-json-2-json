@@ -1,4 +1,4 @@
-package br.com.sf.json2json.adapters.database
+package br.com.sf.json2json.adapters.specification
 
 import org.springframework.data.domain.Pageable
 import org.springframework.data.r2dbc.repository.Modifying
