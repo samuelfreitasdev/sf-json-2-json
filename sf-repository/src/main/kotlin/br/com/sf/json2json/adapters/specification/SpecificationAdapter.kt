@@ -3,60 +3,47 @@ package br.com.sf.json2json.adapters.specification
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.domain.model.SpecificationSummary
 import br.com.sf.json2json.core.domain.ports.repo.SpecificationPort
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.reactive.asFlow
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Component
-import org.springframework.transaction.annotation.Transactional
 
 @Component
 class SpecificationAdapter(private val specificationRepository: SpecificationRepository) :
     SpecificationPort {
 
-    override fun findAll(query: String, offset: Int, limit: Int): Flow<Specification> {
+    override suspend fun findAll(query: String, offset: Int, limit: Int): List<Specification> {
         val page = Pageable.ofSize(limit).withPage(offset / limit)
-        return specificationRepository
-            .findAllByName(query, page)
-            .map { it.toSpecification() }
-            .asFlow()
+        return specificationRepository.findAllByName(query, page).map { it.toSpecification() }
     }
 
-    override suspend fun count(query: String): Flow<Long> {
-        return specificationRepository.countByNameLike(query).asFlow()
+    override suspend fun count(query: String): Long {
+        return specificationRepository.countByNameLike(query)
     }
 
-    override suspend fun getByName(name: String): Flow<SpecificationSummary> {
+    override suspend fun findActiveByName(name: String): Specification {
+        return specificationRepository.findByNameAndIsActiveTrue(name).toSpecification()
+    }
+
+    override suspend fun findSummaryByName(name: String): SpecificationSummary {
         return specificationRepository
             .findByName(name)
             .map { it.toSpecification() }
-            .collectList()
-            .map { SpecificationSummary(it) }
-            .asFlow()
+            .let { SpecificationSummary(it) }
     }
 
-    override suspend fun create(specification: Specification): Flow<Specification> {
-        return specificationRepository
-            .save(SpecificationEntity(specification))
-            .map { it.toSpecification() }
-            .asFlow()
+    override suspend fun create(specification: Specification): Specification {
+        return specificationRepository.save(SpecificationEntity(specification)).toSpecification()
     }
 
     override suspend fun deleteByName(name: String) {
-        specificationRepository.deleteAllByName(name).block()
+        specificationRepository.deleteAllByName(name)
     }
 
-    @Transactional
-    override suspend fun update(specification: Specification): Flow<Int> {
-        val disabled = specificationRepository.updateDisabledByName(specification.name)
+    override suspend fun update(specification: Specification): Int {
+        val currentVersion =
+            specificationRepository.findByNameAndIsActiveTrue(specification.name).version
+        specificationRepository.updateDisabledByName(specification.name)
         return specificationRepository
-            .findByNameAndIsActiveTrue(specification.name)
-            .mapNotNull { it.version }
-            .flatMap { version ->
-                specificationRepository.save(
-                    SpecificationEntity(specification.copy(version = version.plus(1)))
-                )
-            }
-            .then(disabled)
-            .asFlow()
+            .save(SpecificationEntity(specification.copy(version = currentVersion.plus(1))))
+            .version
     }
 }

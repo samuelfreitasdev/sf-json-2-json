@@ -2,13 +2,12 @@ package br.com.sf.json2json.adapters.specification
 
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.transformer.model.TransformationModel
+import java.time.LocalDateTime
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
 import org.springframework.data.annotation.Immutable
-import org.springframework.data.annotation.Version
 import org.springframework.data.relational.core.mapping.Column
 import org.springframework.data.relational.core.mapping.Table
-import java.time.LocalDateTime
 
 @Table("specification")
 @Immutable
@@ -17,12 +16,17 @@ data class SpecificationEntity(
     val name: String,
     val specification: TransformationModel,
     @CreatedDate @Column("created_at") val createdAt: LocalDateTime? = null,
-    @Version val version: Int? = null,
+    val version: Int,
     @Column("is_active") val isActive: Boolean = true,
 ) {
     constructor(
         specification: Specification
-    ) : this(null, specification.name, specification.specification)
+    ) : this(
+        id = null,
+        name = specification.name,
+        specification = specification.specification,
+        version = specification.version!!,
+    )
 
     fun toSpecification() =
         Specification(

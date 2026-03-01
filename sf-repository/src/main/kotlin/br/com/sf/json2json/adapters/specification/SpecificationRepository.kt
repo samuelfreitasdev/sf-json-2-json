@@ -3,25 +3,23 @@ package br.com.sf.json2json.adapters.specification
 import org.springframework.data.domain.Pageable
 import org.springframework.data.r2dbc.repository.Modifying
 import org.springframework.data.r2dbc.repository.Query
-import org.springframework.data.r2dbc.repository.R2dbcRepository
+import org.springframework.data.repository.kotlin.CoroutineCrudRepository
 import org.springframework.stereotype.Repository
-import reactor.core.publisher.Flux
-import reactor.core.publisher.Mono
 
 @Repository
-interface SpecificationRepository : R2dbcRepository<SpecificationEntity, Long> {
+interface SpecificationRepository : CoroutineCrudRepository<SpecificationEntity, Long> {
 
-    fun findAllByName(name: String, page: Pageable): Flux<SpecificationEntity>
+    suspend fun findAllByName(name: String, page: Pageable): List<SpecificationEntity>
 
-    fun countByNameLike(name: String): Mono<Long>
+    suspend fun countByNameLike(name: String): Long
 
-    fun findByNameAndIsActiveTrue(name: String): Flux<SpecificationEntity>
+    suspend fun findByNameAndIsActiveTrue(name: String): SpecificationEntity
 
     @Modifying
     @Query("UPDATE SpecificationEntity SET isActive = false WHERE name = :name")
-    fun updateDisabledByName(name: String): Mono<Int>
+    suspend fun updateDisabledByName(name: String): List<Int>
 
-    fun deleteAllByName(name: String): Mono<Void>
+    suspend fun deleteAllByName(name: String)
 
-    fun findByName(name: String): Flux<SpecificationEntity>
+    suspend fun findByName(name: String): List<SpecificationEntity>
 }

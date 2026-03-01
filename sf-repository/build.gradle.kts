@@ -6,7 +6,6 @@ buildscript {
 
 plugins {
     id("app.base")
-//    alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency)
     alias(libs.plugins.kotlin.spring)
 
@@ -19,10 +18,9 @@ dependencies {
     implementation(libs.bundles.spring)
     implementation(libs.bundles.flyway)
     implementation(libs.bundles.spring.data)
-//    implementation(libs.spring.r2dbc)
 
-//    runtimeOnly(libs.pg.jdbc)
-//    runtimeOnly(libs.pg.r2dbc)
+    runtimeOnly(libs.pg.jdbc)
+    runtimeOnly(libs.pg.r2dbc)
     runtimeOnly(libs.slf4j)
     implementation(kotlin("stdlib"))
 }
@@ -36,9 +34,6 @@ flyway {
     user = project.property("flyway.user").toString()
     password = project.property("flyway.password").toString()
     driver = project.property("flyway.driver").toString()
-    locations = arrayOf("classpath:db/specific/postgres")
+    locations = arrayOf("classpath:db/migration/")
     cleanDisabled = false
-}
-repositories {
-    mavenCentral()
 }

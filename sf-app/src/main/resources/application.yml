@@ -6,7 +6,6 @@ spring:
     init:
       mode: always
       data-locations: classpath*:db/data-pg.sql
-
   data:
     r2dbc:
       repositories:

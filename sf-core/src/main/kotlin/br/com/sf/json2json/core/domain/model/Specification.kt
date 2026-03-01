@@ -7,6 +7,6 @@ data class Specification(
     val name: String,
     val specification: TransformationModel,
     val createdAt: LocalDateTime? = null,
-    val version: Int? = null,
+    val version: Int = 1,
     val isActive: Boolean = true,
 )

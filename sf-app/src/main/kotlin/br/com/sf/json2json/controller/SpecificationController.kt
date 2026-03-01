@@ -3,9 +3,6 @@ package br.com.sf.json2json.controller
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.domain.model.SpecificationSummary
 import br.com.sf.json2json.services.SpecificationService
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.single
-import kotlinx.coroutines.flow.toList
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
@@ -25,39 +22,36 @@ class SpecificationController(private val specificationService: SpecificationSer
         @RequestParam("q", defaultValue = "") q: String,
     ): Page<Specification> {
 
-        val count = specificationService.count(q).single()
+        val count = specificationService.count(q)
 
-        val values = specificationService.findAll(q, page * size, size).toList()
+        val values = specificationService.findAll(q, page * size, size)
 
         return PageImpl(values, PageRequest.of(page, size), count)
     }
 
     @GetMapping("/{name}", produces = [MediaType.APPLICATION_JSON_VALUE])
     suspend fun show(@PathVariable name: String): ResponseEntity<SpecificationSummary> {
-        return specificationService.getByName(name).map { ResponseEntity.ofNullable(it) }.single()
+        return ResponseEntity.ofNullable(specificationService.getByName(name))
     }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("", produces = [MediaType.APPLICATION_JSON_VALUE])
     suspend fun create(@RequestBody specification: Specification): ResponseEntity<Specification> {
-        return specificationService
-            .create(specification)
-            .map { ResponseEntity(it, HttpStatus.CREATED) }
-            .single()
+        return ResponseEntity(specificationService.create(specification), HttpStatus.CREATED)
     }
 
-    @PutMapping("/{id}/update", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @PostMapping("/{name}/update", produces = [MediaType.APPLICATION_JSON_VALUE])
     suspend fun update(
-        @PathVariable id: Long,
+        @PathVariable name: String,
         @RequestBody specification: Specification,
     ): ResponseEntity<Void> {
-        return specificationService.update(specification).single().let {
-            ResponseEntity.noContent().build()
-        }
+        specificationService.update(specification.copy(name = name))
+        return ResponseEntity.noContent().build()
     }
 
     @DeleteMapping("/{name}", produces = [MediaType.APPLICATION_JSON_VALUE])
     suspend fun remove(@PathVariable name: String): ResponseEntity<Void> {
-        return specificationService.deleteByName(name).let { ResponseEntity.noContent().build() }
+        specificationService.deleteByName(name)
+        return ResponseEntity.noContent().build()
     }
 }
