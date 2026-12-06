@@ -6,10 +6,6 @@
     },
     {
       "source": "$[*].agency.ids[*]",
-      "target": "$.agency[*].codes[*]"
-    },
-    {
-      "source": "$[*].agency.ids[*]",
       "target": "$.flatten[*].code"
     }
   ]
