@@ -84,11 +84,11 @@ class DeepNestingTransformationTest {
     }
 
     @Nested
-    @DisplayName("A. Object paths with 5 levels")
+    @DisplayName("Object paths 5 levels deep")
     inner class ObjectPaths {
 
         @Test
-        fun `A1 copies a 5-level source into a 5-level target creating every parent`() {
+        fun `copies a value 5 levels deep into a new 5-level target object`() {
             val result =
                 transform(PathMapping("$.bank.meta.l1.l2.l3.l4.l5.value", "$.out.a.b.c.d.e"))
 
@@ -96,7 +96,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `A2 creates and pads arrays when the target has fixed indexes on many levels`() {
+        fun `creates and pads intermediate arrays when the target has fixed indexes`() {
             val result =
                 transform(
                     PathMapping("$.bank.meta.l1.l2.l3.l4.l5.value", "$.out[0].a[1].b[0].c[2].d")
@@ -108,7 +108,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `A3 sibling targets under the same deep object do not overwrite each other`() {
+        fun `keeps sibling fields written by different rules under the same deep object`() {
             val result =
                 transform(
                     PathMapping("$.bank.meta.l1.l2.l3.l4.l5.value", "$.out.a.b.c.d.x"),
@@ -119,7 +119,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `A4 missing 5th-level source is skipped without error`() {
+        fun `skips the mapping without error when the 5th-level source is missing`() {
             val output =
                 transform(PathMapping("$.bank.meta.l1.l2.l3.l4.l5.missing", "$.out.a.b.c.d.e"))
                     .json<Map<String, Any?>>()
@@ -128,7 +128,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `A5 explicit null at the 5th level is written as null`() {
+        fun `writes null when the 5th-level source holds an explicit null`() {
             val result =
                 transform(PathMapping("$.bank.meta.l1.l2.l3.l4.l5.nullValue", "$.out.a.b.c.d.e"))
 
@@ -139,11 +139,11 @@ class DeepNestingTransformationTest {
     }
 
     @Nested
-    @DisplayName("B. Nested wildcards with 5 levels")
+    @DisplayName("Nested wildcards over 5 levels")
     inner class NestedWildcards {
 
         @Test
-        fun `B1 five source wildcards into five target wildcards keep every index`() {
+        fun `maps 5 source wildcards to 5 target wildcards keeping every array index`() {
             val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].b[*].a[*].id"))
 
             assertSameAtIndexes("$ACCOUNTS.id", result) { (r, c, ci, b, a) ->
@@ -152,7 +152,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B2 five source wildcards into four flatten branches and accounts per city`() {
+        fun `merges branches and accounts into one list per city when the target has 4 wildcards`() {
             val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].a[*].id"))
 
             assertGrouped(CITIES, "branches[*].accounts[*].id", result) { (r, c, ci) ->
@@ -161,7 +161,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B3a five source wildcards into three flatten per country`() {
+        fun `merges everything below each country into one list when the target has 3 wildcards`() {
             val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].a[*].id"))
 
             assertGrouped(COUNTRIES, "cities[*].branches[*].accounts[*].id", result) { (r, c) ->
@@ -170,7 +170,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B3b five source wildcards into two flatten per region`() {
+        fun `merges everything below each region into one list when the target has 2 wildcards`() {
             val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].a[*].id"))
 
             assertGrouped(REGIONS, "countries[*].cities[*].branches[*].accounts[*].id", result) {
@@ -180,14 +180,14 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B3c five source wildcards into one flatten everything in document order`() {
+        fun `flattens all accounts into one list in document order when the target has 1 wildcard`() {
             val result = transform(PathMapping("$ACCOUNTS.id", "$.a[*].id"))
 
             assertEquals(source.list("$ACCOUNTS.id"), result.read<List<String>>("$.a[*].id"))
         }
 
         @Test
-        fun `B4 siblings with different sizes produce contiguous lists without gaps`() {
+        fun `builds gap-free lists when sibling arrays have different sizes`() {
             val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].a[*].id"))
 
             val problems =
@@ -204,7 +204,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B5 empty arrays in the middle of the tree leave no empty objects behind`() {
+        fun `leaves no empty objects behind for empty arrays in the middle of the tree`() {
             // pinned by scripts/generate_deep_bank.py
             assertTrue(
                 source
@@ -224,7 +224,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B6 an element without the leaf keeps its siblings at the right index`() {
+        fun `keeps sibling indexes when an account has no balance`() {
             // pinned by scripts/generate_deep_bank.py: accounts[1] of this branch has no balance
             val pinned = "$.bank.regions[0].countries[0].cities[1].branches[0].accounts"
             assertFalse((source.read<Map<String, Any?>>("$pinned[1]")).containsKey("balance"))
@@ -240,14 +240,14 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B6b flattening skips elements without the leaf`() {
+        fun `drops accounts without balance when flattening balances`() {
             val result = transform(PathMapping("$ACCOUNTS.balance", "$.balances[*]"))
 
             assertEquals(source.numbers("$ACCOUNTS.balance"), result.numbers("$.balances"))
         }
 
         @Test
-        fun `B7a six wildcards with a scalar array leaf keep every index`() {
+        fun `maps 6 wildcards ending in a tags array keeping every index`() {
             val result =
                 transform(PathMapping("$ACCOUNTS.tags[*]", "$.r[*].c[*].ci[*].b[*].a[*].tags[*]"))
 
@@ -257,21 +257,21 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B7b six wildcards flattened into one`() {
+        fun `flattens the tags of every account into one list`() {
             val result = transform(PathMapping("$ACCOUNTS.tags[*]", "$.tags[*]"))
 
             assertEquals(source.list("$ACCOUNTS.tags[*]"), result.find("$.tags"))
         }
 
         @Test
-        fun `B8 object leaves are copied as whole objects`() {
+        fun `copies whole account objects when the source leaf is an object`() {
             val result = transform(PathMapping(ACCOUNTS, "$.accounts[*]"))
 
             assertEquals(source.list(ACCOUNTS), result.find("$.accounts"))
         }
 
         @Test
-        fun `B9 two rules writing into the same target array merge fields per element`() {
+        fun `merges fields from two rules into the same element of the target array`() {
             val result =
                 transform(
                     PathMapping("$ACCOUNTS.id", "$.a[*].id"),
@@ -287,7 +287,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B10a target with more wildcards than the source is rejected`() {
+        fun `rejects a target with more wildcards than its source`() {
             assertRejected {
                 transform(
                     PathMapping("$.bank.regions[*].countries[*].code", "$.r[*].c[*].x[*].code")
@@ -296,19 +296,19 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `B10b wildcard only in the target is rejected`() {
+        fun `rejects a wildcard target when the source is a single definite value`() {
             assertRejected { transform(PathMapping("$.bank.name", "$.names[*]")) }
         }
     }
 
     @Nested
-    @DisplayName("C. Operations at the 5th level")
+    @DisplayName("Operations on values 5 levels deep")
     inner class Operations {
 
         private val balances = source.numbers("$ACCOUNTS.balance")
 
         @Test
-        fun `C1 arithmetic with constants over 5-level wildcards`() {
+        fun `applies ADD, MUL, SUB and DIV with constants to every balance`() {
             val b = "$ACCOUNTS.balance"
             val result =
                 transform(
@@ -331,7 +331,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `C2 ADD with a definite sourcePath from another deep field`() {
+        fun `adds a fee read from another path of the document to every balance`() {
             val fee = (source.read<Any?>("$.bank.regions[0].feeRate") as Number).toDouble()
             val result =
                 transform(
@@ -346,7 +346,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `C3 string concatenation on both sides`() {
+        fun `prepends and appends text to every account id`() {
             val ids = source.list("$ACCOUNTS.id")
             val result =
                 transform(
@@ -369,7 +369,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `C4 boolean operations`() {
+        fun `applies AND, OR, XOR and NOT to every active flag`() {
             val active = source.list("$ACCOUNTS.active").map { it as Boolean }
             val a = "$ACCOUNTS.active"
             val result =
@@ -389,7 +389,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `C5 TO_EPOCHMILLIS on dates at the 5th level`() {
+        fun `converts every openedAt date to epoch milliseconds`() {
             val result =
                 transform(
                     PathMapping(
@@ -408,7 +408,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `C6 lookup table inside wildcards keeps unknown keys as-is`() {
+        fun `translates currencies with a lookup table and keeps unknown codes`() {
             val names = mapOf("BRL" to "Real", "USD" to "Dólar", "EUR" to "Euro")
             val table = LookupTable(TableData().apply { putAll(names) }, "currencies")
             val result =
@@ -423,14 +423,14 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `C7 operation with the wrong type is rejected`() {
+        fun `rejects an arithmetic operation on a text value`() {
             assertThrows<TransformationException> {
                 transform(PathMapping("$ACCOUNTS.id", "$.x[*]", additionalTransform = op("ADD", 1)))
             }
         }
 
         @Test
-        fun `C8 division by zero raises TransformationException`() {
+        fun `raises TransformationException on division by zero`() {
             assertThrows<TransformationException> {
                 transform(
                     PathMapping(
@@ -444,11 +444,11 @@ class DeepNestingTransformationTest {
     }
 
     @Nested
-    @DisplayName("D. JsonPath filters and functions in depth")
+    @DisplayName("JsonPath filters and functions over deep values")
     inner class FiltersAndFunctions {
 
         @Test
-        fun `D1 filter on a 5th-level field`() {
+        fun `maps the ids selected by a filter on balance`() {
             val result = transform(PathMapping("$..accounts[?(@.balance > 1000)].id", "$.rich"))
 
             val expected =
@@ -460,14 +460,14 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `D2 deep scan into a wildcard target`() {
+        fun `spreads a recursive descent over balances into a wildcard target`() {
             val result = transform(PathMapping("$..balance", "$.balances[*]"))
 
             assertEquals(source.numbers("$ACCOUNTS.balance"), result.numbers("$.balances"))
         }
 
         @Test
-        fun `D3 functions over deep values`() {
+        fun `writes sum, length and max computed over deep values`() {
             val branch = "$.bank.regions[0].countries[0].cities[0].branches[0].accounts"
             val counted = "$.bank.regions[0].countries[0].cities[1].branches[0].accounts"
             val result =
@@ -500,7 +500,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `D4 keys with spaces and dots on deep levels`() {
+        fun `writes to target keys that contain spaces and dots`() {
             val result =
                 transform(
                     PathMapping(
@@ -514,11 +514,11 @@ class DeepNestingTransformationTest {
     }
 
     @Nested
-    @DisplayName("E. Spec and edge cases")
+    @DisplayName("Spec validation and edge cases")
     inner class EdgeCases {
 
         @Test
-        fun `E1 constant without source written at the 5th level`() {
+        fun `writes a constant without source 5 levels deep`() {
             val result =
                 transform(
                     PathMapping(
@@ -531,7 +531,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `E2 constant and sourcePath together are rejected`() {
+        fun `rejects a transform that has both a constant and a sourcePath`() {
             assertRejected {
                 transform(
                     PathMapping(
@@ -545,7 +545,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `E3 sourcePath without operator is rejected`() {
+        fun `rejects a transform that has a sourcePath but no operator`() {
             assertRejected {
                 transform(
                     PathMapping(
@@ -560,7 +560,7 @@ class DeepNestingTransformationTest {
 
         @Test
         @Tag("slow")
-        fun `E4 ten thousand leaves at 5 levels transform within a time budget`() {
+        fun `transforms 10 thousand accounts 5 levels deep in under 10 seconds`() {
             fun level(size: Int, child: (Int) -> Map<String, Any?>) = (0 until size).map(child)
             var n = 0
             val bank =
@@ -607,7 +607,7 @@ class DeepNestingTransformationTest {
         }
 
         @Test
-        fun `E5 facade transforms 5-level wildcards end to end`() {
+        fun `runs a 5-wildcard mapping end to end through JsonEntityTransformer`() {
             val input: Map<String, Any?> = mapper.readValue(deepBank)
             val model =
                 TransformationModel(
