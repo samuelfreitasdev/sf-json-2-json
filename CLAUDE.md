@@ -77,6 +77,41 @@ DB settings live in `gradle.properties` (`db.*`, `flyway.*`) and are injected in
 - Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there.
 - Commit messages follow Conventional Commits (`feat:`, `refactor:`, `fix:` …).
 
+## Code organization
+
+- Keep files and functions small enough to read in one go. As a rule of thumb, rethink a
+  file past ~300 lines or a function past ~40 lines (tests included).
+- Split by **domain, structure or purpose**: one class per responsibility, one test class per
+  behaviour area (e.g. wildcards, operations, validation), shared test helpers in a `support`
+  package. Do **not** split artificially (`Part1`/`Part2`, by line count, helpers moved away from
+  their only caller): if a piece has a single purpose, it stays together.
+- Prefer extracting a well-named helper or a small class over long `when`/`if` chains or deeply
+  nested lambdas.
+
+## Tests
+
+- JUnit 5 with backtick names. A test name **describes the case**: what is mapped and what is
+  expected, e.g. `` `keeps sibling indexes when an account has no balance` ``.
+- **Never reference case codes** (`A1`, `B3a`, `C8`, ticket ids…) in test names,
+  `@DisplayName`s or comments: a failing test must be understandable on its own. The same goes
+  for commit messages and PR descriptions: describe the scenario instead of citing a code.
+- Group related cases in a class named after the behaviour area (`WildcardFlatteningTest`,
+  `ArithmeticOperationTest`), not after a numbering scheme.
+- Derive expected values from fixtures when the data is generated (see
+  `sf-json-transformer/scripts/generate_deep_bank.py`), instead of hard-coding long lists.
+
+## Changelog
+
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+- Every PR that changes behaviour, the public API, the build or the tests adds one line per
+  change under `## [Unreleased]`, in the right section: `Added`, `Changed`, `Deprecated`,
+  `Removed`, `Fixed`, `Security`.
+- Write for library users: what changed and why it matters, not how it was coded. Mark breaking
+  or default-behaviour changes with **Breaking:** and say how to keep the old behaviour.
+- End each line with the PR link, e.g. `([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15))`.
+- On release, rename `[Unreleased]` to the version and date and start a new empty `[Unreleased]`.
+
 ## Known gaps / work in progress
 
 - Multi-level wildcards (`$[*].a.ids[*]` → `$.a[*].codes[*]`) are expanded by

@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it is published.
+
+## [Unreleased]
+
+### Added
+
+- Mappings with wildcards on several levels (e.g. `$[*].agency.ids[*]` → `$.agency[*].codes[*]`):
+  a target with the same number of wildcards keeps every index, a target with fewer wildcards
+  merges the innermost levels into one list per parent
+  ([#6](https://github.com/samuelfreitasdev/sf-json-2-json/pull/6)).
+- Gradle wrapper jar committed, so the project builds with `./gradlew` out of the box
+  ([#2](https://github.com/samuelfreitasdev/sf-json-2-json/pull/2)).
+- `CLAUDE.md` with architecture, build commands and conventions
+  ([#8](https://github.com/samuelfreitasdev/sf-json-2-json/pull/8)).
+
+### Changed
+
+- `sf-json-transformer` is part of the Gradle build again and depends on Jackson 2.x, which
+  JsonPath requires ([#3](https://github.com/samuelfreitasdev/sf-json-2-json/pull/3)).
+- Code formatted with Spotless/ktfmt ([#4](https://github.com/samuelfreitasdev/sf-json-2-json/pull/4)).
+- Transformation tests rewritten against bank-account fixtures
+  ([#7](https://github.com/samuelfreitasdev/sf-json-2-json/pull/7)).
+
+### Fixed
+
+- Specifications can be parsed again: the default configuration uses a Kotlin-aware
+  `ObjectMapper`, so the spec data classes are deserialized
+  ([#5](https://github.com/samuelfreitasdev/sf-json-2-json/pull/5),
+  [#9](https://github.com/samuelfreitasdev/sf-json-2-json/pull/9)).
+- Writing to a target no longer fails when the configuration does not suppress JsonPath
+  exceptions ([#5](https://github.com/samuelfreitasdev/sf-json-2-json/pull/5)).
