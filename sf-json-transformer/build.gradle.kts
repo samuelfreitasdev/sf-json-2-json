@@ -4,7 +4,8 @@ plugins {
 
 dependencies {
     implementation(project(":sf-core"))
-    implementation(libs.bundles.jackson)
-    implementation(libs.jsonpath)
+    api(platform(libs.jackson2.bom))
+    api(libs.bundles.jackson2)
+    api(libs.jsonpath)
     implementation(libs.kotlin.logging)
 }
