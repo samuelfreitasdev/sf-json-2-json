@@ -16,7 +16,7 @@ class SourceValueExtractor {
     fun extractSourceValue(
         pathMapping: PathMapping,
         jsonContext: DocumentContext,
-        configuration: Configuration
+        configuration: Configuration,
     ): SourceValueResult {
         val srcPath = pathMapping.source
         val additionalTransform = pathMapping.additionalTransform
@@ -32,7 +32,7 @@ class SourceValueExtractor {
             additionalTransform,
             constantSourceValue,
             additionalSourcePath,
-            operator
+            operator,
         )
 
         return when {
@@ -48,7 +48,7 @@ class SourceValueExtractor {
 
     fun extractAdditionalSourceValue(
         additionalTransform: SourceTransform?,
-        jsonContext: DocumentContext
+        jsonContext: DocumentContext,
     ): Any? {
         if (additionalTransform == null) return null
 
@@ -75,7 +75,7 @@ class SourceValueExtractor {
             throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.NO_SOURCE_VALUE_FOR_MAPPING,
-                    target
+                    target,
                 )
             )
         }
@@ -86,7 +86,7 @@ class SourceValueExtractor {
         additionalTransform: SourceTransform?,
         constantSourceValue: Any?,
         additionalSourcePath: String?,
-        operator: String?
+        operator: String?,
     ) {
         if (additionalTransform == null) return
 
@@ -96,7 +96,7 @@ class SourceValueExtractor {
             throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.AMBIGUOUS_ADDITIONAL_TRANSFORM,
-                    srcPath
+                    srcPath,
                 )
             )
         }
@@ -105,7 +105,7 @@ class SourceValueExtractor {
             throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.INVALID_OPERATOR_NULL_SRC_PATH,
-                    operator
+                    operator,
                 )
             )
         }
@@ -115,7 +115,7 @@ class SourceValueExtractor {
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.MISSING_OPERATOR,
                     srcPath,
-                    additionalSourcePath
+                    additionalSourcePath,
                 )
             )
         }
@@ -124,7 +124,7 @@ class SourceValueExtractor {
     private fun isConstantValueMapping(
         srcPath: String?,
         constantSourceValue: Any?,
-        operator: String?
+        operator: String?,
     ): Boolean {
         return srcPath == null && constantSourceValue != null && operator == null
     }
@@ -132,7 +132,7 @@ class SourceValueExtractor {
     private fun extractFromJsonPath(
         srcPath: String,
         jsonContext: DocumentContext,
-        configuration: Configuration
+        configuration: Configuration,
     ): SourceValueResult {
         return try {
             val compiledSrcPath = JsonPath.compile(srcPath)
@@ -149,7 +149,7 @@ class SourceValueExtractor {
     private fun processArrayValue(
         srcValue: Any?,
         srcPath: String,
-        configuration: Configuration
+        configuration: Configuration,
     ): Any? {
         if (ScalarTypeValidator.isScalar(srcValue)) {
             return srcValue
@@ -160,7 +160,7 @@ class SourceValueExtractor {
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.SOURCE_NOT_SCALAR,
                     srcPath,
-                    srcValue!!.javaClass.name
+                    srcValue!!.javaClass.name,
                 )
             )
         }

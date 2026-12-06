@@ -16,7 +16,7 @@ class TransformationExecutor(
     private val sourceValueExtractor: SourceValueExtractor,
     private val operatorValidator: OperatorValidator,
     private val lookupService: LookupService,
-    private val pathManipulationService: PathManipulationService
+    private val pathManipulationService: PathManipulationService,
 ) {
 
     fun executeTransformation(
@@ -24,7 +24,7 @@ class TransformationExecutor(
         inputObject: DocumentContext,
         configuration: Configuration,
         jsonContext: DocumentContext,
-        model: TransformationModel
+        model: TransformationModel,
     ): Map<String, Any?> {
         val sourceResult =
             sourceValueExtractor.extractSourceValue(pathMapping, jsonContext, configuration)
@@ -41,7 +41,7 @@ class TransformationExecutor(
                 srcValue,
                 pathMapping.lookupTable,
                 model.lookupTables,
-                configuration
+                configuration,
             )
 
         // Process additional transformations
@@ -50,7 +50,7 @@ class TransformationExecutor(
                 srcValue,
                 pathMapping,
                 jsonContext,
-                sourceResult.isConstant
+                sourceResult.isConstant,
             )
 
         // Set the transformed value in the target path
@@ -63,7 +63,7 @@ class TransformationExecutor(
         srcValue: Any?,
         pathMapping: PathMapping,
         jsonContext: DocumentContext,
-        srcValueIsConstant: Boolean
+        srcValueIsConstant: Boolean,
     ): Any? {
         if (srcValueIsConstant || pathMapping.additionalTransform == null) {
             return srcValue
@@ -72,7 +72,7 @@ class TransformationExecutor(
         val additionalSourceValue =
             sourceValueExtractor.extractAdditionalSourceValue(
                 pathMapping.additionalTransform,
-                jsonContext
+                jsonContext,
             )
 
         val operator = pathMapping.additionalTransform?.operator
@@ -84,7 +84,7 @@ class TransformationExecutor(
             operatorValidator.validateOperatorAndTypes(
                 srcValue,
                 additionalSourceValue,
-                operatorEnum
+                operatorEnum,
             )
             if (operatorEnum != null) {
                 return TransformationsProvider.apply(srcValue, additionalSourceValue, operatorEnum)
@@ -98,7 +98,7 @@ class TransformationExecutor(
         pathMapping: PathMapping,
         srcValue: Any?,
         inputObject: DocumentContext,
-        configuration: Configuration
+        configuration: Configuration,
     ) {
         val target = pathMapping.target
 
@@ -113,7 +113,7 @@ class TransformationExecutor(
         srcValue: Any?,
         target: String,
         inputObject: DocumentContext,
-        configuration: Configuration
+        configuration: Configuration,
     ) {
         val arrayLength = configuration.jsonProvider().length(srcValue)
         for (i in 0 until arrayLength) {

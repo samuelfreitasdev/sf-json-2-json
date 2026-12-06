@@ -20,7 +20,7 @@ class JsonPathTransformationProvider(
     private val specificationParser: SpecificationParser = SpecificationParser(),
     private val transformationExecutor: TransformationExecutor =
         createDefaultTransformationExecutor(),
-    private val pathManipulationService: PathManipulationService = PathManipulationService()
+    private val pathManipulationService: PathManipulationService = PathManipulationService(),
 ) : TransformationProvider<JsonPathTransformationSpec> {
 
     override fun spec(input: String, configuration: Configuration): JsonPathTransformationSpec {
@@ -30,7 +30,7 @@ class JsonPathTransformationProvider(
     override fun transform(
         source: String,
         spec: JsonPathTransformationSpec,
-        configuration: Configuration
+        configuration: Configuration,
     ): Map<String, Any?> {
         val configuredContext = configureJsonPath(configuration)
         val inputObject = JsonPath.parse("{}", configuredContext)
@@ -51,7 +51,7 @@ class JsonPathTransformationProvider(
         model: TransformationModel,
         inputObject: com.jayway.jsonpath.DocumentContext,
         jsonContext: com.jayway.jsonpath.DocumentContext,
-        configuration: Configuration
+        configuration: Configuration,
     ): Map<String, Any?> {
 
         val transformed: Map<String, Any?> =
@@ -63,7 +63,7 @@ class JsonPathTransformationProvider(
                             inputObject,
                             jsonContext,
                             configuration,
-                            model
+                            model,
                         )
                     } else {
                         transformationExecutor.executeTransformation(
@@ -71,7 +71,7 @@ class JsonPathTransformationProvider(
                             inputObject,
                             configuration,
                             jsonContext,
-                            model
+                            model,
                         )
                     }
                 }
@@ -99,12 +99,12 @@ class JsonPathTransformationProvider(
         inputObject: com.jayway.jsonpath.DocumentContext,
         jsonContext: com.jayway.jsonpath.DocumentContext,
         configuration: Configuration,
-        model: TransformationModel
+        model: TransformationModel,
     ): Map<String, Any?> {
         val expandedPaths =
             pathManipulationService.expandArrayPaths(
                 pathMapping.source!!,
-                pathMapping.target.orEmpty()
+                pathMapping.target.orEmpty(),
             )
 
         val transformed: Map<String, Any?> =
@@ -112,7 +112,7 @@ class JsonPathTransformationProvider(
                 .map {
                     it.copy(
                         lookupTable = pathMapping.lookupTable,
-                        additionalTransform = pathMapping.additionalTransform
+                        additionalTransform = pathMapping.additionalTransform,
                     )
                 }
                 .map { expandedMapping ->
@@ -121,7 +121,7 @@ class JsonPathTransformationProvider(
                         inputObject,
                         configuration,
                         jsonContext,
-                        model
+                        model,
                     )
                 }
                 .flatMap { it.entries }
@@ -141,7 +141,7 @@ class JsonPathTransformationProvider(
                 sourceValueExtractor,
                 operatorValidator,
                 lookupService,
-                pathManipulationService
+                pathManipulationService,
             )
         }
     }

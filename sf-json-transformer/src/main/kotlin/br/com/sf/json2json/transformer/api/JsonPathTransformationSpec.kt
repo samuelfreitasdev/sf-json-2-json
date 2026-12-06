@@ -21,7 +21,7 @@ class JsonPathTransformationSpec(
     private val pathMappingValidator: PathMappingValidator = PathMappingValidator(),
     private val lookupTableValidator: LookupTableValidator = LookupTableValidator(),
     private val additionalTransformValidator: AdditionalTransformValidator =
-        AdditionalTransformValidator()
+        AdditionalTransformValidator(),
 ) : TransformationSpec {
 
     override fun get(): TransformationModel = spec

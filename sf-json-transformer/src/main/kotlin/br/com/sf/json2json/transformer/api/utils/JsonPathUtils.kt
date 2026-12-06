@@ -17,7 +17,7 @@ class JsonPathUtils {
         fun deeplySet(
             json: DocumentContext,
             path: JsonPath,
-            value: Any?
+            value: Any?,
         ): LinkedHashMap<String, Any?> {
             assert(path.isDefinite) { "Path must be absolute: ${path.path}" }
 

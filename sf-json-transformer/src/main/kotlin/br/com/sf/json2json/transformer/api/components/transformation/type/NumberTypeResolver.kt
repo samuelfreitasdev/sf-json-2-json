@@ -8,7 +8,7 @@ object NumberTypeResolver {
         LONG("L"),
         FLOAT("F"),
         DOUBLE("D"),
-        SHORT("S")
+        SHORT("S"),
     }
 
     enum class InferredTypesCombo {
@@ -36,7 +36,7 @@ object NumberTypeResolver {
         DD_D,
         SD_D,
         LD_D,
-        DL_D
+        DL_D,
     }
 
     val inferredTypes: Map<String, String> =

@@ -14,7 +14,7 @@ class JsonEntityTransformer(
     private val mapper: ObjectMapper = ObjectMapper(),
     private val transformationProvider: JsonPathTransformationProvider =
         JsonPathTransformationProvider(),
-    private val configuration: Configuration = defaultConfiguration
+    private val configuration: Configuration = defaultConfiguration,
 ) : EntityTransformerApi {
 
     private val logger = KotlinLogging.logger {}
@@ -85,7 +85,7 @@ class JsonEntityTransformer(
 
     private fun transformExecutor(
         input: Map<String, Any?>,
-        spec: TransformationModel
+        spec: TransformationModel,
     ): Map<String, Any?> {
         // Load transformation specification
         val specJson = mapper.writeValueAsString(spec)

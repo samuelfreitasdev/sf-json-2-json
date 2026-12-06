@@ -19,7 +19,7 @@ object TransformationsProvider {
     fun apply(
         srcValue: Any?,
         srcPostProcessingVal: Any?,
-        op: SourceTransform.AllowedOperation?
+        op: SourceTransform.AllowedOperation?,
     ): Any? {
         return transformationExecutor.executeTransformation(srcValue, srcPostProcessingVal, op)
     }

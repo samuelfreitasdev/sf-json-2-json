@@ -41,7 +41,7 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.INVALID_JSON_PATH,
                     source,
-                    e.message
+                    e.message,
                 )
             )
         }
@@ -54,7 +54,7 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.INVALID_JSON_PATH,
                     target,
-                    e.message
+                    e.message,
                 )
             )
         }
@@ -65,7 +65,7 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
     private fun validatePathDefiniteness(
         compiledSrc: JsonPath,
         compiledTgt: JsonPath,
-        target: String
+        target: String,
     ): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
 
@@ -81,7 +81,7 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
             errors.add(
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.PATH_NEITHER_DEFINITE_NOR_WILDCARD_ARRAY,
-                    target
+                    target,
                 )
             )
         }
@@ -111,7 +111,7 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
                     source,
                     isSrcArrayWildCard,
                     target,
-                    isTargetArrayWildCard
+                    isTargetArrayWildCard,
                 )
             )
         }
