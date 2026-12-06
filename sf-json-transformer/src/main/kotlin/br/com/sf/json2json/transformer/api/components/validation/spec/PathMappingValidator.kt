@@ -118,7 +118,11 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
             )
         }
 
-        if (isTargetArrayWildCard && !isSrcArrayWildCard) {
+        // An indefinite source without [*] (deep scan `..` or a filter) yields a flat list, which
+        // can be spread into a target with exactly one wildcard.
+        val isFlatListSource = !isSrcArrayWildCard && targetWildcards == 1 && isIndefinite(source)
+
+        if (isTargetArrayWildCard && !isSrcArrayWildCard && !isFlatListSource) {
             errors.add(
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.INVALID_WILDCARD_ARRAY_MAPPING,
@@ -140,6 +144,9 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
 
         return errors
     }
+
+    private fun isIndefinite(path: String): Boolean =
+        runCatching { !JsonPath.compile(path).isDefinite }.getOrDefault(false)
 
     private fun countWildcards(path: String): Int =
         WILDCARD.findAll(path.replace("\\s".toRegex(), "")).count()
