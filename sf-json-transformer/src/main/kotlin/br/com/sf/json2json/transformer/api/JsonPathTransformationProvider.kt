@@ -99,7 +99,8 @@ class JsonPathTransformationProvider(
         val expandedPaths =
             pathManipulationService.expandArrayPaths(
                 pathMapping.source!!,
-                pathMapping.target.orEmpty(),
+                pathMapping.target,
+                jsonContext,
             )
 
         val transformed: Map<String, Any?> =
