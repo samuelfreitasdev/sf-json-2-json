@@ -160,6 +160,11 @@ class SourceValueExtractor {
             return srcValue
         }
 
+        // Objects are copied as-is (e.g. `accounts[*]` -> `$.accounts[*]`)
+        if (configuration.jsonProvider().isMap(srcValue)) {
+            return srcValue
+        }
+
         if (!configuration.jsonProvider().isArray(srcValue)) {
             throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
