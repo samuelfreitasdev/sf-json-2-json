@@ -104,6 +104,20 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
         val isSrcArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(source, true)
         val isTargetArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(target, false)
 
+        val srcWildcards = countWildcards(source)
+        val targetWildcards = countWildcards(target)
+        if (isSrcArrayWildCard && targetWildcards > srcWildcards) {
+            errors.add(
+                JsonPathTransformerValidationError(
+                    JsonPathTransformerValidationError.TARGET_HAS_MORE_WILDCARDS,
+                    target,
+                    targetWildcards,
+                    source,
+                    srcWildcards,
+                )
+            )
+        }
+
         if (isTargetArrayWildCard && !isSrcArrayWildCard) {
             errors.add(
                 JsonPathTransformerValidationError(
@@ -125,5 +139,12 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
         //        }
 
         return errors
+    }
+
+    private fun countWildcards(path: String): Int =
+        WILDCARD.findAll(path.replace("\\s".toRegex(), "")).count()
+
+    private companion object {
+        val WILDCARD = Regex("""\[\*]""")
     }
 }

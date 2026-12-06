@@ -22,6 +22,7 @@ class JsonPathTransformerValidationError : ValidationError {
         const val INVALID_JSON_PATH: String = "INVALID_JSON_PATH"
         const val INVALID_JSON_OBJECT: String = "INVALID_JSON_OBJECT"
         const val INVALID_WILDCARD_ARRAY_MAPPING: String = "INVALID_WILDCARD_ARRAY_MAPPING"
+        const val TARGET_HAS_MORE_WILDCARDS: String = "TARGET_HAS_MORE_WILDCARDS"
         const val MISSING_TABLE_NAME: String = "MISSING_TABLE_NAME"
         const val MISSING_TABLE_DATA: String = "MISSING_TABLE_DATA"
         const val UNSUPPORTED_OPERATION: String = "UNSUPPORTED_OPERATION"
