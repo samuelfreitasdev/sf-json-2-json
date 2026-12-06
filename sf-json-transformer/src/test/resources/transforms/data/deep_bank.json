@@ -1,0 +1,93 @@
+{
+  "bank": {
+    "name": "SF Bank",
+    "meta": {
+      "l1": { "l2": { "l3": { "l4": { "l5": { "value": "deep", "nullValue": null } } } } },
+      "a b": { "c.d": { "x": { "y": { "z": "special" } } } }
+    },
+    "regions": [
+      {
+        "code": "AM",
+        "feeRate": 2,
+        "countries": [
+          {
+            "code": "BR",
+            "cities": [
+              {
+                "name": "SP",
+                "branches": [
+                  {
+                    "id": "B1",
+                    "accounts": [
+                      { "id": "acc-01", "balance": 1500, "active": true, "currency": "BRL", "openedAt": "2025-01-01T00:00:00Z", "tags": ["vip", "pf"] },
+                      { "id": "acc-02", "balance": 200, "active": false, "currency": "BRL", "openedAt": "2025-01-02T00:00:00Z", "tags": ["pf"] }
+                    ]
+                  },
+                  {
+                    "id": "B2",
+                    "accounts": [
+                      { "id": "acc-03", "balance": 3000, "active": true, "currency": "USD", "openedAt": "2025-01-03T00:00:00Z", "tags": [] }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "RJ",
+                "branches": [
+                  {
+                    "id": "B3",
+                    "accounts": [
+                      { "id": "acc-04", "balance": 50, "active": true, "currency": "BRL", "openedAt": "2025-01-04T00:00:00Z", "tags": ["pj"] },
+                      { "id": "acc-05", "active": false, "currency": "EUR", "openedAt": "2025-01-05T00:00:00Z", "tags": ["pj", "vip"] },
+                      { "id": "acc-06", "balance": 1200, "active": true, "currency": "JPY", "openedAt": "2025-01-06T00:00:00Z", "tags": ["pf"] }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "US",
+            "cities": [
+              {
+                "name": "NY",
+                "branches": [
+                  { "id": "B4", "accounts": [] },
+                  {
+                    "id": "B5",
+                    "accounts": [
+                      { "id": "acc-07", "balance": 800, "active": true, "currency": "USD", "openedAt": "2025-01-07T00:00:00Z", "tags": ["vip"] }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "code": "EU",
+        "feeRate": 3,
+        "countries": [
+          {
+            "code": "PT",
+            "cities": [
+              { "name": "LIS", "branches": [] },
+              {
+                "name": "OPO",
+                "branches": [
+                  {
+                    "id": "B6",
+                    "accounts": [
+                      { "id": "acc-08", "balance": 2500, "active": false, "currency": "EUR", "openedAt": "2025-01-08T00:00:00Z", "tags": ["pj"] }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
