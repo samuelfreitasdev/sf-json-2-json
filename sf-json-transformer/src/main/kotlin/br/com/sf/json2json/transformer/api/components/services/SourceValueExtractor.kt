@@ -137,7 +137,12 @@ class SourceValueExtractor {
         return try {
             val compiledSrcPath = JsonPath.compile(srcPath)
             val srcValue =
-                jsonContext.read<Any?>(compiledSrcPath) ?: return SourceValueResult(null, false)
+                jsonContext.read<Any?>(compiledSrcPath)
+                    ?: return SourceValueResult(
+                        null,
+                        false,
+                        isExplicitNull = isExplicitNull(compiledSrcPath, jsonContext, configuration),
+                    )
 
             val processedValue = processArrayValue(srcValue, srcPath, configuration)
             SourceValueResult(processedValue, false)
@@ -175,5 +180,32 @@ class SourceValueExtractor {
         }
     }
 
-    data class SourceValueResult(val value: Any?, val isConstant: Boolean)
+    /**
+     * Tells an explicit `null` apart from a missing path, which both read as `null` when
+     * [com.jayway.jsonpath.Option.SUPPRESS_EXCEPTIONS] is on: re-reads without any option, so a
+     * missing path throws [PathNotFoundException].
+     */
+    private fun isExplicitNull(
+        path: JsonPath,
+        jsonContext: DocumentContext,
+        configuration: Configuration,
+    ): Boolean {
+        if (!path.isDefinite) return false
+        val strict =
+            Configuration.builder()
+                .jsonProvider(configuration.jsonProvider())
+                .mappingProvider(configuration.mappingProvider())
+                .build()
+        return try {
+            path.read<Any?>(jsonContext.json<Any?>(), strict) == null
+        } catch (_: PathNotFoundException) {
+            false
+        }
+    }
+
+    data class SourceValueResult(
+        val value: Any?,
+        val isConstant: Boolean,
+        val isExplicitNull: Boolean = false,
+    )
 }

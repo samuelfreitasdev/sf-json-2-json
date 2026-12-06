@@ -16,8 +16,9 @@ import com.jayway.jsonpath.Option
 /** Main transformation provider that orchestrates the transformation process. */
 class JsonPathTransformationProvider(
     private val specificationParser: SpecificationParser = SpecificationParser(),
+    nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE,
     private val transformationExecutor: TransformationExecutor =
-        createDefaultTransformationExecutor(),
+        createDefaultTransformationExecutor(nullValuePolicy),
     private val pathManipulationService: PathManipulationService = PathManipulationService(),
 ) : TransformationProvider<JsonPathTransformationSpec> {
 
@@ -127,7 +128,9 @@ class JsonPathTransformationProvider(
     }
 
     companion object {
-        private fun createDefaultTransformationExecutor(): TransformationExecutor {
+        private fun createDefaultTransformationExecutor(
+            nullValuePolicy: NullValuePolicy
+        ): TransformationExecutor {
             val sourceValueExtractor = SourceValueExtractor()
             val operatorValidator = OperatorValidator()
             val lookupService = LookupService()
@@ -138,6 +141,7 @@ class JsonPathTransformationProvider(
                 operatorValidator,
                 lookupService,
                 pathManipulationService,
+                nullValuePolicy,
             )
         }
     }

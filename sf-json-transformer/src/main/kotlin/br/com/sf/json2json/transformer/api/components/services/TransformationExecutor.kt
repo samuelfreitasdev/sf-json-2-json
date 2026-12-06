@@ -3,6 +3,7 @@ package br.com.sf.json2json.transformer.api.components.services
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.transformer.api.NullValuePolicy
 import br.com.sf.json2json.transformer.api.components.transformation.TransformationsProvider
 import br.com.sf.json2json.transformer.api.components.validation.JsonPathWildcardUtil.isArrayWildCard
 import br.com.sf.json2json.transformer.api.components.validation.OperatorValidator
@@ -17,6 +18,7 @@ class TransformationExecutor(
     private val operatorValidator: OperatorValidator,
     private val lookupService: LookupService,
     private val pathManipulationService: PathManipulationService,
+    private val nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE,
 ) {
 
     fun executeTransformation(
@@ -30,7 +32,16 @@ class TransformationExecutor(
             sourceValueExtractor.extractSourceValue(pathMapping, jsonContext, configuration)
         var srcValue = sourceResult.value
 
-        // Early return if source value is null and not a constant
+        // A source that exists with an explicit null is written as null (unless the policy
+        // omits it); lookups and operations are skipped for it.
+        if (srcValue == null && sourceResult.isExplicitNull) {
+            if (nullValuePolicy == NullValuePolicy.WRITE) {
+                deeplySet(inputObject, JsonPath.compile(pathMapping.target), null)
+            }
+            return inputObject.json()
+        }
+
+        // Early return if the source path is missing and the value is not a constant
         if (srcValue == null && !sourceResult.isConstant) {
             return inputObject.json()
         }

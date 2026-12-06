@@ -2,6 +2,8 @@ package br.com.sf.json2json.transformer.deep.paths
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
+import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
+import br.com.sf.json2json.transformer.api.NullValuePolicy
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.find
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -59,6 +61,20 @@ class ObjectPathTest : DeepTransformationTest() {
         val d = result.find("$.out.a.b.c.d") as Map<*, *>?
         assertTrue(d != null && d.containsKey("e"), "expected key 'e' with null value: $d")
         assertEquals(null, d!!["e"])
+    }
+
+    @Test
+    fun `omits the field when the null policy is OMIT and the source holds null`() {
+        val omitting = JsonPathTransformationProvider(nullValuePolicy = NullValuePolicy.OMIT)
+
+        val output =
+            transform(
+                    PathMapping("$.bank.meta.l1.l2.l3.l4.l5.nullValue", "$.out.a.b.c.d.e"),
+                    transformer = omitting,
+                )
+                .json<Map<String, Any?>>()
+
+        assertFalse(output.containsKey("out"))
     }
 
     @Test
