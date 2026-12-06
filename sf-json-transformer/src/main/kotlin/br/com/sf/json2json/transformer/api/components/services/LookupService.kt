@@ -12,7 +12,7 @@ class LookupService {
         srcValue: Any?,
         tableName: String?,
         lookupTables: List<LookupTable>,
-        configuration: Configuration
+        configuration: Configuration,
     ): Any? {
         if (tableName == null) {
             return srcValue
@@ -35,7 +35,7 @@ class LookupService {
             ?: throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.INVALID_LOOKUP_TABLE_REF,
-                    tableName
+                    tableName,
                 )
             )
     }

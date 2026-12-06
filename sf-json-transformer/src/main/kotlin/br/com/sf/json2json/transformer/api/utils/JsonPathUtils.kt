@@ -4,6 +4,7 @@ import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTargetExcept
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.InvalidModificationException
 import com.jayway.jsonpath.JsonPath
+import com.jayway.jsonpath.PathNotFoundException
 import kotlin.math.max
 
 /** Based in a code from: https://github.com/json-path/JsonPath/issues/256 */
@@ -17,7 +18,7 @@ class JsonPathUtils {
         fun deeplySet(
             json: DocumentContext,
             path: JsonPath,
-            value: Any?
+            value: Any?,
         ): LinkedHashMap<String, Any?> {
             assert(path.isDefinite) { "Path must be absolute: ${path.path}" }
 
@@ -46,7 +47,7 @@ class JsonPathUtils {
                 currentPath =
                     if (isNodeArray) "$currentPath[$node]" else currentPath + "." + parts[i]
 
-                val nodeValue = json.read(currentPath, Any::class.java)
+                val nodeValue = readOrNull(json, currentPath)
 
                 /**
                  * if element is an array, then do the following
@@ -58,7 +59,7 @@ class JsonPathUtils {
                     var expandSize = nodeIndex + 1
                     var arrayNode: MutableList<Any?>?
 
-                    val prevNodeValue = json.read<Any?>(prevPath)
+                    val prevNodeValue = readOrNull(json, prevPath)
                     if (prevNodeValue is MutableList<*>) {
                         arrayNode = prevNodeValue as MutableList<Any?>?
                         // re-adjust expand size to account for existing size
@@ -86,5 +87,16 @@ class JsonPathUtils {
 
             return json.json()
         }
+
+        /**
+         * Reads [path] returning `null` when it does not exist, regardless of whether the
+         * configuration has [com.jayway.jsonpath.Option.SUPPRESS_EXCEPTIONS] enabled.
+         */
+        private fun readOrNull(json: DocumentContext, path: String): Any? =
+            try {
+                json.read<Any?>(path)
+            } catch (_: PathNotFoundException) {
+                null
+            }
     }
 }

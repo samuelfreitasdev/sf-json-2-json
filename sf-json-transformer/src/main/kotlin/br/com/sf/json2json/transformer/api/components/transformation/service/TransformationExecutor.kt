@@ -13,13 +13,13 @@ class TransformationExecutor {
     fun executeTransformation(
         srcValue: Any?,
         srcPostProcessingVal: Any?,
-        operation: SourceTransform.AllowedOperation?
+        operation: SourceTransform.AllowedOperation?,
     ): Any? {
         if (operation == null) {
             throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.UNSUPPORTED_OPERATION,
-                    "null"
+                    "null",
                 )
             )
         }
@@ -44,7 +44,7 @@ class TransformationExecutor {
             setOf(
                 SourceTransform.AllowedOperation.LHS_SUB,
                 SourceTransform.AllowedOperation.LHS_DIV,
-                SourceTransform.AllowedOperation.LHS_STRING_CONCAT
+                SourceTransform.AllowedOperation.LHS_STRING_CONCAT,
             )
     }
 }

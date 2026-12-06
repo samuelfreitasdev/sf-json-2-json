@@ -1,0 +1,48 @@
+{
+  "lookupTables": [
+    {
+      "tableName": "countries",
+      "tableData": {
+        "BR": "Brazil",
+        "US": "United States"
+      }
+    }
+  ],
+  "pathMappings": [
+    {
+      "source": "$.a",
+      "target": "$.sum",
+      "additionalTransform": { "operator": "ADD", "sourcePath": "$.b" }
+    },
+    {
+      "source": "$.a",
+      "target": "$.rhsSub",
+      "additionalTransform": { "operator": "RHS_SUB", "constantSourceValue": 4 }
+    },
+    {
+      "source": "$.a",
+      "target": "$.lhsSub",
+      "additionalTransform": { "operator": "LHS_SUB", "constantSourceValue": 4 }
+    },
+    {
+      "source": "$.name",
+      "target": "$.greeting",
+      "additionalTransform": { "operator": "LHS_STRING_CONCAT", "constantSourceValue": "hi " }
+    },
+    {
+      "source": "$.active",
+      "target": "$.inactive",
+      "additionalTransform": { "operator": "NOT" }
+    },
+    {
+      "source": "$.createdAt",
+      "target": "$.createdAtEpoch",
+      "additionalTransform": { "operator": "TO_EPOCHMILLIS" }
+    },
+    {
+      "source": "$.country",
+      "target": "$.countryName",
+      "lookupTable": "countries"
+    }
+  ]
+}

@@ -32,7 +32,7 @@ class JsonPathExtensionsTest {
         MatcherAssert.assertThat(json.read("$.a.b.e.f.g", Int::class.java), CoreMatchers.`is`(1))
         MatcherAssert.assertThat(
             json.read("$.a.b.e.f.h", String()::class.java),
-            CoreMatchers.`is`("asdasdas")
+            CoreMatchers.`is`("asdasdas"),
         )
     }
 }

@@ -16,7 +16,7 @@ object ScalarTypeValidator {
                 Char::class.java,
                 Byte::class.java,
                 Short::class.java,
-                Long::class.java
+                Long::class.java,
             )
             .map { it.simpleName.lowercase() }
             .toSet()

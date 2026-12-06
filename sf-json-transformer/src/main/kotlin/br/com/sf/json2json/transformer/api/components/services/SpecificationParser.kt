@@ -17,7 +17,7 @@ class SpecificationParser {
 
     private fun parseSpecification(
         input: String,
-        configuration: Configuration
+        configuration: Configuration,
     ): JsonPathTransformationSpec {
         return try {
             val model =
@@ -26,7 +26,7 @@ class SpecificationParser {
                     .map(
                         configuration.jsonProvider().parse(input),
                         TransformationModel::class.java,
-                        configuration
+                        configuration,
                     )
             JsonPathTransformationSpec(model)
         } catch (ex: Exception) {

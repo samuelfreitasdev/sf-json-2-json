@@ -18,8 +18,8 @@ object DefaultJsonPathConfiguration {
     fun configurationDefault(): Configuration =
         Configuration.builder()
             .options(Option.SUPPRESS_EXCEPTIONS)
-            .jsonProvider(JacksonJsonProvider())
-            .mappingProvider(JacksonMappingProvider())
+            .jsonProvider(JacksonJsonProvider(objectMapperDefault()))
+            .mappingProvider(JacksonMappingProvider(objectMapperDefault()))
             .build()
 
     fun objectMapperDefault(): ObjectMapper =
@@ -33,7 +33,7 @@ object DefaultJsonPathConfiguration {
             )
             .registerModule(JavaTimeModule())
             .setDateFormat(StdDateFormat()) // ISO8601DateFormat is deprecated
-            .setSerializationInclusion(JsonInclude.Include.NON_NULL)
+            .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
             .enable(SerializationFeature.WRITE_ENUMS_USING_TO_STRING)
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
 }

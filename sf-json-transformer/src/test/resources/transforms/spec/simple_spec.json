@@ -11,11 +11,11 @@
       }
     },
     {
-      "source": "$.account.statement[?(@.order == 0)].value",
+      "source": "$.statement[?(@.order == 0)].value",
       "target": "$.starterValue"
     },
     {
-      "source": "$.account.statement[?(@.order == 1)].value",
+      "source": "$.statement[?(@.order == 1)].value",
       "target": "$.statements[0].currentValue"
     }
   ]

@@ -34,7 +34,7 @@ object OperationFactory {
             SourceTransform.AllowedOperation.XOR to XorOperation(),
             SourceTransform.AllowedOperation.NOT to NotOperation(),
             SourceTransform.AllowedOperation.TO_ISO8601 to ToIso8601Operation(),
-            SourceTransform.AllowedOperation.TO_EPOCHMILLIS to ToEpochMillisOperation()
+            SourceTransform.AllowedOperation.TO_EPOCHMILLIS to ToEpochMillisOperation(),
         )
 
     /** Creates an operation instance based on the allowed operation type */
@@ -43,7 +43,7 @@ object OperationFactory {
             ?: throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.UNSUPPORTED_OPERATION,
-                    operation.name
+                    operation.name,
                 )
             )
     }

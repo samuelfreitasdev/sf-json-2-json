@@ -33,7 +33,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
                     JsonPathTransformerValidationError(
                         JsonPathTransformerValidationError.INVALID_JSON_PATH,
                         additionalSrc,
-                        ex.message
+                        ex.message,
                     )
                 )
             }
@@ -58,7 +58,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
                 operator,
                 operatorEnum,
                 additionalSrc,
-                constantSrcValue
+                constantSrcValue,
             )
         )
 
@@ -67,7 +67,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
 
     private fun validateOperator(
         operator: String?,
-        errors: MutableList<ValidationError>
+        errors: MutableList<ValidationError>,
     ): SourceTransform.AllowedOperation? {
         return if (operator != null) {
             try {
@@ -76,7 +76,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
                 errors.add(
                     JsonPathTransformerValidationError(
                         JsonPathTransformerValidationError.INVALID_OPERATOR,
-                        operator
+                        operator,
                     )
                 )
                 null
@@ -89,7 +89,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
         operator: String?,
         operatorEnum: SourceTransform.AllowedOperation?,
         additionalSrc: String?,
-        constantSrcValue: Any?
+        constantSrcValue: Any?,
     ): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
 
@@ -98,7 +98,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
             errors.add(
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.INVALID_OPERATOR_WITH_SRC_NULL,
-                    operator
+                    operator,
                 )
             )
         }
@@ -110,7 +110,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
                     JsonPathTransformerValidationError(
                         JsonPathTransformerValidationError.INVALID_UNARY_OPERATOR,
                         source,
-                        additionalSrc
+                        additionalSrc,
                     )
                 )
             }
@@ -123,7 +123,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
                 constantSrcValue,
                 operatorEnum,
                 operator,
-                source
+                source,
             )
         )
 
@@ -135,7 +135,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
         constantSrcValue: Any?,
         operatorEnum: SourceTransform.AllowedOperation?,
         operator: String?,
-        source: String?
+        source: String?,
     ): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
 
@@ -144,7 +144,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.INVALID_ADDITIONAL_TRANSFORM,
                     constantSrcValue,
-                    additionalSrc
+                    additionalSrc,
                 )
             )
         } else if (
@@ -163,7 +163,7 @@ class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
                 errors.add(
                     JsonPathTransformerValidationError(
                         JsonPathTransformerValidationError.MISSING_OPERAND_FOR_BINARY_OPERATOR,
-                        operator
+                        operator,
                     )
                 )
             }

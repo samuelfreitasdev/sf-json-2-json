@@ -10,7 +10,7 @@ class OperatorValidator {
     fun validateOperatorAndTypes(
         srcValue: Any?,
         additionalSourceValue: Any?,
-        operator: SourceTransform.AllowedOperation?
+        operator: SourceTransform.AllowedOperation?,
     ) {
         validateOperatorPresence(srcValue, additionalSourceValue, operator)
         validateUnaryOperator(srcValue, additionalSourceValue, operator)
@@ -21,14 +21,14 @@ class OperatorValidator {
     private fun validateOperatorPresence(
         srcValue: Any?,
         additionalSourceValue: Any?,
-        operator: SourceTransform.AllowedOperation?
+        operator: SourceTransform.AllowedOperation?,
     ) {
         if (srcValue != null && additionalSourceValue != null && operator == null) {
             throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.MISSING_OPERATOR,
                     srcValue,
-                    additionalSourceValue
+                    additionalSourceValue,
                 )
             )
         }
@@ -37,7 +37,7 @@ class OperatorValidator {
     private fun validateUnaryOperator(
         srcValue: Any?,
         additionalSourceValue: Any?,
-        operator: SourceTransform.AllowedOperation?
+        operator: SourceTransform.AllowedOperation?,
     ) {
         if (operator != null && SourceTransform.AllowedOperation.isUnary(operator)) {
             if (srcValue != null && additionalSourceValue != null) {
@@ -45,7 +45,7 @@ class OperatorValidator {
                     JsonPathTransformerValidationError.getStringFromBundle(
                         JsonPathTransformerValidationError.INVALID_UNARY_OPERATOR,
                         srcValue,
-                        additionalSourceValue
+                        additionalSourceValue,
                     )
                 )
             }
@@ -55,7 +55,7 @@ class OperatorValidator {
     private fun validateBinaryOperator(
         srcValue: Any?,
         additionalSourceValue: Any?,
-        operator: SourceTransform.AllowedOperation?
+        operator: SourceTransform.AllowedOperation?,
     ) {
         if (
             operator != null &&
@@ -65,7 +65,7 @@ class OperatorValidator {
             throw TransformationException(
                 JsonPathTransformerValidationError.getStringFromBundle(
                     JsonPathTransformerValidationError.INVALID_BINARY_OPERATOR,
-                    operator
+                    operator,
                 )
             )
         }
@@ -74,7 +74,7 @@ class OperatorValidator {
     private fun validateTypeCompatibility(
         srcValue: Any?,
         additionalSourceValue: Any?,
-        operator: SourceTransform.AllowedOperation?
+        operator: SourceTransform.AllowedOperation?,
     ) {
         if (operator == null) return
 
@@ -84,7 +84,7 @@ class OperatorValidator {
 
     private fun validateSourceValueType(
         srcValue: Any?,
-        operator: SourceTransform.AllowedOperation
+        operator: SourceTransform.AllowedOperation,
     ) {
         when {
             srcValue is Number && !isValidNumericOperator(operator) -> {
@@ -101,7 +101,7 @@ class OperatorValidator {
 
     private fun validateAdditionalSourceValueType(
         additionalSourceValue: Any?,
-        operator: SourceTransform.AllowedOperation
+        operator: SourceTransform.AllowedOperation,
     ) {
         when {
             additionalSourceValue is Number && SourceTransform.NUMERIC != operator.type -> {
@@ -133,14 +133,14 @@ class OperatorValidator {
 
     private fun throwInvalidOperatorException(
         operator: SourceTransform.AllowedOperation,
-        expectedType: String
+        expectedType: String,
     ) {
         throw TransformationException(
             JsonPathTransformerValidationError.getStringFromBundle(
                 JsonPathTransformerValidationError.INVALID_OPERATOR_FOR_TYPE,
                 operator.name,
                 expectedType,
-                operator.type
+                operator.type,
             )
         )
     }

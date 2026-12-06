@@ -4,17 +4,14 @@ import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.jayway.jsonpath.Configuration
-import com.jayway.jsonpath.Option
-import com.jayway.jsonpath.spi.json.JacksonJsonProvider
-import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.measureTimedValue
 
 class JsonEntityTransformer(
-    private val mapper: ObjectMapper = ObjectMapper(),
+    private val mapper: ObjectMapper = DefaultJsonPathConfiguration.objectMapperDefault(),
     private val transformationProvider: JsonPathTransformationProvider =
         JsonPathTransformationProvider(),
-    private val configuration: Configuration = defaultConfiguration
+    private val configuration: Configuration = defaultConfiguration,
 ) : EntityTransformerApi {
 
     private val logger = KotlinLogging.logger {}
@@ -85,7 +82,7 @@ class JsonEntityTransformer(
 
     private fun transformExecutor(
         input: Map<String, Any?>,
-        spec: TransformationModel
+        spec: TransformationModel,
     ): Map<String, Any?> {
         // Load transformation specification
         val specJson = mapper.writeValueAsString(spec)
@@ -104,10 +101,6 @@ class JsonEntityTransformer(
     companion object {
 
         val defaultConfiguration: Configuration =
-            Configuration.builder()
-                .options(Option.SUPPRESS_EXCEPTIONS)
-                .jsonProvider(JacksonJsonProvider())
-                .mappingProvider(JacksonMappingProvider())
-                .build()
+            DefaultJsonPathConfiguration.configurationDefault()
     }
 }

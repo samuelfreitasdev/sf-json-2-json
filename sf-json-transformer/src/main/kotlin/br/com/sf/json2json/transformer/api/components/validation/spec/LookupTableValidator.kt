@@ -38,7 +38,7 @@ class LookupTableValidator : SpecValidationRule<List<LookupTable>> {
      */
     fun validateReferences(
         tables: List<LookupTable>,
-        mappings: List<PathMapping>
+        mappings: List<PathMapping>,
     ): List<ValidationError> {
         if (tables.isEmpty() || mappings.isEmpty()) {
             return emptyList()
@@ -53,7 +53,7 @@ class LookupTableValidator : SpecValidationRule<List<LookupTable>> {
             .map { mapping ->
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.INVALID_LOOKUP_TABLE_REF,
-                    mapping.lookupTable!!
+                    mapping.lookupTable!!,
                 )
             }
             .toList()
@@ -83,7 +83,7 @@ class LookupTableValidator : SpecValidationRule<List<LookupTable>> {
             yield(
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.INVALID_TABLE_NAME,
-                    tableName
+                    tableName,
                 )
             )
         }
@@ -94,7 +94,7 @@ class LookupTableValidator : SpecValidationRule<List<LookupTable>> {
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.TABLE_NAME_TOO_LONG,
                     tableName,
-                    MAX_TABLE_NAME_LENGTH
+                    MAX_TABLE_NAME_LENGTH,
                 )
             )
         }
@@ -110,7 +110,7 @@ class LookupTableValidator : SpecValidationRule<List<LookupTable>> {
             .map { duplicateName ->
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.DUPLICATE_TABLE_NAME,
-                    duplicateName
+                    duplicateName,
                 )
             }
     }
