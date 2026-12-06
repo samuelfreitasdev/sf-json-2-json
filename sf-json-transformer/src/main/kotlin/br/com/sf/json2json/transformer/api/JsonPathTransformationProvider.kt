@@ -12,8 +12,6 @@ import br.com.sf.json2json.transformer.api.components.validation.OperatorValidat
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
-import com.jayway.jsonpath.spi.json.JacksonJsonProvider
-import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider
 
 /** Main transformation provider that orchestrates the transformation process. */
 class JsonPathTransformationProvider(
@@ -34,17 +32,14 @@ class JsonPathTransformationProvider(
     ): Map<String, Any?> {
         val configuredContext = configureJsonPath(configuration)
         val inputObject = JsonPath.parse("{}", configuredContext)
-        val jsonContext = JsonPath.parse(source)
+        val jsonContext = JsonPath.parse(source, configuredContext)
         val model = spec.get()
 
         return processPathMappings(model, inputObject, jsonContext, configuredContext)
     }
 
     private fun configureJsonPath(configuration: Configuration): Configuration {
-        return configuration
-            .addOptions(Option.SUPPRESS_EXCEPTIONS)
-            .mappingProvider(JacksonMappingProvider())
-            .jsonProvider(JacksonJsonProvider())
+        return configuration.addOptions(Option.SUPPRESS_EXCEPTIONS)
     }
 
     private fun processPathMappings(
