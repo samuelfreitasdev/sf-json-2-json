@@ -26,16 +26,22 @@ class TransformationExecutor {
 
         val operationInstance = OperationFactory.createOperation(operation)
 
-        return when {
-            operationInstance is UnaryOperation -> {
-                operationInstance.execute(srcValue)
+        // Operations guard their inputs with require(...) (e.g. division by zero); surface those
+        // failures as TransformationException like every other transformation error.
+        return try {
+            when {
+                operationInstance is UnaryOperation -> {
+                    operationInstance.execute(srcValue)
+                }
+                isLeftHandSideOperation(operation) -> {
+                    operationInstance.execute(srcPostProcessingVal, srcValue)
+                }
+                else -> {
+                    operationInstance.execute(srcValue, srcPostProcessingVal)
+                }
             }
-            isLeftHandSideOperation(operation) -> {
-                operationInstance.execute(srcPostProcessingVal, srcValue)
-            }
-            else -> {
-                operationInstance.execute(srcValue, srcPostProcessingVal)
-            }
+        } catch (ex: IllegalArgumentException) {
+            throw TransformationException("Operation $operation failed: ${ex.message}", ex)
         }
     }
 
