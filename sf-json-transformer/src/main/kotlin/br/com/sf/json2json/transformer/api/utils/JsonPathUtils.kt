@@ -28,24 +28,22 @@ class JsonPathUtils {
             //                .mappingProvider(JacksonMappingProvider())
             //                .jsonProvider(JacksonJsonProvider())
 
-            val parts: List<String> =
-                path.path
-                    .replace("(]\\[)|\\[|]".toRegex(), ".")
-                    .replace("[$']".toRegex(), "")
-                    .split(".")
-                    .filter { it.isNotEmpty() }
+            // The compiled path is in bracket notation (`$['a b']['c.d'][0]`), so keys with
+            // spaces, dots or quotes survive; keep that notation while walking it.
+            val parts = SEGMENT.findAll(path.path).toList()
 
             var currentPath = "$"
             var prevPath: String
 
             // traverse the JSON path and create parent if it doesn't already exist
-            for (i in parts.indices) {
-                val node = parts[i]
-                val isNodeArray = parts[i].all { it.isDigit() }
+            for (segment in parts) {
+                val quotedKey = segment.groups[1]?.value
+                val isNodeArray = quotedKey == null
+                val node = if (isNodeArray) segment.groupValues[2] else unescape(quotedKey!!)
 
                 prevPath = currentPath
                 currentPath =
-                    if (isNodeArray) "$currentPath[$node]" else currentPath + "." + parts[i]
+                    if (isNodeArray) "$currentPath[$node]" else "$currentPath['$quotedKey']"
 
                 val nodeValue = readOrNull(json, currentPath)
 
@@ -87,6 +85,11 @@ class JsonPathUtils {
 
             return json.json()
         }
+
+        /** `['quoted key']` (group 1, still escaped) or `[index]` (group 2). */
+        private val SEGMENT = Regex("""\['((?:[^'\\]|\\.)*)'\]|\[(\d+)\]""")
+
+        private fun unescape(key: String): String = key.replace(Regex("""\\(.)"""), "$1")
 
         /**
          * Reads [path] returning `null` when it does not exist, regardless of whether the
