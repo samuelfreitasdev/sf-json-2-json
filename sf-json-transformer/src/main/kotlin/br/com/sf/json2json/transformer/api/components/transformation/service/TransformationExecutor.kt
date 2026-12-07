@@ -7,7 +7,7 @@ import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerV
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 
 /** Service class responsible for executing transformations */
-class TransformationExecutor {
+internal class TransformationExecutor {
 
     /** Executes the transformation operation with proper parameter ordering */
     fun executeTransformation(

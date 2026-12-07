@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.api.components.validation
 
 /** Utility class for scalar type validation. */
-object ScalarTypeValidator {
+internal object ScalarTypeValidator {
 
     /** Set of scalar type names for validation. */
     private val SCALAR_TYPE_NAMES =

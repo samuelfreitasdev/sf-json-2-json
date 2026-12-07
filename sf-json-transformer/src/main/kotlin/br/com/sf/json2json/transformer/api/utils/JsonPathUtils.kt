@@ -1,6 +1,7 @@
 package br.com.sf.json2json.transformer.api.utils
 
-import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTargetException
+import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
+import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.InvalidModificationException
 import com.jayway.jsonpath.JsonPath
@@ -8,7 +9,7 @@ import com.jayway.jsonpath.PathNotFoundException
 import kotlin.math.max
 
 /** Based in a code from: https://github.com/json-path/JsonPath/issues/256 */
-class JsonPathUtils {
+internal class JsonPathUtils {
 
     companion object {
         /**
@@ -79,7 +80,13 @@ class JsonPathUtils {
                     try {
                         json.put(prevPath, node, hashMapOf<String, Any?>())
                     } catch (ex: InvalidModificationException) {
-                        throw JsonPathTargetException("Fail to set path $currentPath", ex)
+                        throw TransformationException(
+                            JsonPathTransformerValidationError.getStringFromBundle(
+                                JsonPathTransformerValidationError.TARGET_NOT_WRITABLE,
+                                currentPath,
+                            ),
+                            ex,
+                        )
                     }
                 }
             }

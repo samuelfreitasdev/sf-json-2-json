@@ -9,7 +9,9 @@ import com.jayway.jsonpath.Configuration
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.measureTimedValue
 
-class JsonEntityTransformer(
+class JsonEntityTransformer
+@JvmOverloads
+constructor(
     private val mapper: ObjectMapper = DefaultJsonPathConfiguration.objectMapperDefault(),
     private val transformationProvider: JsonPathTransformationProvider =
         JsonPathTransformationProvider(),

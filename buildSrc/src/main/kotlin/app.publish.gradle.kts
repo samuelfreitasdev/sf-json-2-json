@@ -8,7 +8,20 @@
  * `signingInMemoryKeyPassword` Gradle properties (the publish workflow passes them as
  * `ORG_GRADLE_PROJECT_*` variables).
  */
-plugins { id("com.vanniktech.maven.publish") }
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+
+plugins {
+    kotlin("jvm")
+    id("com.vanniktech.maven.publish")
+}
+
+// The public API is recorded in api/<module>.api; `check` fails when it changes without an update.
+kotlin {
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation { enabled.set(true) }
+}
+
+tasks.named("check") { dependsOn("checkLegacyAbi") }
 
 mavenPublishing {
     publishToMavenCentral()

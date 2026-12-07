@@ -4,7 +4,10 @@ The JSONPath transformation engine. Root conventions in [`../CLAUDE.md`](../CLAU
 
 ## Internals
 
-Package root: `br.com.sf.json2json.transformer.api`
+Package root: `br.com.sf.json2json.transformer.api`. Public: `JsonEntityTransformer`,
+`JsonPathTransformationProvider`, `JsonPathTransformationSpec`, `DefaultJsonPathConfiguration`,
+`NullValuePolicy`, their interfaces and `domain/exception`. `components/` and `utils/` are
+`internal`: new classes there are `internal` too (see the API dump in `api/`).
 
 - `JsonEntityTransformer` – public facade (`Map` in → `Map` out), implements `EntityTransformerApi`.
 - `JsonPathTransformationProvider` – orchestrates: parse/validate spec → iterate `pathMappings`.

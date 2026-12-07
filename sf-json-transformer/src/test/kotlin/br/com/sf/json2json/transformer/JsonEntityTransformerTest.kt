@@ -92,6 +92,22 @@ class JsonEntityTransformerTest {
     }
 
     @Test
+    fun `surfaces a target below a text value as the library's transformation error`() {
+        val model =
+            TransformationModel(
+                pathMappings =
+                    listOf(
+                        PathMapping("$.name", "$.customer"),
+                        PathMapping("$.id", "$.customer.ids.first"),
+                    )
+            )
+
+        assertThrows<TransformationException> {
+            transformer.transform(mapOf("name" to "Ana", "id" to 1), model)
+        }
+    }
+
+    @Test
     fun `rejects an input that is neither an object nor an array`() {
         val model = TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b")))
 

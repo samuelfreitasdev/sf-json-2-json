@@ -9,7 +9,7 @@ import com.jayway.jsonpath.InvalidPathException
 import com.jayway.jsonpath.JsonPath
 
 /** This class is responsible only for validating PathMapping objects. */
-class PathMappingValidator : SpecValidationRule<PathMapping> {
+internal class PathMappingValidator : SpecValidationRule<PathMapping> {
 
     override fun validate(input: PathMapping): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
@@ -69,7 +69,6 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
     ): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
 
-        //        try {
         val isTargetArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(target, false)
 
         // Check if target path is neither definite nor wildcard array
@@ -85,14 +84,6 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
                 )
             )
         }
-        //        } catch (_: UnsupportedWildcardPathException) {
-        //            errors.add(
-        //                JsonPathTransformerValidationError(
-        //                    JsonPathTransformerValidationError.UNSUPPORTED_WILDCARD_PATH,
-        //                    target
-        //                )
-        //            )
-        //        }
 
         return errors
     }
@@ -133,14 +124,6 @@ class PathMappingValidator : SpecValidationRule<PathMapping> {
                 )
             )
         }
-        //        } catch (_: UnsupportedWildcardPathException) {
-        //            errors.add(
-        //                JsonPathTransformerValidationError(
-        //                    JsonPathTransformerValidationError.UNSUPPORTED_WILDCARD_PATH,
-        //                    source
-        //                )
-        //            )
-        //        }
 
         return errors
     }

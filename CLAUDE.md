@@ -83,8 +83,14 @@ Say in the PR when one of these is knowingly bent.
     (follow the `create-operation` skill in `.claude/skills/`). Don't grow a `when` in an executor.
   - New spec rule → a new `SpecValidationRule`.
   - Parsing, validation, extraction and writing stay in their own services.
-  - Collaborators are injected through constructors with defaults, as
+  - Collaborators are injected through constructors with defaults. When they are internal
+    types, that constructor is `internal` and a public one takes only public options, as
     `JsonPathTransformationProvider` does.
+- **Public API is deliberate.** In the published modules (`sf-core`, `sf-json-transformer`) only
+  the entry points, the model and the exceptions are public; everything else is `internal`. The
+  public API is recorded in `<module>/api/<module>.api`, and `./gradlew build` fails when it
+  changes: if the change is intended, run `./gradlew updateLegacyAbi` and commit the dump (a
+  removal or signature change is breaking, so mark it in the changelog).
 - **Errors** are the library's own exceptions, with messages from the resource bundle.
 - **Tested by default.** Every behaviour change ships with tests; a bug fix starts with a test
   that fails before the fix. Prefer the public API (`JsonPathTransformationProvider` /

@@ -88,7 +88,7 @@ its family (`ArithmeticOperations.kt`, `BooleanOperations.kt`, `ConcatenateOpera
 - Keep it stateless: the factory holds one shared instance.
 
 ```kotlin
-class ModuloOperation : BinaryOperation {
+internal class ModuloOperation : BinaryOperation {
     override fun execute(firstValue: Any?, secondValue: Any?): Any {
         require(firstValue is Number && secondValue is Number) {
             "Both operands must be numbers for modulo"

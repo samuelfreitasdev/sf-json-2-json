@@ -14,7 +14,7 @@ import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
  * - Referenced tables in mappings actually exist
  * - Table names follow naming conventions
  */
-class LookupTableValidator : SpecValidationRule<List<LookupTable>> {
+internal class LookupTableValidator : SpecValidationRule<List<LookupTable>> {
 
     companion object {
         private val VALID_TABLE_NAME_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*$")
