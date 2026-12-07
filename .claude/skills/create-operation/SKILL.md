@@ -13,8 +13,9 @@ written at `target`:
 { "source": "$.a", "target": "$.sum", "additionalTransform": { "operator": "ADD", "sourcePath": "$.b" } }
 ```
 
-Every operator is one `Operator` value in `OperatorRegistry.builtInOperators()`
-(`sf-json-transformer/.../components/transformation/operator/`). The spec validation, the type
+Every built-in operator is one `Operator` value in `OperatorRegistry.builtInOperators()`
+(`sf-json-transformer/.../components/transformation/operator/`; `Operator` and `ValueType` are
+public, in `api/`, so applications can add their own with `JsonTransformer.builder().operator`). The spec validation, the type
 check, the operand order and the execution all come from that entry: there is no other place to
 change. `reference.md` (next to this file) lists the existing operators and value types.
 
@@ -31,7 +32,8 @@ what exists (`Arithmetic` for numbers, the Kotlin stdlib, `java.time`), and ship
   `WRONG_VALUE_TYPE` naming the type's `label`.
 - **Result type and failures** (division by zero, unparsable date…).
 
-A value type that does not exist yet is a new `ValueType` entry with its `label` and `accepts`.
+A value type that does not exist yet is a new `ValueType` entry with its `label` and predicate;
+`ValueType` is public, so that changes the API dump (`./gradlew updateLegacyAbi`).
 
 ## 2. Write the tests (they fail first)
 

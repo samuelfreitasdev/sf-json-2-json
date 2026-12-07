@@ -44,6 +44,11 @@ enum class ErrorCode {
     DUPLICATE_TABLE_NAME,
     /** A mapping names a lookup table the spec does not define. */
     UNKNOWN_LOOKUP_TABLE,
+    /**
+     * A rule added with `JsonTransformer.Builder.rule` rejected the spec; it writes the
+     * description.
+     */
+    RULE_FAILED,
 
     // A valid spec that cannot be applied to a given input, raised while transforming.
 

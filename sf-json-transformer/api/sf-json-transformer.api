@@ -26,6 +26,8 @@ public final class br/com/sf/json2json/transformer/api/JsonTransformer$Builder {
 	public final fun build ()Lbr/com/sf/json2json/transformer/api/JsonTransformer;
 	public final fun configuration (Lcom/jayway/jsonpath/Configuration;)Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;
 	public final fun nullValuePolicy (Lbr/com/sf/json2json/transformer/api/NullValuePolicy;)Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;
+	public final fun operator (Lbr/com/sf/json2json/transformer/api/Operator;)Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;
+	public final fun rule (Lbr/com/sf/json2json/transformer/api/SpecRule;)Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;
 }
 
 public final class br/com/sf/json2json/transformer/api/JsonTransformer$Companion {
@@ -38,6 +40,37 @@ public final class br/com/sf/json2json/transformer/api/NullValuePolicy : java/la
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lbr/com/sf/json2json/transformer/api/NullValuePolicy;
 	public static fun values ()[Lbr/com/sf/json2json/transformer/api/NullValuePolicy;
+}
+
+public final class br/com/sf/json2json/transformer/api/Operator {
+	public static final field Companion Lbr/com/sf/json2json/transformer/api/Operator$Companion;
+	public static final fun binary (Ljava/lang/String;Lbr/com/sf/json2json/transformer/api/ValueType;Lkotlin/jvm/functions/Function2;)Lbr/com/sf/json2json/transformer/api/Operator;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Lbr/com/sf/json2json/transformer/api/ValueType;
+	public final fun getUnary ()Z
+	public final fun swapped (Ljava/lang/String;)Lbr/com/sf/json2json/transformer/api/Operator;
+	public static final fun unary (Ljava/lang/String;Lbr/com/sf/json2json/transformer/api/ValueType;Lkotlin/jvm/functions/Function1;)Lbr/com/sf/json2json/transformer/api/Operator;
+}
+
+public final class br/com/sf/json2json/transformer/api/Operator$Companion {
+	public final fun binary (Ljava/lang/String;Lbr/com/sf/json2json/transformer/api/ValueType;Lkotlin/jvm/functions/Function2;)Lbr/com/sf/json2json/transformer/api/Operator;
+	public final fun unary (Ljava/lang/String;Lbr/com/sf/json2json/transformer/api/ValueType;Lkotlin/jvm/functions/Function1;)Lbr/com/sf/json2json/transformer/api/Operator;
+}
+
+public abstract interface class br/com/sf/json2json/transformer/api/SpecRule {
+	public abstract fun validate (Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Ljava/util/List;
+}
+
+public final class br/com/sf/json2json/transformer/api/ValueType : java/lang/Enum {
+	public static final field BOOLEAN Lbr/com/sf/json2json/transformer/api/ValueType;
+	public static final field NUMBER Lbr/com/sf/json2json/transformer/api/ValueType;
+	public static final field TEXT Lbr/com/sf/json2json/transformer/api/ValueType;
+	public static final field WHOLE_NUMBER Lbr/com/sf/json2json/transformer/api/ValueType;
+	public final fun accepts (Ljava/lang/Object;)Z
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getLabel ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lbr/com/sf/json2json/transformer/api/ValueType;
+	public static fun values ()[Lbr/com/sf/json2json/transformer/api/ValueType;
 }
 
 public final class br/com/sf/json2json/transformer/api/domain/exception/ErrorCode : java/lang/Enum {
@@ -53,6 +86,7 @@ public final class br/com/sf/json2json/transformer/api/domain/exception/ErrorCod
 	public static final field OPERAND_WITHOUT_OPERATOR Lbr/com/sf/json2json/transformer/api/domain/exception/ErrorCode;
 	public static final field OPERATION_FAILED Lbr/com/sf/json2json/transformer/api/domain/exception/ErrorCode;
 	public static final field OPERATOR_WITHOUT_SOURCE Lbr/com/sf/json2json/transformer/api/domain/exception/ErrorCode;
+	public static final field RULE_FAILED Lbr/com/sf/json2json/transformer/api/domain/exception/ErrorCode;
 	public static final field SOURCE_NOT_READABLE Lbr/com/sf/json2json/transformer/api/domain/exception/ErrorCode;
 	public static final field SOURCE_NOT_SCALAR Lbr/com/sf/json2json/transformer/api/domain/exception/ErrorCode;
 	public static final field SPEC_NOT_READABLE Lbr/com/sf/json2json/transformer/api/domain/exception/ErrorCode;

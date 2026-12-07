@@ -51,8 +51,14 @@ the project does today: when a feature changes or is removed, its entry is rewri
 - Kotlin API: `JsonTransformer` (options through `JsonTransformer.builder()`) compiles a spec
   once into a thread-safe `CompiledSpec`, which transforms a `Map`, a `List` or JSON text; it
   also implements the `EntityTransformerApi` port (`transform`, `trace`, `validate`), usable from
-  Java ([#16](https://github.com/samuelfreitasdev/sf-json-2-json/pull/16)). Only the entry points, the model and the exceptions are public; the public API is recorded
-  in `api/*.api` and checked by the build.
+  Java ([#16](https://github.com/samuelfreitasdev/sf-json-2-json/pull/16)). Only the entry
+  points, the model, the exceptions and the extension types are public; the public API is
+  recorded in `api/*.api` and checked by the build.
+- Extending the library: `JsonTransformer.builder().operator(...)` adds operators
+  (`Operator.unary`/`Operator.binary`, with a `ValueType` and `swapped`), validated and
+  type-checked like the built-in ones, and `.rule(...)` adds `SpecRule`s that run after the
+  built-in rules, reporting with `RULE_FAILED`
+  ([#17](https://github.com/samuelfreitasdev/sf-json-2-json/pull/17)).
 - Packaged for Maven Central under `io.github.samuelfreitasdev`, version `1.0.0-SNAPSHOT`: sources
   and javadoc jars (KDoc rendered by Dokka), signed artifacts and a POM that lists only the
   Kotlin stdlib, Jackson 2, JsonPath and kotlin-logging. A `Publish` workflow releases on a

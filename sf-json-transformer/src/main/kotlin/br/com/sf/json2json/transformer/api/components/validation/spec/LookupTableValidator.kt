@@ -3,6 +3,7 @@ package br.com.sf.json2json.transformer.api.components.validation.spec
 import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.transformer.api.SpecRule
 import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 
