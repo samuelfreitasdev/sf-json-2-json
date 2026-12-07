@@ -60,7 +60,7 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
   update keeps the old version inactive and activates the next one, a missing name answers 404
   and a duplicate name 409, and a specification has an optional `description`. `bootRun` starts
   without invalid JVM flags and finds the root `compose.yaml`
-  ([#PR](https://github.com/samuelfreitasdev/sf-json-2-json/pull/PR)).
+  ([#32](https://github.com/samuelfreitasdev/sf-json-2-json/pull/32)).
 - A mapping that references a lookup table is rejected at validation when the spec declares
   no lookup tables at all, instead of failing during the transformation ([#29](https://github.com/samuelfreitasdev/sf-json-2-json/pull/29)).
 - A single-wildcard mapping (`$.a[*].n` → `$.r[*].n`) keeps each element at its source index
