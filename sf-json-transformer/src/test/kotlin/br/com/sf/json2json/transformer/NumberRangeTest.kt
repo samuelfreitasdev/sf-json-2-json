@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import java.math.BigDecimal
 import java.math.BigInteger
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test
 @DisplayName("Numbers beyond Int, Long and Double")
 class NumberRangeTest {
 
-    private val transformer = JsonEntityTransformer()
+    private val transformer = JsonTransformer()
     private val big = BigInteger("12345678901234567890")
 
     private fun apply(value: Number, operator: String, operand: Number): Any? {

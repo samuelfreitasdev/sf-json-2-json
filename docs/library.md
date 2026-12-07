@@ -18,56 +18,55 @@ repositories { mavenLocal() }
 dependencies { implementation("io.github.samuelfreitasdev:sf-json-transformer:1.0.0-SNAPSHOT") }
 ```
 
-## From JSON text
+## Usage
 
-`JsonPathTransformationProvider` takes the spec and the input as JSON strings:
-
-```kotlin
-val configuration = DefaultJsonPathConfiguration.configurationDefault()
-val provider = JsonPathTransformationProvider()
-
-val spec = provider.spec(specJson, configuration) // parses and validates the whole spec
-val output: Map<String, Any?> = provider.transform(inputJson, spec, configuration)
-```
-
-Parse a spec once and reuse it for every input.
-
-## From objects
-
-`JsonEntityTransformer` implements the `EntityTransformerApi` port from `sf-core`. It takes the
-model as Kotlin objects and the input as a `Map` (a JSON object) or a `List` (a JSON array):
+`JsonTransformer` is the entry point. `compile` validates a spec once and returns a
+`CompiledSpec`, which transforms any number of inputs: a `Map` (a JSON object), a `List` (a JSON
+array) or JSON text. The input is never changed.
 
 ```kotlin
-val transformer = JsonEntityTransformer()
+val transformer = JsonTransformer()
 val spec =
-    TransformationModel(
-        pathMappings = listOf(PathMapping(source = "$.order.id", target = "$.invoice.number"))
-    )
+    transformer.compile(
+        TransformationModel(
+            pathMappings = listOf(PathMapping(source = "$.order.id", target = "$.invoice.number"))
+        )
+    ) // throws SpecValidationException when invalid; compile(specJson) reads a spec as text
 
-transformer.validate(spec) // throws SpecValidationException when invalid
-val output = transformer.transform(mapOf("order" to mapOf("id" to "ORD-1")), spec)
-// {invoice={number=ORD-1}}
+spec.transform(mapOf("order" to mapOf("id" to "ORD-1"))) // {invoice={number=ORD-1}}
+spec.transform("""{ "order": { "id": "ORD-2" } }""")     // {invoice={number=ORD-2}}
 ```
+
+`JsonTransformer` also implements the `EntityTransformerApi` port from `sf-core`
+(`transform(input, model)`, `trace`, `validate`), which compiles the spec on each call. Both
+classes are thread-safe.
 
 ## Options
 
-| Option                       | Where                                         | Default                                     |
-|------------------------------|-----------------------------------------------|---------------------------------------------|
-| `NullValuePolicy`            | `JsonPathTransformationProvider(policy)`, passed to `JsonEntityTransformer(transformationProvider = ...)` | `WRITE`: an explicit `null` is written. `OMIT` skips it. |
-| JsonPath `Configuration`     | every call, or `JsonEntityTransformer(...)`   | `DefaultJsonPathConfiguration.configurationDefault()` |
-| Jackson `ObjectMapper`       | `JsonEntityTransformer(mapper = ...)`         | `DefaultJsonPathConfiguration.objectMapperDefault()` |
+```kotlin
+val transformer =
+    JsonTransformer.builder()
+        .nullValuePolicy(NullValuePolicy.OMIT)
+        .configuration(DefaultJsonPathConfiguration.configurationDefault())
+        .build()
+```
 
-Build a custom `Configuration` from a mapper with the Kotlin module registered (start from
-`objectMapperDefault()`): a plain `JacksonMappingProvider()` cannot read the spec model's data
-classes.
+| Option                   | Default                                                             |
+|--------------------------|---------------------------------------------------------------------|
+| `nullValuePolicy`        | `WRITE`: an explicit `null` in the input is written. `OMIT` skips it. |
+| `configuration`          | `DefaultJsonPathConfiguration.configurationDefault()`               |
+
+Build a custom JsonPath `Configuration` from a mapper with the Kotlin module registered (start
+from `DefaultJsonPathConfiguration.objectMapperDefault()`): a plain `JacksonMappingProvider()`
+cannot read the spec model's data classes.
 
 ## Tracing
 
-`transformWithTrace` (provider) and `trace` (transformer) return the output plus, for each mapping
-by its index in `pathMappings`, the input paths it read and the output paths it wrote:
+`trace` returns the output plus, for each mapping by its index in `pathMappings`, the input paths
+it read and the output paths it wrote:
 
 ```kotlin
-val traced = provider.transformWithTrace(inputJson, spec, configuration)
+val traced = spec.trace(input)
 traced.output // the same output as transform
 traced.trace  // [MappingTrace(index=5, writes=[TracedWrite(sources=[$['order']['items'][0]['price']],
               //   target=$['invoice']['lines'][0]['total'], operands=[$['order']['items'][0]['qty']]), ...])]

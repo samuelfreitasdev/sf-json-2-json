@@ -2,7 +2,7 @@ package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.assertThrows
 @DisplayName("Objects created for a target")
 class TargetWritingTest {
 
-    private val transformer = JsonEntityTransformer()
+    private val transformer = JsonTransformer()
 
     private fun transform(input: Map<String, Any?>, mappings: List<PathMapping>) =
         transformer.transform(input, TransformationModel(pathMappings = mappings))

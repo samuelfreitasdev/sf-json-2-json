@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test
 @DisplayName("Wildcards mixed with fixed indexes")
 class WildcardWithFixedIndexTest {
 
-    private val transformer = JsonEntityTransformer()
+    private val transformer = JsonTransformer()
 
     private fun agencies(vararg codes: String) = codes.map { mapOf("code" to it) }
 

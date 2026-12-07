@@ -1,40 +1,35 @@
+public final class br/com/sf/json2json/transformer/api/CompiledSpec {
+	public final fun getModel ()Lbr/com/sf/json2json/core/transformer/model/TransformationModel;
+	public final fun trace (Ljava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
+	public final fun transform (Ljava/lang/Object;)Ljava/util/Map;
+}
+
 public final class br/com/sf/json2json/transformer/api/DefaultJsonPathConfiguration {
 	public static final field INSTANCE Lbr/com/sf/json2json/transformer/api/DefaultJsonPathConfiguration;
 	public final fun configurationDefault ()Lcom/jayway/jsonpath/Configuration;
 	public final fun objectMapperDefault ()Lcom/fasterxml/jackson/databind/ObjectMapper;
 }
 
-public final class br/com/sf/json2json/transformer/api/JsonEntityTransformer : br/com/sf/json2json/core/transformer/api/EntityTransformerApi {
-	public static final field Companion Lbr/com/sf/json2json/transformer/api/JsonEntityTransformer$Companion;
+public final class br/com/sf/json2json/transformer/api/JsonTransformer : br/com/sf/json2json/core/transformer/api/EntityTransformerApi {
+	public static final field Companion Lbr/com/sf/json2json/transformer/api/JsonTransformer$Companion;
 	public fun <init> ()V
-	public fun <init> (Lcom/fasterxml/jackson/databind/ObjectMapper;)V
-	public fun <init> (Lcom/fasterxml/jackson/databind/ObjectMapper;Lbr/com/sf/json2json/transformer/api/JsonPathTransformationProvider;)V
-	public fun <init> (Lcom/fasterxml/jackson/databind/ObjectMapper;Lbr/com/sf/json2json/transformer/api/JsonPathTransformationProvider;Lcom/jayway/jsonpath/Configuration;)V
-	public synthetic fun <init> (Lcom/fasterxml/jackson/databind/ObjectMapper;Lbr/com/sf/json2json/transformer/api/JsonPathTransformationProvider;Lcom/jayway/jsonpath/Configuration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final fun builder ()Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;
+	public final fun compile (Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Lbr/com/sf/json2json/transformer/api/CompiledSpec;
+	public final fun compile (Ljava/lang/String;)Lbr/com/sf/json2json/transformer/api/CompiledSpec;
 	public fun trace (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
 	public fun transform (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Ljava/util/Map;
 	public fun validate (Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)V
 }
 
-public final class br/com/sf/json2json/transformer/api/JsonEntityTransformer$Companion {
-	public final fun getDefaultConfiguration ()Lcom/jayway/jsonpath/Configuration;
+public final class br/com/sf/json2json/transformer/api/JsonTransformer$Builder {
+	public final fun build ()Lbr/com/sf/json2json/transformer/api/JsonTransformer;
+	public final fun configuration (Lcom/jayway/jsonpath/Configuration;)Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;
+	public final fun nullValuePolicy (Lbr/com/sf/json2json/transformer/api/NullValuePolicy;)Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;
 }
 
-public final class br/com/sf/json2json/transformer/api/JsonPathTransformationProvider : br/com/sf/json2json/transformer/api/TransformationProvider {
-	public fun <init> ()V
-	public fun <init> (Lbr/com/sf/json2json/transformer/api/NullValuePolicy;)V
-	public synthetic fun <init> (Lbr/com/sf/json2json/transformer/api/NullValuePolicy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun spec (Ljava/lang/String;Lcom/jayway/jsonpath/Configuration;)Lbr/com/sf/json2json/transformer/api/JsonPathTransformationSpec;
-	public synthetic fun spec (Ljava/lang/String;Lcom/jayway/jsonpath/Configuration;)Lbr/com/sf/json2json/transformer/api/TransformationSpec;
-	public fun transform (Ljava/lang/String;Lbr/com/sf/json2json/transformer/api/JsonPathTransformationSpec;Lcom/jayway/jsonpath/Configuration;)Ljava/util/Map;
-	public synthetic fun transform (Ljava/lang/String;Lbr/com/sf/json2json/transformer/api/TransformationSpec;Lcom/jayway/jsonpath/Configuration;)Ljava/util/Map;
-	public final fun transformWithTrace (Ljava/lang/String;Lbr/com/sf/json2json/transformer/api/JsonPathTransformationSpec;Lcom/jayway/jsonpath/Configuration;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
-}
-
-public final class br/com/sf/json2json/transformer/api/JsonPathTransformationSpec : br/com/sf/json2json/transformer/api/TransformationSpec {
-	public fun get ()Lbr/com/sf/json2json/core/transformer/model/TransformationModel;
-	public synthetic fun get ()Ljava/lang/Object;
-	public fun validate ()Ljava/util/List;
+public final class br/com/sf/json2json/transformer/api/JsonTransformer$Companion {
+	public final fun builder ()Lbr/com/sf/json2json/transformer/api/JsonTransformer$Builder;
 }
 
 public final class br/com/sf/json2json/transformer/api/NullValuePolicy : java/lang/Enum {
@@ -43,16 +38,6 @@ public final class br/com/sf/json2json/transformer/api/NullValuePolicy : java/la
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lbr/com/sf/json2json/transformer/api/NullValuePolicy;
 	public static fun values ()[Lbr/com/sf/json2json/transformer/api/NullValuePolicy;
-}
-
-public abstract interface class br/com/sf/json2json/transformer/api/TransformationProvider {
-	public abstract fun spec (Ljava/lang/String;Lcom/jayway/jsonpath/Configuration;)Lbr/com/sf/json2json/transformer/api/TransformationSpec;
-	public abstract fun transform (Ljava/lang/String;Lbr/com/sf/json2json/transformer/api/TransformationSpec;Lcom/jayway/jsonpath/Configuration;)Ljava/util/Map;
-}
-
-public abstract interface class br/com/sf/json2json/transformer/api/TransformationSpec {
-	public abstract fun get ()Ljava/lang/Object;
-	public abstract fun validate ()Ljava/util/List;
 }
 
 public final class br/com/sf/json2json/transformer/api/domain/exception/ErrorCode : java/lang/Enum {

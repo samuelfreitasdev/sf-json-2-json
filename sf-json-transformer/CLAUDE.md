@@ -4,24 +4,26 @@ The JSONPath transformation engine. Root conventions in [`../CLAUDE.md`](../CLAU
 
 ## Internals
 
-Package root: `br.com.sf.json2json.transformer.api`. Public: `JsonEntityTransformer`,
-`JsonPathTransformationProvider`, `JsonPathTransformationSpec`, `DefaultJsonPathConfiguration`,
-`NullValuePolicy`, their interfaces and `domain/exception`. `components/` and `utils/` are
+Package root: `br.com.sf.json2json.transformer.api`. Public: `JsonTransformer` (and its
+`Builder`), `CompiledSpec`, `DefaultJsonPathConfiguration`, `NullValuePolicy` and
+`domain/exception`. `components/` and `utils/` are
 `internal`: new classes there are `internal` too (see the API dump in `api/`).
 
-- `JsonEntityTransformer` – public facade (`Map` in → `Map` out), implements `EntityTransformerApi`.
-- `JsonPathTransformationProvider` – orchestrates: parse/validate spec → run its mappings into one
-  output document. `JsonPathTransformationSpec.runOrder` holds a `CompiledMapping` per mapping, with
-  its kind (list fill, wildcard expansion, single) decided once per spec, list fills last. Rules
-  about the spec belong in the validation, not in the per-element code that runs it.
-- `components/services/` – `SpecificationParser` (parse + validate), `SourceValueExtractor`,
+- `JsonTransformer` – entry point: builds the internal services from its `Builder` options,
+  validates a spec with `SpecRule.builtIn` and returns a `CompiledSpec`; also the
+  `EntityTransformerApi` port.
+- `CompiledSpec` – a valid spec: its `CompiledMapping`s (kind decided once, list fills last) and
+  the input handling (text parsed, `Map`/`List` copied so the output never aliases the input).
+  Rules about the spec belong in the validation, not in the per-element code that runs it.
+- `components/services/` – `SpecRunner` (runs a compiled spec's mappings into one output
+  document), `SourceValueExtractor`,
   `TransformationExecutor` (applies one `PathMapping`), `LookupService`, `PathManipulationService`.
 - `components/transformation/operator/` – `Operator` (name, arity, `ValueType`, operation) and
   `OperatorRegistry`, which holds the built-in operators. The type check and its error live in
   `Operator.apply`; `LHS_` operators are their `RHS_` twin `swapped()`. `type/Arithmetic` does
   exact number arithmetic.
 - `components/validation/` – spec validation rules (`spec/*Validator`), operator/scalar checks.
-- Tracing (`transformWithTrace`): `TransformationExecutor` records a `TracedWrite` at each write
+- Tracing (`CompiledSpec.trace`): `TransformationExecutor` records a `TracedWrite` at each write
   it makes, with the input paths from `SourcePathTracer` (`AS_PATH_LIST`, or the paths inside a
   function). A new write point must record too, or the debugger stops highlighting it;
   `SpecScenarioTest` runs every scenario with and without tracing.

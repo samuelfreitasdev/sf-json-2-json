@@ -37,7 +37,7 @@ A value type that does not exist yet is a new `ValueType` entry with its `label`
 
 - `OperatorRegistryTest`: add the name to the documented list, and test operand order for
   `LHS_`/`RHS_`.
-- An end-to-end case through the public API (`JsonEntityTransformer`): a scenario file in
+- An end-to-end case through the public API (`JsonTransformer`): a scenario file in
   `src/test/resources/transforms/scenarios/`, or the operation test of its family under
   `src/test/kotlin/.../transformer/deep/operations/`.
 - `OperandTypeErrorTest`: the message for a value of the wrong type.

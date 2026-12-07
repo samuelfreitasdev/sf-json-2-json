@@ -98,11 +98,8 @@ dependencies { implementation("io.github.samuelfreitasdev:sf-json-transformer:1.
 ```
 
 ```kotlin
-val configuration = DefaultJsonPathConfiguration.configurationDefault()
-val provider = JsonPathTransformationProvider()
-
-val spec = provider.spec(specJson, configuration) // parses and validates
-val output: Map<String, Any?> = provider.transform(inputJson, spec, configuration)
+val spec = JsonTransformer().compile(specJson) // parses and validates, once
+val output: Map<String, Any?> = spec.transform(inputJson) // or a Map / List
 ```
 
 ### The app and the web UI
