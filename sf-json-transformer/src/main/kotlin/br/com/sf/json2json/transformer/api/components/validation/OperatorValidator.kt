@@ -94,7 +94,7 @@ class OperatorValidator {
                 throwInvalidOperatorException(operator, "string")
             }
             srcValue is Boolean && !isValidBooleanOperator(operator) -> {
-                throwInvalidOperatorException(operator, "boolean/unary_boolean")
+                throwInvalidOperatorException(operator, "boolean")
             }
         }
     }
@@ -131,16 +131,17 @@ class OperatorValidator {
             SourceTransform.UNARY_BOOLEAN == operator.type
     }
 
+    /** The message names the type [operator] works on, then the type of the value it got. */
     private fun throwInvalidOperatorException(
         operator: SourceTransform.AllowedOperation,
-        expectedType: String,
+        foundType: String,
     ) {
         throw TransformationException(
             JsonPathTransformerValidationError.getStringFromBundle(
                 JsonPathTransformerValidationError.INVALID_OPERATOR_FOR_TYPE,
                 operator.name,
-                expectedType,
                 operator.type,
+                foundType,
             )
         )
     }

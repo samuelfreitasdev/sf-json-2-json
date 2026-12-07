@@ -101,6 +101,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- The error for an operator applied to a value of the wrong type had the two types swapped
+  ("expected 'string' but found 'numeric'" for `MUL` on a text); it now names the type the
+  operator expects, then the type it got ([#44](https://github.com/samuelfreitasdev/sf-json-2-json/pull/44)).
 - A source function with nothing to work on (`$.sum(...)` over an empty or missing list,
   `first()` of an empty list) is skipped like a source that matches nothing, instead of failing
   with a raw JsonPath error (an HTTP 500 in the API). Any other JsonPath error while reading a
