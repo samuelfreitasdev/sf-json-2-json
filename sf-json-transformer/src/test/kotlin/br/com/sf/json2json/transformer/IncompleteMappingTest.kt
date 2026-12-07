@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.assertThrows
 @DisplayName("Incomplete mappings")
 class IncompleteMappingTest {
 
-    private val transformer = JsonEntityTransformer()
+    private val transformer = JsonTransformer()
 
     private fun rejection(mapping: PathMapping): String =
         assertThrows<SpecValidationException> {

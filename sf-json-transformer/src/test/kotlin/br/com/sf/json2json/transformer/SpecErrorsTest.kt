@@ -4,8 +4,7 @@ import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
-import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import java.util.ResourceBundle
@@ -36,7 +35,7 @@ class SpecErrorsTest {
                 lookupTables = listOf(LookupTable("1bad", emptyMap())),
             )
 
-        val error = assertThrows<SpecValidationException> { JsonEntityTransformer().validate(spec) }
+        val error = assertThrows<SpecValidationException> { JsonTransformer().validate(spec) }
 
         assertEquals(
             listOf(
@@ -55,12 +54,7 @@ class SpecErrorsTest {
 
     @Test
     fun `reports a spec that is not a spec at all as one unreadable-spec error`() {
-        val provider = JsonPathTransformationProvider()
-
-        val error =
-            assertThrows<SpecValidationException> {
-                provider.spec("[1, 2]", JsonEntityTransformer.defaultConfiguration)
-            }
+        val error = assertThrows<SpecValidationException> { JsonTransformer().compile("[1, 2]") }
 
         assertEquals(listOf(ErrorCode.SPEC_NOT_READABLE), error.errors.map { it.code })
     }

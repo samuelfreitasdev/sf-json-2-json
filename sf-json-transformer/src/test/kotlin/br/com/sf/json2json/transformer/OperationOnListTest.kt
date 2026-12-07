@@ -4,7 +4,7 @@ import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
 @DisplayName("Operations on deep scans, filters and lists")
 class OperationOnListTest {
 
-    private val transformer = JsonEntityTransformer()
+    private val transformer = JsonTransformer()
 
     private val input =
         mapOf(

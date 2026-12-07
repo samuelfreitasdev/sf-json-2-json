@@ -5,7 +5,7 @@ import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
-import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import com.jayway.jsonpath.Configuration
@@ -19,7 +19,7 @@ abstract class DeepTransformationTest {
 
     protected val configuration: Configuration = DeepBankFixture.configuration
     protected val mapper = DefaultJsonPathConfiguration.objectMapperDefault()
-    protected val provider = JsonPathTransformationProvider()
+    protected val transformer = JsonTransformer()
 
     /** The fixture as text, for transformations. */
     protected val deepBank: String = DeepBankFixture.json
@@ -31,12 +31,11 @@ abstract class DeepTransformationTest {
         vararg mappings: PathMapping,
         lookupTables: List<LookupTable> = emptyList(),
         input: String = deepBank,
-        transformer: JsonPathTransformationProvider = provider,
+        transformer: JsonTransformer = this.transformer,
     ): DocumentContext {
         val specJson =
             mapper.writeValueAsString(TransformationModel(lookupTables, mappings.toList()))
-        val spec = transformer.spec(specJson, configuration)
-        return JsonPath.parse(transformer.transform(input, spec, configuration), configuration)
+        return JsonPath.parse(transformer.compile(specJson).transform(input), configuration)
     }
 
     protected fun op(operator: String, constant: Any? = null, sourcePath: String? = null) =

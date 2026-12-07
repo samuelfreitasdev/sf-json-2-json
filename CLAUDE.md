@@ -89,16 +89,16 @@ Say in the PR when one of these is knowingly bent.
   - New spec rule → a new `SpecRule` (or `MappingRule`) in `SpecRule.builtIn`.
   - Parsing, validation, extraction and writing stay in their own services.
   - Collaborators are injected through constructors with defaults. When they are internal
-    types, that constructor is `internal` and a public one takes only public options, as
-    `JsonPathTransformationProvider` does.
+    types, they are built inside the public entry point from its public options, as
+    `JsonTransformer` does with its `Builder`.
 - **Public API is deliberate.** In the published modules (`sf-core`, `sf-json-transformer`) only
   the entry points, the model and the exceptions are public; everything else is `internal`. The
   public API is recorded in `<module>/api/<module>.api`, and `./gradlew build` fails when it
   changes: if the change is intended, run `./gradlew updateLegacyAbi` and commit the dump.
 - **Errors** are the library's own exceptions, with messages from the resource bundle.
 - **Tested by default.** Every behaviour change ships with tests; a bug fix starts with a test
-  that fails before the fix. Prefer the public API (`JsonPathTransformationProvider` /
-  `JsonEntityTransformer`); unit-test internals only when they are tricky.
+  that fails before the fix. Prefer the public API (`JsonTransformer` /
+  `CompiledSpec`); unit-test internals only when they are tricky.
 
 ## Code organization
 

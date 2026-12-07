@@ -11,7 +11,6 @@ dependencies {
     api(platform(libs.jackson2.bom))
     api(libs.bundles.jackson2)
     api(libs.jsonpath)
-    implementation(libs.kotlin.logging)
 
     testImplementation(libs.kotest.property)
 }

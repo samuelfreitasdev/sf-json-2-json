@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.scenarios
 
 import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
-import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.io.File
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.assertThrows
 class SpecScenarioTest {
 
     private val configuration = DefaultJsonPathConfiguration.configurationDefault()
-    private val provider = JsonPathTransformationProvider()
+    private val transformer = JsonTransformer()
 
     // A plain mapper: the library's default one omits nulls, and nulls are part of the output.
     private val mapper = ObjectMapper()
@@ -50,10 +50,10 @@ class SpecScenarioTest {
     }
 
     private fun transform(spec: String, input: String): Map<String, Any?> =
-        provider.transform(input, provider.spec(spec, configuration), configuration)
+        transformer.compile(spec).transform(input)
 
     private fun transformWithTrace(spec: String, input: String): Map<String, Any?> =
-        provider.transformWithTrace(input, provider.spec(spec, configuration), configuration).output
+        transformer.compile(spec).trace(input).output
 
     private fun scenarioFiles(): List<File> {
         val dir = requireNotNull(javaClass.classLoader.getResource(SCENARIOS)) { SCENARIOS }

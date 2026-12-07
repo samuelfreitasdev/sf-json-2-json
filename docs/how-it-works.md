@@ -27,11 +27,10 @@ port; `TransformerConfig` plugs the engine into it.
 
 ```mermaid
 flowchart TD
-    A["spec JSON"] --> P["SpecificationParser<br/>JSON → TransformationModel"]
-    P --> V{"validation rules<br/>paths · operators · lookup tables"}
+    A["spec: TransformationModel<br/>(or JSON text, parsed into one)"] --> V{"validation rules<br/>paths · operators · lookup tables"}
     V -- "errors" --> X1["SpecValidationException<br/>(every error at once)"]
-    V -- "valid" --> S["JsonPathTransformationSpec"]
-    S --> R["run: parse the input,<br/>start an empty output {}"]
+    V -- "valid" --> S["CompiledSpec<br/>each mapping's kind decided once"]
+    S --> R["SpecRunner: read the input,<br/>start an empty output {}"]
     I["input JSON"] --> R
     R --> L["for each path mapping with a source<br/>or a definite target, in order"]
     L --> W{"[*] in source<br/>and target?"}
@@ -43,16 +42,16 @@ flowchart TD
     F --> O["output Map"]
 ```
 
-- The spec is parsed and validated once (`spec()`), then applied to any number of inputs
-  (`transform()`).
+- `JsonTransformer.compile()` validates the spec once; the `CompiledSpec` it returns is applied
+  to any number of inputs (`transform()`).
 - Every mapping writes into the same output document, so a later mapping can add to what an
   earlier one built.
 - A constant whose target has wildcards (`$.items[*].currency`) has no source to say how many
   elements to write, so it runs last, over the elements the other mappings created.
 - The input is read with `Option.SUPPRESS_EXCEPTIONS`: a missing path reads as nothing instead of
   throwing.
-- `JsonEntityTransformer` serializes its `Map`/`List` input and model to JSON text and calls the
-  provider, so both entry points run the same code.
+- A `Map`/`List` input is copied in memory, not serialized, so the output never shares objects
+  with the caller's input; JSON text is parsed.
 
 ## One mapping
 
@@ -160,8 +159,8 @@ the input and output.
 
 | Concern                              | Class                                                     |
 |--------------------------------------|-----------------------------------------------------------|
-| Entry points                         | `JsonPathTransformationProvider`, `JsonEntityTransformer` |
-| Parsing and validation               | `SpecificationParser`, `components/validation/spec/*Validator` |
+| Entry points                         | `JsonTransformer`, `CompiledSpec`, `SpecRunner`           |
+| Parsing and validation               | `JsonTransformer.compile`, `components/validation/spec/*Validator` |
 | Reading a source                     | `SourceValueExtractor`                                    |
 | Wildcard expansion                   | `PathManipulationService`                                 |
 | Applying one mapping                 | `components/services/TransformationExecutor`              |

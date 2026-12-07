@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer.depth
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import br.com.sf.json2json.transformer.depth.support.NestedLists
 import br.com.sf.json2json.transformer.depth.support.NestedLists.All
 import br.com.sf.json2json.transformer.depth.support.NestedLists.At
@@ -16,7 +16,7 @@ import org.junit.jupiter.api.TestFactory
 @DisplayName("Wildcards on full trees 1 to 10 levels deep")
 class DepthSweepTest {
 
-    private val transformer = JsonEntityTransformer()
+    private val transformer = JsonTransformer()
     private val depths = 1..10
 
     private fun transform(data: List<Map<String, Any?>>, mappings: List<PathMapping>) =

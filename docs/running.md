@@ -69,7 +69,7 @@ Or run the shared IntelliJ configuration [`.run/Application.run.xml`](../.run/Ap
 in debug mode, after `docker compose up -d`. DevTools restarts the app when classes are
 recompiled.
 
-Useful breakpoints: `TransformationController` (requests), `JsonPathTransformationProvider.run`
+Useful breakpoints: `TransformationController` (requests), `SpecRunner.run`
 (one transformation) and `TransformationExecutor.executeTransformation` in
 `components/services` (one mapping). [How it works](how-it-works.md) explains the path between
 them.

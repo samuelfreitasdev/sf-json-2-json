@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -12,10 +12,10 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
-@DisplayName("JsonEntityTransformer facade")
-class JsonEntityTransformerTest {
+@DisplayName("JsonTransformer facade")
+class JsonTransformerTest {
 
-    private val transformer = JsonEntityTransformer()
+    private val transformer = JsonTransformer()
 
     @Test
     fun `transforms an input whose root is an array`() {
@@ -109,6 +109,51 @@ class JsonEntityTransformerTest {
     fun `rejects an input that is neither an object nor an array`() {
         val model = TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b")))
 
-        assertThrows<IllegalArgumentException> { transformer.transform("text", model) }
+        assertThrows<IllegalArgumentException> { transformer.transform(42, model) }
+        assertThrows<IllegalArgumentException> { transformer.transform("42", model) }
+        assertThrows<IllegalArgumentException> { transformer.transform("not json", model) }
+    }
+
+    @Test
+    fun `reads an input given as JSON text like the same input as a map`() {
+        val model = TransformationModel(pathMappings = listOf(PathMapping("$.a.b", "$.r")))
+
+        assertEquals(
+            transformer.transform(mapOf("a" to mapOf("b" to 1)), model),
+            transformer.transform("""{ "a": { "b": 1 } }""", model),
+        )
+    }
+
+    @Test
+    fun `leaves the input unchanged when the output reuses and extends its objects`() {
+        val input = mapOf("items" to listOf(mutableMapOf<String, Any?>("id" to 1)))
+        val model =
+            TransformationModel(
+                pathMappings =
+                    listOf(
+                        PathMapping("$.items[*]", "$.out[*]"),
+                        PathMapping(
+                            null,
+                            "$.out[*].flag",
+                            additionalTransform = SourceTransform(constantSourceValue = true),
+                        ),
+                    )
+            )
+
+        val output = transformer.transform(input, model)
+
+        assertEquals(mapOf("out" to listOf(mapOf("id" to 1, "flag" to true))), output)
+        assertEquals(mapOf("items" to listOf(mapOf("id" to 1))), input)
+    }
+
+    @Test
+    fun `runs a compiled spec on several inputs`() {
+        val spec =
+            transformer.compile(
+                TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b")))
+            )
+
+        assertEquals(mapOf("b" to 1), spec.transform(mapOf("a" to 1)))
+        assertEquals(mapOf("b" to 2), spec.transform(mapOf("a" to 2)))
     }
 }

@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer.depth
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.JsonTransformer
 import br.com.sf.json2json.transformer.depth.support.NestedLists
 import br.com.sf.json2json.transformer.depth.support.NestedLists.All
 import br.com.sf.json2json.transformer.depth.support.NestedLists.At
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test
 @DisplayName("Wildcards at any depth, on generated trees")
 class AnyDepthPropertyTest {
 
-    private val transformer = JsonEntityTransformer()
+    private val transformer = JsonTransformer()
     private val config = PropTestConfig(iterations = 300)
 
     private fun transform(data: List<Map<String, Any?>>, mappings: List<PathMapping>) =
