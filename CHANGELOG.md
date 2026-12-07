@@ -8,6 +8,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Tests for the `sf-core` model: the spec JSON (every field, the optional ones, lookup values of
+  any type) maps to the model and back, a trace serializes as the API returns it, and every
+  operator has a known value type ([#49](https://github.com/samuelfreitasdev/sf-json-2-json/pull/49)).
 - Lookup tables translate into any JSON value (a number, a boolean, an object or a list), not just
   text, and match number and boolean sources by their text (`1` matches the key `"1"`); before, a
   numeric source was never translated ([#47](https://github.com/samuelfreitasdev/sf-json-2-json/pull/47)).
