@@ -6,6 +6,7 @@ import { SpecTesterPage } from './components/pages/SpecTesterPage';
 import { WikiPage } from './components/pages/WikiPage';
 import { PageType } from './lib/types';
 import { Toaster } from './components/ui/sonner';
+import { ThemeProvider } from 'next-themes';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>('list');
@@ -22,7 +23,7 @@ export default function App() {
   };
 
   return (
-    <>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <Layout currentPage={currentPage} onNavigate={handleNavigate}>
         {currentPage === 'list' && (
           <SpecsListPage onEditSpec={open('editor')} onDebugSpec={open('tester')} />
@@ -33,7 +34,7 @@ export default function App() {
         {currentPage === 'tester' && <SpecTesterPage specName={specName} />}
         {currentPage === 'wiki' && <WikiPage />}
       </Layout>
-      <Toaster />
-    </>
+      <Toaster position="bottom-right" />
+    </ThemeProvider>
   );
 }

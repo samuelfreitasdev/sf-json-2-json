@@ -23,7 +23,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(
       response.status,
       problem.title ?? response.statusText,
-      problem.detail ?? '',
+      // A problem has `detail`; Spring's fallback error body has `message`.
+      problem.detail ?? problem.message ?? '',
     );
   }
   const text = await response.text();

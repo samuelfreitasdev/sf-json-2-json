@@ -8,6 +8,11 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Redesigned web client: the Debugger shows input, spec and output side by side in resizable
+  panes with a JSON editor (highlighting, folding, inline parse errors, format and copy), runs on
+  Cmd/Ctrl+Enter or automatically while typing, and keeps the draft across pages; a new app shell
+  with a collapsible sidebar and light/dark themes; styles now compile with Tailwind CSS 4
+  ([#38](https://github.com/samuelfreitasdev/sf-json-2-json/pull/38)).
 - The web client talks to the API instead of `localStorage` and a browser-side stand-in: a
   **Debugger** page runs a draft spec on an input with the real engine, the editor saves each
   change as a new version and lists the history, and the docs page describes the real spec

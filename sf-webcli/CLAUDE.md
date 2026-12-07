@@ -13,6 +13,12 @@ Vite + React + TypeScript UI to edit and try specifications. Root conventions in
 - A spec is identified by its **name**; saving an existing one creates a new active version.
 - Generated from a Figma bundle (see `README.md`): `src/components/ui/` are shadcn/Radix
   primitives, and `vite.config.ts` aliases versioned imports (`'pkg@x.y.z'` → `'pkg'`).
+- Styles are Tailwind CSS 4, compiled by `@tailwindcss/vite` from `src/index.css`, which also
+  holds the light/dark color tokens (including the JSON syntax colors). Any Tailwind class works;
+  the theme follows the system or the switch in the sidebar (`next-themes`, `.dark` class).
+- JSON is shown and edited with `components/json/JsonEditor` (CodeMirror 6: highlighting,
+  folding, inline parse errors) inside `JsonPane` (title, Format, Copy, status line). Use them
+  for any JSON on screen instead of a `<textarea>` or `<pre>`.
 - No tests, no linter and no type check (`vite build` strips types without checking them).
 
 ## Commands
@@ -28,7 +34,10 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
 ## Layout
 
 - `src/components/pages/` – `SpecsListPage`, `SpecEditorPage`, `SpecTesterPage` (the Debugger:
-  runs a draft spec through `/api/transform` without saving it), `WikiPage` (spec reference).
+  input, spec and output in resizable panes; runs the draft through `/api/transform` without
+  saving it, on Run, Cmd/Ctrl+Enter or auto-run), `WikiPage` (spec reference).
+- `src/components/` – `Layout` (sidebar, theme switch), `PageHeader`, `json/` (editor and pane).
 - `src/components/ui/` – generated UI primitives; prefer reusing them over writing new ones.
-- `src/lib/` – `types.ts` (mirrors the API and the spec model), `api.ts` (the only API client).
+- `src/lib/` – `types.ts` (mirrors the API and the spec model), `api.ts` (the only API client),
+  `json.ts`, `hooks.ts`, `time.ts` (small helpers).
 - `src/guidelines/Guidelines.md` – design guidelines from the Figma bundle.
