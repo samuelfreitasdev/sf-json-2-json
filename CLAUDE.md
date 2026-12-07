@@ -86,7 +86,7 @@ Say in the PR when one of these is knowingly bent.
 - **Extend through the existing seams (SOLID).**
   - New operation → a new `Operator` in `OperatorRegistry` (follow the `create-operation` skill
     in `.claude/skills/`). Don't grow a `when` in an executor.
-  - New spec rule → a new `SpecValidationRule`.
+  - New spec rule → a new `SpecRule` (or `MappingRule`) in `SpecRule.builtIn`.
   - Parsing, validation, extraction and writing stay in their own services.
   - Collaborators are injected through constructors with defaults. When they are internal
     types, that constructor is `internal` and a public one takes only public options, as

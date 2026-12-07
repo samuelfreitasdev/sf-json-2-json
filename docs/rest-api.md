@@ -63,3 +63,16 @@ Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problems:
   "instance": "/api/transform"
 }
 ```
+
+An invalid spec also lists every problem, with a stable code:
+
+```json
+{
+  "title": "Invalid specification",
+  "status": 400,
+  "detail": "INVALID_OPERATOR: Operator 'FOO' is not a recognized operator.",
+  "errors": [
+    { "code": "INVALID_OPERATOR", "description": "Operator 'FOO' is not a recognized operator." }
+  ]
+}
+```

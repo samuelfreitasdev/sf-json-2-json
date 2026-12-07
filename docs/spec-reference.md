@@ -111,7 +111,8 @@ A lookup runs before the operation, so the operation sees the translated value.
 ## Validation
 
 The whole spec is checked before anything runs, and every problem is reported at once, one line
-each (`CODE: description`). It is rejected when:
+each (`CODE: description`; the codes are the `ErrorCode` enum). Errors come mapping by mapping,
+then the lookup tables. It is rejected when:
 
 - a path is not valid JSONPath, or a target is neither a definite path nor a wildcard array;
 - a target has more wildcards than its source;

@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer.api.components.services
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.transformer.api.components.validation.ScalarTypeValidator
-import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
+import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
@@ -103,13 +103,7 @@ internal class SourceValueExtractor {
         }
 
     private fun unreadable(srcPath: String, cause: Exception) =
-        TransformationException(
-            JsonPathTransformerValidationError.getStringFromBundle(
-                JsonPathTransformerValidationError.SOURCE_NOT_READABLE,
-                srcPath,
-                cause.message,
-            )
-        )
+        TransformationException(ErrorCode.SOURCE_NOT_READABLE.message(srcPath, cause.message))
 
     private fun processArrayValue(
         srcValue: Any?,
@@ -128,11 +122,7 @@ internal class SourceValueExtractor {
 
         if (!configuration.jsonProvider().isArray(srcValue)) {
             throw TransformationException(
-                JsonPathTransformerValidationError.getStringFromBundle(
-                    JsonPathTransformerValidationError.SOURCE_NOT_SCALAR,
-                    srcPath,
-                    srcValue!!.javaClass.name,
-                )
+                ErrorCode.SOURCE_NOT_SCALAR.message(srcPath, srcValue!!.javaClass.name)
             )
         }
 

@@ -40,7 +40,9 @@ the project does today: when a feature changes or is removed, its entry is rewri
   ([#7](https://github.com/samuelfreitasdev/sf-json-2-json/pull/7))
 - An explicit `null` in the source is written to the target; `NullValuePolicy.OMIT` skips it.
 - The whole spec is validated before anything runs and every problem is reported, one per line
-  as `CODE: description` (`TransformationSpecValidationException`); a mapping that fails at run
+  as `CODE: description`. `TransformationSpecValidationException.errors` lists them with an
+  `ErrorCode`, and the REST API returns them as `errors`
+  ([#14](https://github.com/samuelfreitasdev/sf-json-2-json/pull/14)); a mapping that fails at run
   time raises `TransformationException`, naming the path, or the type the operator expects and
   the one it got.
 - A trace of what each mapping read and wrote (`trace`), with paths normalized as

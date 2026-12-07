@@ -4,20 +4,20 @@ import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.transformer.api.components.transformation.operator.Operator
 import br.com.sf.json2json.transformer.api.components.transformation.operator.OperatorRegistry
 import br.com.sf.json2json.transformer.api.components.validation.ScalarTypeValidator
-import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
+import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 import com.jayway.jsonpath.JsonPath
 
 /** This class is responsible only for validating additional transform operations. */
 internal class AdditionalTransformValidator(
     private val operators: OperatorRegistry = OperatorRegistry.builtIn
-) : SpecValidationRule<PathMapping> {
+) : MappingRule {
 
-    override fun validate(input: PathMapping): List<ValidationError> {
+    override fun validate(mapping: PathMapping): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
-        val additionalTransform = input.additionalTransform ?: return errors
+        val additionalTransform = mapping.additionalTransform ?: return errors
 
-        val source = input.source
+        val source = mapping.source
         val additionalSrc = additionalTransform.sourcePath
         val constantSrcValue = additionalTransform.constantSourceValue
         val operator = additionalTransform.operator
@@ -28,11 +28,7 @@ internal class AdditionalTransformValidator(
                 JsonPath.compile(additionalSrc)
             } catch (ex: RuntimeException) {
                 errors.add(
-                    JsonPathTransformerValidationError(
-                        JsonPathTransformerValidationError.INVALID_JSON_PATH,
-                        additionalSrc,
-                        ex.message,
-                    )
+                    ValidationError.of(ErrorCode.INVALID_JSON_PATH, additionalSrc, ex.message)
                 )
             }
         }
@@ -42,11 +38,7 @@ internal class AdditionalTransformValidator(
 
         // Validate constant value
         if (constantSrcValue != null && !ScalarTypeValidator.isScalar(constantSrcValue)) {
-            errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.INVALID_CONSTANT_NOT_SCALAR
-                )
-            )
+            errors.add(ValidationError.of(ErrorCode.INVALID_CONSTANT_NOT_SCALAR))
         }
 
         // Validate operator with source combinations
@@ -69,14 +61,7 @@ internal class AdditionalTransformValidator(
     ): Operator? {
         if (operator == null) return null
         return operators[operator]
-            ?: null.also {
-                errors.add(
-                    JsonPathTransformerValidationError(
-                        JsonPathTransformerValidationError.INVALID_OPERATOR,
-                        operator,
-                    )
-                )
-            }
+            ?: null.also { errors.add(ValidationError.of(ErrorCode.INVALID_OPERATOR, operator)) }
     }
 
     private fun validateOperatorSourceCombinations(
@@ -89,34 +74,19 @@ internal class AdditionalTransformValidator(
         val errors = mutableListOf<ValidationError>()
 
         if (additionalSrc != null && operator == null) {
-            errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.MISSING_OPERATOR,
-                    source,
-                    additionalSrc,
-                )
-            )
+            errors.add(ValidationError.of(ErrorCode.MISSING_OPERATOR, source, additionalSrc))
         }
 
         // Validate operator with null source
         if (source == null && operator != null) {
-            errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.INVALID_OPERATOR_WITH_SRC_NULL,
-                    operator,
-                )
-            )
+            errors.add(ValidationError.of(ErrorCode.INVALID_OPERATOR_WITH_SRC_NULL, operator))
         }
 
         // Validate unary operator rules
         if (source != null && resolved?.unary == true) {
             if (additionalSrc != null || constantSrcValue != null) {
                 errors.add(
-                    JsonPathTransformerValidationError(
-                        JsonPathTransformerValidationError.INVALID_UNARY_OPERATOR,
-                        source,
-                        additionalSrc,
-                    )
+                    ValidationError.of(ErrorCode.INVALID_UNARY_OPERATOR, source, additionalSrc)
                 )
             }
         }
@@ -140,26 +110,19 @@ internal class AdditionalTransformValidator(
 
         if (additionalSrc != null && constantSrcValue != null) {
             errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.INVALID_ADDITIONAL_TRANSFORM,
+                ValidationError.of(
+                    ErrorCode.INVALID_ADDITIONAL_TRANSFORM,
                     constantSrcValue,
                     additionalSrc,
                 )
             )
         } else if (additionalSrc == null && constantSrcValue == null && resolved?.unary != true) {
 
-            errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.NULL_ADDITIONAL_TRANSFORM
-                )
-            )
+            errors.add(ValidationError.of(ErrorCode.NULL_ADDITIONAL_TRANSFORM))
 
             if (source != null) {
                 errors.add(
-                    JsonPathTransformerValidationError(
-                        JsonPathTransformerValidationError.MISSING_OPERAND_FOR_BINARY_OPERATOR,
-                        operator,
-                    )
+                    ValidationError.of(ErrorCode.MISSING_OPERAND_FOR_BINARY_OPERATOR, operator)
                 )
             }
         }
