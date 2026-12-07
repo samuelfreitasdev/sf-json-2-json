@@ -83,31 +83,9 @@ configure<GitPropertiesPluginExtension> {
 
 tasks {
     bootRun {
-        jvmArgs(
-            "--sun-misc-unsafe-memory-access=allow",
-            "--enable-native-access=ALL-UNNAMED",
-            "-XX:+UnlockExperimentalVMOptions",
-            "-XX:+UnlockDiagnosticVMOptions",
-            "-XX:+UseZGC",
-            "-XX:MaxGCPauseMillis = 5",
-            "-XX:ZCollectionInterval = 0.5",
-            "-XX:+ZProactive",
-            "-XX:+AlwaysPreTouch",
-            "-XX:+UseNUMA",
-            "-XX:+UseFastUnorderedTimeStamps",
-            "-XX:+UseAES",
-            "-XX:+UseAESIntrinsics",
-            "-XX:+UseStringDeduplication",
-            "-XX:+OptimizeStringConcat",
-            "-XX:+UseDynamicNumberOfGCThreads",
-            "-XX:+UseNewCode",
-            "-XX:MaxInlineSize = 300",
-            "-XX:InitialCodeCacheSize = 256m",
-            "-XX:ReservedCodeCacheSize = 256m",
-            "-XX:ThreadStackSize = 512k",
-            "-XX:+UseFMA",
-            "-XX:+UseLoopPredicate",
-            "-XX:+UseVectorCmov",
-        )
+        // compose.yaml lives at the repository root
+        workingDir = rootDir
+        jvmArgs("-XX:+UseZGC")
     }
 }
+

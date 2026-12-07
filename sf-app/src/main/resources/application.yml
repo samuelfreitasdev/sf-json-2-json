@@ -2,10 +2,6 @@ spring:
   output:
     ansi:
       enabled: always
-  sql:
-    init:
-      mode: always
-      data-locations: classpath*:db/data-pg.sql
   data:
     r2dbc:
       repositories:
@@ -20,9 +16,9 @@ spring:
 #    password: '@db.password@'
   flyway:
     enabled: true
-    url: '@db.url@'
-    user: '@db.user@'
-    password: '@db.password@'
+    url: '@flyway.url@'
+    user: '@flyway.user@'
+    password: '@flyway.password@'
   jackson:
     serialization:
       indent_output: true
@@ -32,7 +28,6 @@ spring:
     compose:
       enabled: true
   main:
-    lazy-initialization: true
     web-application-type: reactive
 
 management:

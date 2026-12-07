@@ -46,6 +46,8 @@ docker compose up -d                              # PostgreSQL on :5432 (db sf-j
 
 DB settings live in `gradle.properties` (`db.*`, `flyway.*`) and are injected into
 `sf-app/src/main/resources/application.yml` via `@token@` replacement in `processResources`.
+Flyway needs its own JDBC URL (`spring.flyway.url`) because the app connects through R2DBC.
+`sf-app` tests start PostgreSQL with Testcontainers, so `./gradlew build` needs Docker.
 
 A project hook (`.claude/settings.json`) runs `spotlessApply` when a turn ends with changed
 Kotlin files, so formatting is not something to remember by hand.
