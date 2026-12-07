@@ -84,7 +84,8 @@ val spec = provider.spec(specJson, configuration) // parses and validates
 val output: Map<String, Any?> = provider.transform(inputJson, spec, configuration)
 ```
 
-More complete specs, with every operation and the error cases, live in
+The [library reference](sf-json-transformer/README.md) covers the whole spec format. More
+complete specs, with every operation and the error cases, live in
 [`sf-json-transformer/src/test/resources/transforms/scenarios`](sf-json-transformer/src/test/resources/transforms/scenarios).
 
 ## Operations
@@ -102,13 +103,34 @@ left (`operand - source`). The operand is a constant (`constantSourceValue`) or 
 
 ## Installation
 
-The library is not published to Maven Central yet. Build it from source with JDK 21+:
+The library is ready for Maven Central but not published yet: it will be once it is stable. Until
+then, build it with JDK 21+ and install it in your local Maven repository:
 
 ```bash
 git clone https://github.com/samuelfreitasdev/sf-json-2-json.git
 cd sf-json-2-json
-./gradlew build
+./gradlew :sf-json-transformer:publishToMavenLocal
 ```
+
+```kotlin
+repositories { mavenLocal() }
+dependencies { implementation("io.github.samuelfreitasdev:sf-json-transformer:1.0.0-SNAPSHOT") }
+```
+
+The spec format, the Kotlin API and the errors are described in
+[`sf-json-transformer/README.md`](sf-json-transformer/README.md).
+
+## Trying specs in the browser
+
+The repository also has a service that stores versioned specs in PostgreSQL and a web client with
+a **Debugger**: input, spec and output side by side, run by the real engine as you type, with an
+option to highlight what each mapping reads and writes. With Docker running:
+
+```bash
+./gradlew :sf-app:bootRun
+```
+
+Then open `http://localhost:8080`.
 
 ## Project layout
 
