@@ -128,7 +128,7 @@ internal class TransformationExecutor(
     ) {
         val target = pathMapping.target
 
-        if (configuration.jsonProvider().isArray(srcValue) && isArrayWildCard(target, false)) {
+        if (configuration.jsonProvider().isArray(srcValue) && isArrayWildCard(target)) {
             setArrayValues(srcValue, target, inputObject, configuration, trace)
         } else {
             deeplySet(inputObject, JsonPath.compile(target), srcValue)

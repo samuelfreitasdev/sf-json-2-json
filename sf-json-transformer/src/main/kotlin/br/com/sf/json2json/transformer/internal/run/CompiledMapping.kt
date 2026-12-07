@@ -43,15 +43,15 @@ internal class CompiledMapping(val index: Int, val mapping: PathMapping) {
             return mapping.source == null &&
                 transform.constantSourceValue != null &&
                 transform.operator == null &&
-                isArrayWildCard(mapping.target, false)
+                isArrayWildCard(mapping.target)
         }
 
         private fun isWildcardExpansion(mapping: PathMapping): Boolean {
             val source = mapping.source ?: return false
             return !JsonPath.compile(source).isDefinite &&
                 !JsonPath.compile(mapping.target).isDefinite &&
-                isArrayWildCard(source, true) &&
-                isArrayWildCard(mapping.target, false)
+                isArrayWildCard(source) &&
+                isArrayWildCard(mapping.target)
         }
     }
 }

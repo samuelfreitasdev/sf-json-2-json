@@ -7,13 +7,13 @@ import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.PathNotFoundException
 import kotlin.math.max
 
-/** Based in a code from: https://github.com/json-path/JsonPath/issues/256 */
+/** Writes values at definite paths, creating the objects and lists on the way. */
 internal class JsonPathUtils {
 
     companion object {
         /**
-         * Set the value a the given path, creating the parent property is necessary. This differs
-         * from {@link JsonPath} methods which do nothing if the parent is absent.
+         * Sets [value] at [path], creating missing parents (objects, or lists when the next segment
+         * is an index). JsonPath's own `set` does nothing when a parent is missing.
          */
         fun deeplySet(
             json: DocumentContext,
