@@ -14,6 +14,8 @@ plugins {
 
 dependencies {
     implementation(project(":sf-domain"))
+    implementation(libs.bundles.kotlin.coroutines)
+    implementation(libs.kotlin.reflect)
 
     implementation(libs.bundles.spring)
     implementation(libs.bundles.flyway)
