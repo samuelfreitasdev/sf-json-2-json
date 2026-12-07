@@ -8,6 +8,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Tests for the `sf-repository` adapter against PostgreSQL: versioning on update, the active
+  version, search by name and paging, deletion, duplicate and missing names, and the spec model
+  stored in the JSON column.
 - KDoc on every public class and function of `sf-core` and `sf-json-transformer`, and the javadoc
   jar now holds it, rendered by Dokka; it was empty before
   ([#51](https://github.com/samuelfreitasdev/sf-json-2-json/pull/51)).
@@ -137,6 +140,8 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- `sf-repository` declares Jackson's Kotlin module, which its JSON column converters need to
+  read the spec model; it only worked when the app brought the module along.
 - The wrong-type error of a unary operator named its internal kind as the expected type: `NOT` on a
   number said "expected 'unary_boolean'"; it now says "expected 'boolean'", and the date
   conversions say "expected 'string or numeric'"
