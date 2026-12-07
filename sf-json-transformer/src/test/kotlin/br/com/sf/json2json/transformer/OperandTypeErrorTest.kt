@@ -81,4 +81,13 @@ class OperandTypeErrorTest {
             errorOf(mapOf("value" to true), "TO_ISO8601"),
         )
     }
+
+    @Test
+    fun `says a whole number was expected when a decimal epoch is converted to a date`() {
+        assertEquals(
+            "Operation TO_ISO8601 failed: Value must be a whole number (epoch milliseconds) for " +
+                "ISO8601 conversion",
+            errorOf(mapOf("value" to 1.5), "TO_ISO8601"),
+        )
+    }
 }
