@@ -145,7 +145,10 @@ internal class SourceValueExtractor {
                 isExplicitNull = isExplicitNull(compiledSrcPath, jsonContext, configuration),
             )
 
-        return SourceValueResult(processArrayValue(srcValue, srcPath, configuration), false)
+        return SourceValueResult(
+            processArrayValue(srcValue, srcPath, compiledSrcPath, configuration),
+            false,
+        )
     }
 
     /**
@@ -176,6 +179,7 @@ internal class SourceValueExtractor {
     private fun processArrayValue(
         srcValue: Any?,
         srcPath: String,
+        compiledSrcPath: JsonPath,
         configuration: Configuration,
     ): Any? {
         if (ScalarTypeValidator.isScalar(srcValue)) {
@@ -197,14 +201,11 @@ internal class SourceValueExtractor {
             )
         }
 
-        val arrayLength = configuration.jsonProvider().length(srcValue)
-        return when {
-            // TODO check for bugs for arrays
-            //            arrayLength == 1 -> configuration.jsonProvider().getArrayIndex(srcValue,
-            // 0)
-            arrayLength == 0 -> null
-            else -> srcValue // Return the array as-is for multi-element arrays
-        }
+        // An empty list read at a definite path is a value like an empty object; from a deep scan
+        // or a filter it means nothing matched, and the mapping is skipped.
+        val matchedNothing =
+            !compiledSrcPath.isDefinite && configuration.jsonProvider().length(srcValue) == 0
+        return if (matchedNothing) null else srcValue
     }
 
     /**

@@ -2,7 +2,8 @@
 
 An operation combines the value read at `source` with an operand, then writes the result to
 `target`. The operand is a constant (`constantSourceValue`) or the value at another path
-(`sourcePath`). Unary operations take no operand.
+(`sourcePath`). Unary operations take no operand. When the operand path is missing, the mapping
+is skipped, as it is when the source is missing; under wildcards that element is left as a gap.
 
 ```json
 {
@@ -77,9 +78,8 @@ text value, or `LHS_STRING_CONCAT` on a number, fails with
 `Invalid operator 'ADD', expected 'numeric' but found 'string'.`. A number that should be
 concatenated needs a lookup table or a source that is already text.
 
-Operations work on single values. A source read as a list (a filter or a deep scan) fails, for
-example `Operation ADD failed: Both operands must be numbers for addition`; use a wildcard path,
-which is expanded element by element.
+A source read as a list (a deep scan, a filter or a path whose value is a list) is operated on
+element by element, as a lookup translates it: `$..price` with `ADD` adds to every price found.
 
 ## Adding an operation
 

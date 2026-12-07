@@ -69,6 +69,9 @@ internal class TransformationExecutor(
                 sourceResult.isConstant,
             )
 
+        // A binary operation without its operand is skipped, like a mapping without its source
+        if (srcValue === MISSING_OPERAND) return inputObject.json()
+
         // Set the transformed value in the target path
         setTargetValue(pathMapping, srcValue, inputObject, configuration, trace)
 
@@ -112,20 +115,19 @@ internal class TransformationExecutor(
         val operator = pathMapping.additionalTransform?.operator
         val operatorEnum = operator?.let { SourceTransform.AllowedOperation.valueOf(it) }
 
+        if (operatorEnum == null) return srcValue
         if (
-            additionalSourceValue != null || SourceTransform.AllowedOperation.isUnary(operatorEnum)
-        ) {
-            operatorValidator.validateOperatorAndTypes(
-                srcValue,
-                additionalSourceValue,
-                operatorEnum,
-            )
-            if (operatorEnum != null) {
-                return TransformationsProvider.apply(srcValue, additionalSourceValue, operatorEnum)
-            }
-        }
+            additionalSourceValue == null && !SourceTransform.AllowedOperation.isUnary(operatorEnum)
+        )
+            return MISSING_OPERAND
 
-        return srcValue
+        // A list (from a deep scan, a filter or a list value) is operated on element by element,
+        // as a lookup translates it.
+        fun apply(value: Any?): Any? {
+            operatorValidator.validateOperatorAndTypes(value, additionalSourceValue, operatorEnum)
+            return TransformationsProvider.apply(value, additionalSourceValue, operatorEnum)
+        }
+        return if (srcValue is List<*>) srcValue.map(::apply) else apply(srcValue)
     }
 
     private fun setTargetValue(
@@ -159,6 +161,11 @@ internal class TransformationExecutor(
             deeplySet(inputObject, JsonPath.compile(updatedPath), arrayValue)
             trace?.wroteElement(updatedPath, i, arrayLength)
         }
+    }
+
+    private companion object {
+        /** What [processAdditionalTransformations] returns when the operand is missing. */
+        val MISSING_OPERAND = Any()
     }
 
     /** Records each value written for one mapping, with the input paths it came from. */
