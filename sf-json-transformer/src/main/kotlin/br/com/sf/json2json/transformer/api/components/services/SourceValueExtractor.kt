@@ -22,19 +22,9 @@ internal class SourceValueExtractor {
         val srcPath = pathMapping.source
         val additionalTransform = pathMapping.additionalTransform
 
-        validatePathMapping(pathMapping)
-
+        // The spec validation already rejected incomplete or ambiguous mappings.
         val constantSourceValue = additionalTransform?.constantSourceValue
-        val additionalSourcePath = additionalTransform?.sourcePath
         val operator = additionalTransform?.operator
-
-        validateAdditionalTransform(
-            pathMapping,
-            additionalTransform,
-            constantSourceValue,
-            additionalSourcePath,
-            operator,
-        )
 
         return when {
             isConstantValueMapping(srcPath, constantSourceValue, operator) -> {
@@ -64,61 +54,6 @@ internal class SourceValueExtractor {
                 }
             }
             else -> null
-        }
-    }
-
-    private fun validatePathMapping(pathMapping: PathMapping) {
-        val srcPath = pathMapping.source
-        val additionalTransform = pathMapping.additionalTransform
-        val target = pathMapping.target
-
-        if (srcPath == null && additionalTransform == null) {
-            throw TransformationException(
-                JsonPathTransformerValidationError.getStringFromBundle(
-                    JsonPathTransformerValidationError.NO_SOURCE_VALUE_FOR_MAPPING,
-                    target,
-                )
-            )
-        }
-    }
-
-    private fun validateAdditionalTransform(
-        pathMapping: PathMapping,
-        additionalTransform: SourceTransform?,
-        constantSourceValue: Any?,
-        additionalSourcePath: String?,
-        operator: String?,
-    ) {
-        if (additionalTransform == null) return
-
-        val srcPath = pathMapping.source
-
-        if (constantSourceValue != null && additionalSourcePath != null) {
-            throw TransformationException(
-                JsonPathTransformerValidationError.getStringFromBundle(
-                    JsonPathTransformerValidationError.AMBIGUOUS_ADDITIONAL_TRANSFORM,
-                    srcPath,
-                )
-            )
-        }
-
-        if (srcPath == null && constantSourceValue != null && operator != null) {
-            throw TransformationException(
-                JsonPathTransformerValidationError.getStringFromBundle(
-                    JsonPathTransformerValidationError.INVALID_OPERATOR_NULL_SRC_PATH,
-                    operator,
-                )
-            )
-        }
-
-        if (additionalSourcePath != null && operator == null) {
-            throw TransformationException(
-                JsonPathTransformerValidationError.getStringFromBundle(
-                    JsonPathTransformerValidationError.MISSING_OPERATOR,
-                    srcPath,
-                    additionalSourcePath,
-                )
-            )
         }
     }
 

@@ -30,7 +30,7 @@ internal class TransformationExecutor(
         jsonContext: DocumentContext,
         model: TransformationModel,
         writes: MutableList<TracedWrite>? = null,
-    ): Map<String, Any?> {
+    ) {
         val trace = writes?.let { WriteTrace(it, pathMapping, jsonContext) }
         val sourceResult =
             sourceValueExtractor.extractSourceValue(pathMapping, jsonContext, configuration)
@@ -43,12 +43,12 @@ internal class TransformationExecutor(
                 deeplySet(inputObject, JsonPath.compile(pathMapping.target), null)
                 trace?.wrote(pathMapping.target)
             }
-            return inputObject.json()
+            return
         }
 
         // Early return if the source path is missing and the value is not a constant
         if (srcValue == null && !sourceResult.isConstant) {
-            return inputObject.json()
+            return
         }
 
         // Apply lookup transformation
@@ -70,12 +70,10 @@ internal class TransformationExecutor(
             )
 
         // A binary operation without its operand is skipped, like a mapping without its source
-        if (srcValue === MISSING_OPERAND) return inputObject.json()
+        if (srcValue === MISSING_OPERAND) return
 
         // Set the transformed value in the target path
         setTargetValue(pathMapping, srcValue, inputObject, configuration, trace)
-
-        return inputObject.json()
     }
 
     /**
@@ -86,14 +84,13 @@ internal class TransformationExecutor(
         pathMapping: PathMapping,
         output: DocumentContext,
         writes: MutableList<TracedWrite>? = null,
-    ): Map<String, Any?> {
+    ) {
         val trace = writes?.let { WriteTrace(it, pathMapping, output) }
         val value = pathMapping.additionalTransform?.constantSourceValue
         for (target in pathManipulationService.elementPaths(pathMapping.target, output)) {
             deeplySet(output, JsonPath.compile(target), value)
             trace?.wrote(target)
         }
-        return output.json()
     }
 
     private fun processAdditionalTransformations(

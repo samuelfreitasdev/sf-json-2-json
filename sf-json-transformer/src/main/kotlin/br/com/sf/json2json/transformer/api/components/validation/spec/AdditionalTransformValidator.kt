@@ -92,6 +92,16 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
     ): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
 
+        if (additionalSrc != null && operator == null) {
+            errors.add(
+                JsonPathTransformerValidationError(
+                    JsonPathTransformerValidationError.MISSING_OPERATOR,
+                    source,
+                    additionalSrc,
+                )
+            )
+        }
+
         // Validate operator with null source
         if (source == null && operator != null) {
             errors.add(

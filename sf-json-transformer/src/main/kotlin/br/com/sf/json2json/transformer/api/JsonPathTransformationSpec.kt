@@ -1,6 +1,7 @@
 package br.com.sf.json2json.transformer.api
 
 import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.transformer.api.components.services.CompiledMapping
 import br.com.sf.json2json.transformer.api.components.validation.spec.AdditionalTransformValidator
 import br.com.sf.json2json.transformer.api.components.validation.spec.LookupTableValidator
 import br.com.sf.json2json.transformer.api.components.validation.spec.PathMappingValidator
@@ -18,6 +19,11 @@ internal constructor(
     private val additionalTransformValidator: AdditionalTransformValidator =
         AdditionalTransformValidator(),
 ) : TransformationSpec {
+
+    /** The mappings in the order they run; read only once [validate] found no error. */
+    internal val runOrder: List<CompiledMapping> by lazy {
+        CompiledMapping.inRunOrder(spec.pathMappings)
+    }
 
     /** The parsed model. */
     override fun get(): TransformationModel = spec

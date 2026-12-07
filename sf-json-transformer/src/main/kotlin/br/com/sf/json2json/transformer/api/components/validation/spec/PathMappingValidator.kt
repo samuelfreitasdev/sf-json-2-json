@@ -15,7 +15,8 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
         val source = input.source?.takeUnless { it.isEmpty() }
         val syntaxErrors = listOfNotNull(source, input.target).flatMap(::invalidPath)
         // The other rules compile the paths again, so they only run on valid ones.
-        if (source == null || syntaxErrors.isNotEmpty()) return syntaxErrors
+        if (source == null) return syntaxErrors + missingValue(input)
+        if (syntaxErrors.isNotEmpty()) return syntaxErrors
 
         return validatePathDefiniteness(
             JsonPath.compile(source),
@@ -89,6 +90,17 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
 
         return errors
     }
+
+    /** Without a source, the mapping writes its constant; it has nothing to write without one. */
+    private fun missingValue(input: PathMapping): List<ValidationError> =
+        if (input.additionalTransform?.constantSourceValue != null) emptyList()
+        else
+            listOf(
+                JsonPathTransformerValidationError(
+                    JsonPathTransformerValidationError.NO_SOURCE_VALUE_FOR_MAPPING,
+                    input.target,
+                )
+            )
 
     private fun invalidPath(path: String): List<ValidationError> =
         try {

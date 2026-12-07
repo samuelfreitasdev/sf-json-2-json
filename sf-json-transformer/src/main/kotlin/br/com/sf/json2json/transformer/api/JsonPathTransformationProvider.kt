@@ -1,16 +1,14 @@
 package br.com.sf.json2json.transformer.api
 
 import br.com.sf.json2json.core.transformer.model.MappingTrace
-import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.core.transformer.model.TracedWrite
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.transformer.api.components.services.CompiledMapping.Kind
 import br.com.sf.json2json.transformer.api.components.services.LookupService
 import br.com.sf.json2json.transformer.api.components.services.PathManipulationService
 import br.com.sf.json2json.transformer.api.components.services.SourceValueExtractor
 import br.com.sf.json2json.transformer.api.components.services.SpecificationParser
 import br.com.sf.json2json.transformer.api.components.services.TransformationExecutor
-import br.com.sf.json2json.transformer.api.components.validation.JsonPathWildcardUtil.isArrayWildCard
 import br.com.sf.json2json.transformer.api.components.validation.OperatorValidator
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
@@ -84,114 +82,44 @@ internal constructor(
         configuration: Configuration,
         trace: MutableList<MappingTrace>?,
     ): Map<String, Any?> {
-        val configuredContext = configureJsonPath(configuration)
-        val inputObject = JsonPath.parse("{}", configuredContext)
-        val jsonContext = JsonPath.parse(source, configuredContext)
+        val configured = configuration.addOptions(Option.SUPPRESS_EXCEPTIONS)
+        val output = JsonPath.parse("{}", configured)
+        val input = JsonPath.parse(source, configured)
         val model = spec.get()
 
-        return processPathMappings(model, inputObject, jsonContext, configuredContext, trace)
-    }
-
-    private fun configureJsonPath(configuration: Configuration): Configuration {
-        return configuration.addOptions(Option.SUPPRESS_EXCEPTIONS)
-    }
-
-    private fun processPathMappings(
-        model: TransformationModel,
-        inputObject: com.jayway.jsonpath.DocumentContext,
-        jsonContext: com.jayway.jsonpath.DocumentContext,
-        configuration: Configuration,
-        trace: MutableList<MappingTrace>?,
-    ): Map<String, Any?> {
-
-        // A constant that fills a list has no source to tell how many elements there are: it runs
-        // after the other mappings, over the elements they put in the output.
-        val (fills, inOrder) = model.pathMappings.withIndex().partition { isListFill(it.value) }
-        val traces = mutableListOf<MappingTrace>()
-
-        val transformed: Map<String, Any?> =
-            (inOrder + fills)
-                .map { (index, mapping) ->
-                    val writes = trace?.let { mutableListOf<TracedWrite>() }
-                    val result =
-                        if (isListFill(mapping)) {
-                            transformationExecutor.fillList(mapping, inputObject, writes)
-                        } else if (isArrayWildcardMapping(mapping)) {
-                            processArrayWildcardMapping(
-                                mapping,
-                                inputObject,
-                                jsonContext,
-                                configuration,
-                                model,
-                                writes,
-                            )
-                        } else {
+        // Every mapping writes into the same output document.
+        val traces =
+            spec.runOrder.map { compiled ->
+                val writes = trace?.let { mutableListOf<TracedWrite>() }
+                val mapping = compiled.mapping
+                when (compiled.kind) {
+                    Kind.LIST_FILL -> transformationExecutor.fillList(mapping, output, writes)
+                    Kind.WILDCARD_EXPANSION ->
+                        pathManipulationService.expandArrayPaths(mapping, input).forEach {
                             transformationExecutor.executeTransformation(
-                                mapping,
-                                inputObject,
-                                configuration,
-                                jsonContext,
+                                it,
+                                output,
+                                configured,
+                                input,
                                 model,
                                 writes,
                             )
                         }
-                    writes?.let { traces.add(MappingTrace(index, it)) }
-                    result
+                    Kind.SINGLE ->
+                        transformationExecutor.executeTransformation(
+                            mapping,
+                            output,
+                            configured,
+                            input,
+                            model,
+                            writes,
+                        )
                 }
-                .flatMap { it.entries }
-                .associate { it.key to it.value }
+                MappingTrace(compiled.index, writes.orEmpty())
+            }
 
         trace?.addAll(traces.sortedBy { it.index })
-        return transformed
-    }
-
-    /** A constant with wildcards in its target, such as `$.items[*].currency`. */
-    private fun isListFill(pathMapping: PathMapping): Boolean {
-        val transform = pathMapping.additionalTransform ?: return false
-        return pathMapping.source == null &&
-            transform.constantSourceValue != null &&
-            transform.operator == null &&
-            isArrayWildCard(pathMapping.target, false)
-    }
-
-    private fun isArrayWildcardMapping(pathMapping: PathMapping): Boolean {
-        val source = pathMapping.source ?: return false
-        val target = pathMapping.target.orEmpty()
-
-        val compiledSrcPath = JsonPath.compile(source)
-        val compiledDstPath = JsonPath.compile(target)
-
-        return !compiledSrcPath.isDefinite &&
-            !compiledDstPath.isDefinite &&
-            isArrayWildCard(source, true) &&
-            isArrayWildCard(target, false)
-    }
-
-    private fun processArrayWildcardMapping(
-        pathMapping: PathMapping,
-        inputObject: com.jayway.jsonpath.DocumentContext,
-        jsonContext: com.jayway.jsonpath.DocumentContext,
-        configuration: Configuration,
-        model: TransformationModel,
-        writes: MutableList<TracedWrite>?,
-    ): Map<String, Any?> {
-        val transformed: Map<String, Any?> =
-            pathManipulationService
-                .expandArrayPaths(pathMapping, jsonContext)
-                .map { expandedMapping ->
-                    transformationExecutor.executeTransformation(
-                        expandedMapping,
-                        inputObject,
-                        configuration,
-                        jsonContext,
-                        model,
-                        writes,
-                    )
-                }
-                .flatMap { it.entries }
-                .associate { it.key to it.value }
-
-        return transformed
+        return output.json()
     }
 
     private companion object {

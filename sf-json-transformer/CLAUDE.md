@@ -10,7 +10,10 @@ Package root: `br.com.sf.json2json.transformer.api`. Public: `JsonEntityTransfor
 `internal`: new classes there are `internal` too (see the API dump in `api/`).
 
 - `JsonEntityTransformer` – public facade (`Map` in → `Map` out), implements `EntityTransformerApi`.
-- `JsonPathTransformationProvider` – orchestrates: parse/validate spec → iterate `pathMappings`.
+- `JsonPathTransformationProvider` – orchestrates: parse/validate spec → run its mappings into one
+  output document. `JsonPathTransformationSpec.runOrder` holds a `CompiledMapping` per mapping, with
+  its kind (list fill, wildcard expansion, single) decided once per spec, list fills last. Rules
+  about the spec belong in the validation, not in the per-element code that runs it.
 - `components/services/` – `SpecificationParser` (parse + validate), `SourceValueExtractor`,
   `TransformationExecutor` (applies one `PathMapping`), `LookupService`, `PathManipulationService`.
 - `components/transformation/` – operations created via `OperationFactory`.
