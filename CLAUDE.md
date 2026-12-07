@@ -124,6 +124,7 @@ Say in the PR when one of these is knowingly bent.
 - Write for library users: what changed and why it matters. Mark breaking or default-behaviour
   changes with **Breaking:** and say how to keep the old behaviour.
 - End each line with the PR link, e.g. `([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15))`.
+  Entries written before the repository was recreated have no links: their PRs no longer exist.
 - On release, rename `[Unreleased]` to the version and date and start a new empty one.
 
 ## Pull requests
