@@ -1,0 +1,39 @@
+{
+  "description": "maps a root-level array with nested lists, special keys, filters and an aggregate function",
+  "input": [
+    {
+      "sku": "A",
+      "tags": ["x", "y"],
+      "price": { "amount": 10.5 },
+      "meta": { "a b": { "c.d": "special" } }
+    },
+    { "sku": "B", "tags": [], "price": { "amount": 20.0 }, "meta": {} },
+    { "sku": "C", "tags": ["z"], "price": { "amount": 5.0 } }
+  ],
+  "spec": {
+    "pathMappings": [
+      { "source": "$[*].sku", "target": "$.products[*].code" },
+      { "source": "$[*].tags[*]", "target": "$.products[*].tags[*]" },
+      {
+        "source": "$[*].price.amount",
+        "target": "$.products[*].net",
+        "additionalTransform": { "operator": "RHS_SUB", "constantSourceValue": 0.5 }
+      },
+      { "source": "$[0].meta['a b']['c.d']", "target": "$.special['x y']['k.v']" },
+      { "source": "$[?(@.price.amount > 8)].sku", "target": "$.expensive[*]" },
+      { "source": "$[*].tags[*]", "target": "$.allTags[*]" },
+      { "source": "$.sum($[*].price.amount)", "target": "$.stats.total" }
+    ]
+  },
+  "expected": {
+    "products": [
+      { "code": "A", "tags": ["x", "y"], "net": 10.0 },
+      { "code": "B", "net": 19.5 },
+      { "code": "C", "tags": ["z"], "net": 4.5 }
+    ],
+    "special": { "x y": { "k.v": "special" } },
+    "expensive": ["A", "B"],
+    "allTags": ["x", "y", "z"],
+    "stats": { "total": 35.5 }
+  }
+}

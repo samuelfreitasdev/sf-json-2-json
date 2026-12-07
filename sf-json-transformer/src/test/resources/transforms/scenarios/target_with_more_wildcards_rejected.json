@@ -1,0 +1,27 @@
+{
+  "description": "rejects the whole spec when one target has more wildcards than its source",
+  "input": {
+    "name": "x",
+    "a": [
+      1,
+      2
+    ]
+  },
+  "spec": {
+    "pathMappings": [
+      {
+        "source": "$.name",
+        "target": "$.name"
+      },
+      {
+        "source": "$.a[*]",
+        "target": "$.copy[*]"
+      },
+      {
+        "source": "$.a[*]",
+        "target": "$.z[*].w[*]"
+      }
+    ]
+  },
+  "expectedError": "TransformationSpecValidationException"
+}

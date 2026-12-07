@@ -1,0 +1,15 @@
+{
+  "description": "fails the whole spec when one of its operations divides by zero",
+  "input": { "a": 10, "b": 0, "name": "x" },
+  "spec": {
+    "pathMappings": [
+      { "source": "$.name", "target": "$.name" },
+      {
+        "source": "$.a",
+        "target": "$.ratio",
+        "additionalTransform": { "operator": "RHS_DIV", "sourcePath": "$.b" }
+      }
+    ]
+  },
+  "expectedError": "TransformationException"
+}

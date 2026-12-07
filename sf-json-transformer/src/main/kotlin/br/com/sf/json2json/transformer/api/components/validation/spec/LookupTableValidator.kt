@@ -40,10 +40,6 @@ class LookupTableValidator : SpecValidationRule<List<LookupTable>> {
         tables: List<LookupTable>,
         mappings: List<PathMapping>,
     ): List<ValidationError> {
-        if (tables.isEmpty() || mappings.isEmpty()) {
-            return emptyList()
-        }
-
         val tableNames = tables.mapNotNull { it.tableName }.toSet()
 
         return mappings

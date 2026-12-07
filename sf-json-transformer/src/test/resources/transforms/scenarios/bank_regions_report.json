@@ -1,0 +1,84 @@
+{
+  "description": "reports nested regions, branches and accounts keeping indexes, reading the parent fee and flattening ids",
+  "input": {
+    "bank": {
+      "regions": [
+        {
+          "code": "S",
+          "fee": 2,
+          "branches": [
+            {
+              "name": "b0",
+              "accounts": [
+                { "id": "a1", "balance": 100 },
+                { "id": "a2" },
+                { "id": "a3", "balance": 300 }
+              ]
+            },
+            { "name": "b1", "accounts": [{ "id": "a4", "balance": 50 }] }
+          ]
+        },
+        {
+          "code": "N",
+          "fee": 3,
+          "branches": [
+            { "name": "b2", "accounts": [] },
+            { "name": "b3", "accounts": [{ "id": "a5", "balance": 10 }] }
+          ]
+        }
+      ]
+    }
+  },
+  "spec": {
+    "lookupTables": [{ "tableName": "regions", "tableData": { "S": "South", "N": "North" } }],
+    "pathMappings": [
+      { "source": "$.bank.regions[*].code", "target": "$.report[*].region", "lookupTable": "regions" },
+      { "source": "$.bank.regions[*].branches[*].name", "target": "$.report[*].branches[*].name" },
+      {
+        "source": "$.bank.regions[*].branches[*].accounts[*].id",
+        "target": "$.report[*].branches[*].accounts[*].id"
+      },
+      {
+        "source": "$.bank.regions[*].branches[*].accounts[*].balance",
+        "target": "$.report[*].branches[*].accounts[*].charged",
+        "additionalTransform": { "operator": "MUL", "sourcePath": "$.bank.regions[*].fee" }
+      },
+      { "source": "$.bank.regions[*].branches[*].accounts[*].id", "target": "$.allIds[*]" },
+      {
+        "source": "$.bank.regions[*].branches[*].accounts[*].id",
+        "target": "$.byRegion[*].ids[*]"
+      },
+      { "source": "$..balance", "target": "$.balances[*]" },
+      {
+        "source": "$.bank.regions[*].branches[*].accounts[?(@.balance > 75)].id",
+        "target": "$.rich[*]"
+      }
+    ]
+  },
+  "expected": {
+    "report": [
+      {
+        "region": "South",
+        "branches": [
+          {
+            "name": "b0",
+            "accounts": [
+              { "id": "a1", "charged": 200 },
+              { "id": "a2" },
+              { "id": "a3", "charged": 600 }
+            ]
+          },
+          { "name": "b1", "accounts": [{ "id": "a4", "charged": 100 }] }
+        ]
+      },
+      {
+        "region": "North",
+        "branches": [{ "name": "b2" }, { "name": "b3", "accounts": [{ "id": "a5", "charged": 30 }] }]
+      }
+    ],
+    "allIds": ["a1", "a2", "a3", "a4", "a5"],
+    "byRegion": [{ "ids": ["a1", "a2", "a3", "a4"] }, { "ids": ["a5"] }],
+    "balances": [100, 300, 50, 10],
+    "rich": ["a1", "a3"]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "description": "rejects the whole spec when one mapping references a lookup table that is not declared",
+  "input": {
+    "name": "x",
+    "a": [
+      1,
+      2
+    ]
+  },
+  "spec": {
+    "pathMappings": [
+      {
+        "source": "$.name",
+        "target": "$.name"
+      },
+      {
+        "source": "$.a[*]",
+        "target": "$.copy[*]"
+      },
+      {
+        "source": "$.a[*]",
+        "target": "$.y[*]",
+        "lookupTable": "missing"
+      }
+    ]
+  },
+  "expectedError": "TransformationSpecValidationException"
+}
