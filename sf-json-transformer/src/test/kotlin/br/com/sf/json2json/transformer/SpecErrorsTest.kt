@@ -4,9 +4,6 @@ import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonTransformer
-import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
-import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import java.util.ResourceBundle
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName

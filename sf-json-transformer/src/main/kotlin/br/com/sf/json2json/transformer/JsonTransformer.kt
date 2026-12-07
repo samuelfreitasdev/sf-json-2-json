@@ -1,0 +1,125 @@
+package br.com.sf.json2json.transformer
+
+import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
+import br.com.sf.json2json.core.transformer.model.TracedTransformation
+import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
+import br.com.sf.json2json.transformer.internal.path.PathManipulationService
+import br.com.sf.json2json.transformer.internal.run.LookupService
+import br.com.sf.json2json.transformer.internal.run.SourceValueExtractor
+import br.com.sf.json2json.transformer.internal.run.SpecRunner
+import br.com.sf.json2json.transformer.internal.run.TransformationExecutor
+import br.com.sf.json2json.transformer.internal.validation.builtInRules
+import com.jayway.jsonpath.Configuration
+
+/**
+ * The library's entry point: validates a spec into a [CompiledSpec], and transforms JSON with it.
+ *
+ * ```kotlin
+ * val transformer = JsonTransformer()                // or JsonTransformer.builder()...build()
+ * val spec = transformer.compile(model)              // validates once
+ * val output = spec.transform(mapOf("a" to 1))       // run it on any number of inputs
+ * ```
+ *
+ * [transform], [trace] and [validate] compile the spec on each call; keep the [CompiledSpec] to run
+ * one spec many times. Thread-safe.
+ */
+class JsonTransformer private constructor(builder: Builder) : EntityTransformerApi {
+
+    /** A transformer with the default options. */
+    constructor() : this(Builder())
+
+    private val configuration: Configuration = builder.configuration
+    private val operators = OperatorRegistry.builtIn + builder.operators
+    private val rules: List<SpecRule> = builtInRules(operators) + builder.rules
+    private val runner =
+        SpecRunner(
+            configuration,
+            TransformationExecutor(
+                SourceValueExtractor(),
+                LookupService(),
+                PathManipulationService(),
+                builder.nullValuePolicy,
+                operators = operators,
+            ),
+        )
+
+    /**
+     * Validates [spec] and returns it ready to run.
+     *
+     * @throws SpecValidationException when the spec is invalid; its `errors` lists every problem.
+     */
+    fun compile(spec: TransformationModel): CompiledSpec {
+        val errors = rules.flatMap { it.validate(spec) }
+        if (errors.isNotEmpty()) throw SpecValidationException(errors)
+        return CompiledSpec(spec, runner, configuration)
+    }
+
+    /** Parses [spec], a spec as JSON text, and compiles it like the [TransformationModel] one. */
+    fun compile(spec: String): CompiledSpec = compile(parse(spec))
+
+    /** Compiles [spec] and transforms [input] (a `Map`, a `List` or JSON text) with it. */
+    override fun transform(input: Any, spec: TransformationModel): Map<String, Any?> =
+        compile(spec).transform(input)
+
+    /** Compiles [spec] and traces the transformation of [input] with it. */
+    override fun trace(input: Any, spec: TransformationModel): TracedTransformation =
+        compile(spec).trace(input)
+
+    /** Throws `SpecValidationException` when [spec] is invalid. */
+    override fun validate(spec: TransformationModel) {
+        compile(spec)
+    }
+
+    private fun parse(spec: String): TransformationModel =
+        try {
+            configuration
+                .mappingProvider()
+                .map(
+                    configuration.jsonProvider().parse(spec),
+                    TransformationModel::class.java,
+                    configuration,
+                )
+        } catch (ex: Exception) {
+            val error = ValidationError.of(ErrorCode.SPEC_NOT_READABLE, ex.message)
+            throw SpecValidationException(listOf(error), ex)
+        }
+
+    /** Options for a [JsonTransformer]. */
+    class Builder internal constructor() {
+        internal var configuration: Configuration =
+            DefaultJsonPathConfiguration.configurationDefault()
+        internal var nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE
+        internal val operators = mutableListOf<Operator>()
+        internal val rules = mutableListOf<SpecRule>()
+
+        /**
+         * The JsonPath configuration used to read inputs and specs; start from
+         * [DefaultJsonPathConfiguration.configurationDefault].
+         */
+        fun configuration(configuration: Configuration) = apply {
+            this.configuration = configuration
+        }
+
+        /**
+         * What to do with a source that is an explicit `null`; [NullValuePolicy.WRITE] by default.
+         */
+        fun nullValuePolicy(policy: NullValuePolicy) = apply { nullValuePolicy = policy }
+
+        /**
+         * Adds [operator] to the built-in ones, for specs to name. Its name must differ from every
+         * other operator's, or [build] throws `IllegalArgumentException`.
+         */
+        fun operator(operator: Operator) = apply { operators += operator }
+
+        /** Adds [rule] to the built-in rules; it runs after them on every `compile`. */
+        fun rule(rule: SpecRule) = apply { rules += rule }
+
+        fun build(): JsonTransformer = JsonTransformer(this)
+    }
+
+    companion object {
+        /** Starts a [JsonTransformer] with options other than the defaults. */
+        @JvmStatic fun builder(): Builder = Builder()
+    }
+}

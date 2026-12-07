@@ -2,8 +2,8 @@ package br.com.sf.json2json.controller
 
 import br.com.sf.json2json.domain.exception.SpecificationAlreadyExistsException
 import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
-import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
+import br.com.sf.json2json.transformer.SpecValidationException
+import br.com.sf.json2json.transformer.TransformationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler

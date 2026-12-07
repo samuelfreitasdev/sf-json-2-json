@@ -14,8 +14,8 @@ written at `target`:
 ```
 
 Every built-in operator is one `Operator` value in `OperatorRegistry.builtInOperators()`
-(`sf-json-transformer/.../components/transformation/operator/`; `Operator` and `ValueType` are
-public, in `api/`, so applications can add their own with `JsonTransformer.builder().operator`). The spec validation, the type
+(`sf-json-transformer/.../transformer/internal/operator/`; `Operator` and `ValueType` are
+public, in `br.com.sf.json2json.transformer`, so applications can add their own with `JsonTransformer.builder().operator`). The spec validation, the type
 check, the operand order and the execution all come from that entry: there is no other place to
 change. `reference.md` (next to this file) lists the existing operators and value types.
 

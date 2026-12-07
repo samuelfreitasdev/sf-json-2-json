@@ -52,8 +52,10 @@ the project does today: when a feature changes or is removed, its entry is rewri
   once into a thread-safe `CompiledSpec`, which transforms a `Map`, a `List` or JSON text; it
   also implements the `EntityTransformerApi` port (`transform`, `trace`, `validate`), usable from
   Java ([#16](https://github.com/samuelfreitasdev/sf-json-2-json/pull/16)). Only the entry
-  points, the model, the exceptions and the extension types are public; the public API is
-  recorded in `api/*.api` and checked by the build.
+  points, the model, the exceptions and the extension types are public, all in package
+  `br.com.sf.json2json.transformer` (the rest is under `…transformer.internal`); the public API
+  is recorded in `api/*.api` and checked by the build
+  ([#18](https://github.com/samuelfreitasdev/sf-json-2-json/pull/18)).
 - Extending the library: `JsonTransformer.builder().operator(...)` adds operators
   (`Operator.unary`/`Operator.binary`, with a `ValueType` and `swapped`), validated and
   type-checked like the built-in ones, and `.rule(...)` adds `SpecRule`s that run after the

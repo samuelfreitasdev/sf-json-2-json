@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.deep.operations
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
+import br.com.sf.json2json.transformer.TransformationException
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.concretePaths

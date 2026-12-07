@@ -4,33 +4,34 @@ The JSONPath transformation engine. Root conventions in [`../CLAUDE.md`](../CLAU
 
 ## Internals
 
-Package root: `br.com.sf.json2json.transformer.api`. Public: `JsonTransformer` (and its
-`Builder`), `CompiledSpec`, `DefaultJsonPathConfiguration`, `NullValuePolicy`, the extension
-types `Operator`, `ValueType` and `SpecRule`, and `domain/exception`. `components/` and `utils/` are
-`internal`: new classes there are `internal` too (see the API dump in `api/`).
+Public package `br.com.sf.json2json.transformer`: only the public API lives there —
+`JsonTransformer` (and its `Builder`), `CompiledSpec`, `DefaultJsonPathConfiguration`,
+`NullValuePolicy`, the extension types `Operator`, `ValueType` and `SpecRule`, and the errors
+(`ErrorCode`, `ValidationError`, `Json2JsonException` and its two subclasses). Everything else is
+under `…transformer.internal` and is `internal`; new classes there are `internal` too (see the API
+dump in `api/`).
 
 - `JsonTransformer` – entry point: builds the internal services from its `Builder` options,
-  validates a spec with `builtInRules` plus the builder's rules, and returns a `CompiledSpec`; also the
-  `EntityTransformerApi` port.
+  validates a spec with `builtInRules` plus the builder's rules, and returns a `CompiledSpec`;
+  also the `EntityTransformerApi` port.
 - `CompiledSpec` – a valid spec: its `CompiledMapping`s (kind decided once, list fills last) and
   the input handling (text parsed, `Map`/`List` copied so the output never aliases the input).
   Rules about the spec belong in the validation, not in the per-element code that runs it.
-- `components/services/` – `SpecRunner` (runs a compiled spec's mappings into one output
-  document), `SourceValueExtractor`,
-  `TransformationExecutor` (applies one `PathMapping`), `LookupService`, `PathManipulationService`.
-- `Operator` (name, arity, `ValueType`, operation) and
-  `components/transformation/operator/OperatorRegistry`, which holds the built-in operators plus
-  the builder's (names must be unique). The type check and its error live in
-  `Operator.apply`; `LHS_` operators are their `RHS_` twin `swapped()`. `type/Arithmetic` does
-  exact number arithmetic.
-- `components/validation/` – spec validation rules (`spec/*Validator`, listed in
-  `spec/MappingRule.kt`'s `builtInRules`), operator/scalar checks.
+- `internal/run/` – running a compiled spec: `SpecRunner` (all mappings into one output
+  document), `CompiledMapping`, `TransformationExecutor` (applies one `PathMapping`),
+  `SourceValueExtractor`, `LookupService`, `SourcePathTracer`.
+- `internal/path/` – path handling: `PathManipulationService` (wildcard expansion),
+  `JsonPathUtils.deeplySet` (writes a value at a definite path, creating missing
+  parents/arrays), `JsonPathWildcardUtil`, `JsonPathUtil`.
+- `internal/operator/` – `OperatorRegistry`, which holds the built-in operators plus the
+  builder's (names must be unique), and `Arithmetic` (exact number arithmetic). The type check
+  and its error live in `Operator.apply`; `LHS_` operators are their `RHS_` twin `swapped()`.
+- `internal/validation/` – the built-in spec rules (`*Validator`, listed in `MappingRule.kt`'s
+  `builtInRules`) and the scalar check.
 - Tracing (`CompiledSpec.trace`): `TransformationExecutor` records a `TracedWrite` at each write
   it makes, with the input paths from `SourcePathTracer` (`AS_PATH_LIST`, or the paths inside a
   function). A new write point must record too, or the debugger stops highlighting it;
   `SpecScenarioTest` runs every scenario with and without tracing.
-- `utils/JsonPathUtils.deeplySet` – writes a value at a definite path, creating missing
-  parents/arrays.
 - Error messages live in `src/main/resources/jsonpath_transformer_resource_bundle.properties`;
   every message key used in code must exist there, or the error surfaces as a
   `MissingResourceException` instead of the intended one.

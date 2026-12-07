@@ -1,7 +1,7 @@
 package br.com.sf.json2json.config
 
 import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
-import br.com.sf.json2json.transformer.api.JsonTransformer
+import br.com.sf.json2json.transformer.JsonTransformer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
