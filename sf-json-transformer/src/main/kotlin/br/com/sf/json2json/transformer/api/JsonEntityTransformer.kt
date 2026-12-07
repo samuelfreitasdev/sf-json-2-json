@@ -1,6 +1,7 @@
 package br.com.sf.json2json.transformer.api
 
 import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
+import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.databind.ObjectMapper
@@ -31,25 +32,30 @@ class JsonEntityTransformer(
      * Errors are the library's own: `TransformationSpecValidationException` for an invalid spec,
      * `TransformationException` when a mapping cannot be applied to this input.
      */
-    override fun transform(input: Any, spec: TransformationModel): Map<String, Any?> {
+    override fun transform(input: Any, spec: TransformationModel): Map<String, Any?> =
+        timed(spec) {
+            transformationProvider.transform(serialize(input), parse(spec), configuration)
+        }
+
+    /** Same errors as [transform]. */
+    override fun trace(input: Any, spec: TransformationModel): TracedTransformation =
+        timed(spec) {
+            transformationProvider.transformWithTrace(serialize(input), parse(spec), configuration)
+        }
+
+    private fun serialize(input: Any): String {
         require(input is Map<*, *> || input is List<*>) {
             "Input must be a JSON object or array, got ${input::class.simpleName}"
         }
+        return inputMapper.writeValueAsString(input)
+    }
 
-        val (output, duration) =
-            measureTimedValue {
-                val specMapping = parse(spec)
-                transformationProvider.transform(
-                    inputMapper.writeValueAsString(input),
-                    specMapping,
-                    configuration,
-                )
-            }
-
+    private fun <T> timed(spec: TransformationModel, block: () -> T): T {
+        val (result, duration) = measureTimedValue(block)
         logger.debug {
             "Transformed ${spec.pathMappings.size} mappings in ${duration.inWholeMilliseconds} ms"
         }
-        return output
+        return result
     }
 
     /** Throws `TransformationSpecValidationException` when [spec] is invalid. */

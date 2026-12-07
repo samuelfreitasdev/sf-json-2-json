@@ -14,6 +14,10 @@ Package root: `br.com.sf.json2json.transformer.api`
   `components/transformation/service/TransformationExecutor` is a *different* class from
   `components/services/TransformationExecutor` (operation-level vs mapping-level).
 - `components/validation/` – spec validation rules (`spec/*Validator`), operator/scalar checks.
+- Tracing (`transformWithTrace`): `TransformationExecutor` records a `TracedWrite` at each write
+  it makes, with the input paths from `SourcePathTracer` (`AS_PATH_LIST`, or the paths inside a
+  function). A new write point must record too, or the debugger stops highlighting it;
+  `SpecScenarioTest` runs every scenario with and without tracing.
 - `utils/JsonPathUtils.deeplySet` – writes a value at a definite path, creating missing
   parents/arrays.
 - Error messages live in `src/main/resources/jsonpath_transformer_resource_bundle.properties`;
