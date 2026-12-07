@@ -45,7 +45,7 @@ internal class LookupTableValidator : SpecRule {
             .filter { it.lookupTable != null }
             .filter { it.lookupTable !in tableNames }
             .map { mapping ->
-                ValidationError.of(ErrorCode.INVALID_LOOKUP_TABLE_REF, mapping.lookupTable!!)
+                ValidationError.of(ErrorCode.UNKNOWN_LOOKUP_TABLE, mapping.lookupTable!!)
             }
             .toList()
     }

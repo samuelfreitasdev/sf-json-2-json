@@ -103,7 +103,7 @@ internal class SourceValueExtractor {
         }
 
     private fun unreadable(srcPath: String, cause: Exception) =
-        TransformationException(ErrorCode.SOURCE_NOT_READABLE.message(srcPath, cause.message))
+        ErrorCode.SOURCE_NOT_READABLE.failure(srcPath, cause.message)
 
     private fun processArrayValue(
         srcValue: Any?,
@@ -121,9 +121,7 @@ internal class SourceValueExtractor {
         }
 
         if (!configuration.jsonProvider().isArray(srcValue)) {
-            throw TransformationException(
-                ErrorCode.SOURCE_NOT_SCALAR.message(srcPath, srcValue!!.javaClass.name)
-            )
+            throw ErrorCode.SOURCE_NOT_SCALAR.failure(srcPath, srcValue!!.javaClass.name)
         }
 
         // An empty list read at a definite path is a value like an empty object; from a deep scan

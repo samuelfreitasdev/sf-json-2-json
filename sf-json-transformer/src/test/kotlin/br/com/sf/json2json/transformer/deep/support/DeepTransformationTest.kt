@@ -6,8 +6,8 @@ import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
 import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
+import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -50,7 +50,7 @@ abstract class DeepTransformationTest {
     protected fun assertRejected(block: () -> Unit) {
         val ex = assertThrows<Exception> { block() }
         assertTrue(
-            ex is TransformationSpecValidationException || ex is TransformationException,
+            ex is SpecValidationException || ex is TransformationException,
             "expected a validation/transformation error but got ${ex::class.qualifiedName}: ${ex.message}",
         )
     }

@@ -1,7 +1,6 @@
 package br.com.sf.json2json.transformer.api.utils
 
 import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.InvalidModificationException
 import com.jayway.jsonpath.JsonPath
@@ -22,7 +21,7 @@ internal class JsonPathUtils {
             value: Any?,
         ): LinkedHashMap<String, Any?> {
             if (!path.isDefinite) {
-                throw TransformationException(ErrorCode.TARGET_NOT_DEFINITE.message(path.path))
+                throw ErrorCode.TARGET_NOT_DEFINITE.failure(path.path)
             }
 
             // The compiled path is in bracket notation (`$['a b']['c.d'][0]`), so keys with
@@ -96,7 +95,7 @@ internal class JsonPathUtils {
         }
 
         private fun notWritable(path: String, cause: Exception?) =
-            TransformationException(ErrorCode.TARGET_NOT_WRITABLE.message(path), cause)
+            ErrorCode.TARGET_NOT_WRITABLE.failure(path, cause = cause)
 
         /** `['quoted key']` (group 1, still escaped) or `[index]` (group 2). */
         private val SEGMENT = Regex("""\['((?:[^'\\]|\\.)*)'\]|\[(\d+)\]""")

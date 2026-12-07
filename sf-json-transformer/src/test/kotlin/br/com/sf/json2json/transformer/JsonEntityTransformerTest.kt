@@ -4,8 +4,8 @@ import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.JsonEntityTransformer
+import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
@@ -51,11 +51,9 @@ class JsonEntityTransformerTest {
             TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, unknown)))
 
         val error =
-            assertThrows<TransformationSpecValidationException> {
-                transformer.transform(mapOf("a" to 1), model)
-            }
+            assertThrows<SpecValidationException> { transformer.transform(mapOf("a" to 1), model) }
         assertEquals(
-            "INVALID_OPERATOR: Operator 'FOO' is not a recognized operator.",
+            "UNKNOWN_OPERATOR: Operator 'FOO' is not a recognized operator.",
             error.message,
         )
     }
@@ -67,7 +65,7 @@ class JsonEntityTransformerTest {
             TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, unknown)))
 
         transformer.validate(TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b"))))
-        assertThrows<TransformationSpecValidationException> { transformer.validate(invalid) }
+        assertThrows<SpecValidationException> { transformer.validate(invalid) }
     }
 
     @Test

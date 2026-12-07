@@ -29,7 +29,7 @@ port; `TransformerConfig` plugs the engine into it.
 flowchart TD
     A["spec JSON"] --> P["SpecificationParser<br/>JSON → TransformationModel"]
     P --> V{"validation rules<br/>paths · operators · lookup tables"}
-    V -- "errors" --> X1["TransformationSpecValidationException<br/>(every error at once)"]
+    V -- "errors" --> X1["SpecValidationException<br/>(every error at once)"]
     V -- "valid" --> S["JsonPathTransformationSpec"]
     S --> R["run: parse the input,<br/>start an empty output {}"]
     I["input JSON"] --> R

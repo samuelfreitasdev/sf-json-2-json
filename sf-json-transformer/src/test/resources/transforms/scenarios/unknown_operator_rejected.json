@@ -27,5 +27,5 @@
       }
     ]
   },
-  "expectedError": "TransformationSpecValidationException"
+  "expectedError": "SpecValidationException"
 }

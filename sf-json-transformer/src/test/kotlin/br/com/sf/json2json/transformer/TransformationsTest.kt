@@ -5,7 +5,7 @@ import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
 import br.com.sf.json2json.transformer.api.JsonEntityTransformer
 import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
+import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -109,7 +109,7 @@ class TransformationsTest {
 
     @Test
     fun `spec without target is rejected`() {
-        assertThrows<TransformationSpecValidationException> {
+        assertThrows<SpecValidationException> {
             provider.spec("""{ "pathMappings": [ { "source": "$.a" } ] }""", configuration)
         }
     }
@@ -123,7 +123,7 @@ class TransformationsTest {
                 "additionalTransform": { "operator": "FOO", "constantSourceValue": 1 }
             } ] }
             """
-        assertThrows<TransformationSpecValidationException> { provider.spec(spec, configuration) }
+        assertThrows<SpecValidationException> { provider.spec(spec, configuration) }
     }
 
     @Test

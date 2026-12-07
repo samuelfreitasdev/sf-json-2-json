@@ -7,7 +7,7 @@ import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.JsonEntityTransformer
 import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
 import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
+import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import java.util.ResourceBundle
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -36,17 +36,14 @@ class SpecErrorsTest {
                 lookupTables = listOf(LookupTable("1bad", emptyMap())),
             )
 
-        val error =
-            assertThrows<TransformationSpecValidationException> {
-                JsonEntityTransformer().validate(spec)
-            }
+        val error = assertThrows<SpecValidationException> { JsonEntityTransformer().validate(spec) }
 
         assertEquals(
             listOf(
-                ErrorCode.INVALID_JSON_PATH,
-                ErrorCode.INVALID_OPERATOR,
+                ErrorCode.INVALID_PATH,
+                ErrorCode.UNKNOWN_OPERATOR,
                 ErrorCode.INVALID_TABLE_NAME,
-                ErrorCode.INVALID_LOOKUP_TABLE_REF,
+                ErrorCode.UNKNOWN_LOOKUP_TABLE,
             ),
             error.errors.map { it.code },
         )
@@ -61,11 +58,11 @@ class SpecErrorsTest {
         val provider = JsonPathTransformationProvider()
 
         val error =
-            assertThrows<TransformationSpecValidationException> {
+            assertThrows<SpecValidationException> {
                 provider.spec("[1, 2]", JsonEntityTransformer.defaultConfiguration)
             }
 
-        assertEquals(listOf(ErrorCode.INVALID_SPEC), error.errors.map { it.code })
+        assertEquals(listOf(ErrorCode.SPEC_NOT_READABLE), error.errors.map { it.code })
     }
 
     @Test

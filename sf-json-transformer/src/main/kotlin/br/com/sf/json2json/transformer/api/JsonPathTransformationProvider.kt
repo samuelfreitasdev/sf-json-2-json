@@ -40,9 +40,8 @@ internal constructor(
     /**
      * Parses [input], a spec as JSON, and validates it.
      *
-     * @throws
-     *   br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
-     *   when [input] is not a spec or the spec is invalid; the message lists every error.
+     * @throws br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException when
+     *   [input] is not a spec or the spec is invalid; the message lists every error.
      */
     override fun spec(input: String, configuration: Configuration): JsonPathTransformationSpec {
         return specificationParser.parseAndValidate(input, configuration)

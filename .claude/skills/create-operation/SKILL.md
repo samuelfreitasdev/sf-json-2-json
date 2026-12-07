@@ -28,7 +28,7 @@ what exists (`Arithmetic` for numbers, the Kotlin stdlib, `java.time`), and ship
 - **Arity:** unary (only `source`) or binary (`source` + operand).
 - **Value type** (`ValueType`): `NUMBER`, `WHOLE_NUMBER`, `TEXT` or `BOOLEAN`. The source and, for
   a binary operator, the operand must both have it; anything else fails with
-  `INVALID_OPERATOR_FOR_TYPE` naming the type's `label`.
+  `WRONG_VALUE_TYPE` naming the type's `label`.
 - **Result type and failures** (division by zero, unparsable date…).
 
 A value type that does not exist yet is a new `ValueType` entry with its `label` and `accepts`.
