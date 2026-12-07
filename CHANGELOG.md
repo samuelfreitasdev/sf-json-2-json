@@ -32,7 +32,9 @@ the project does today: when a feature changes or is removed, its entry is rewri
   (`TO_ISO8601` writes UTC, e.g. `2026-01-15T10:30:00Z`)
   ([#2](https://github.com/samuelfreitasdev/sf-json-2-json/pull/2)). An operand path with
   wildcards is read at the indexes of each source element, so `price` times `qty` multiplies the
-  fields of the same item.
+  fields of the same item. A missing operand skips the mapping, a source read as a list (deep
+  scan, filter or list value) is operated on element by element, and an empty list is copied like
+  an empty object ([#11](https://github.com/samuelfreitasdev/sf-json-2-json/pull/11)).
 - A constant whose target has wildcards (`$.items[*].lines[*].unit`) fills every element the
   other mappings put in the output, at any depth and wherever it sits in the spec.
   ([#7](https://github.com/samuelfreitasdev/sf-json-2-json/pull/7))

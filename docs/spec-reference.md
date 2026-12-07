@@ -53,6 +53,8 @@ With `[*]` on both sides, each element is written at the same index:
   `$.allSkus[*]` gives one flat list.
 - More wildcards in the target than in the source are rejected when the spec is validated.
 - Sources that cannot be aligned element by element (deep scan, filters) are written as one list.
+  One that matches nothing skips the mapping, while an empty list read at a definite path is
+  copied as `[]`, like an empty object.
 - A function on a path with `[*]` applies to each element. To aggregate, put the function at the
   root: `$.sum($.items[*].price)`, not `$.items[*].price.sum()`. A function with nothing to work
   on (the sum of an empty list) skips the mapping.
