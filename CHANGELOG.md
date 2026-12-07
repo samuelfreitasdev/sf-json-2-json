@@ -8,6 +8,21 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- **Breaking:** an explicit `null` in the source is written to the target by default.
+  `NullValuePolicy.OMIT` on `JsonPathTransformationProvider` keeps the old behaviour of skipping
+  it ([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15)).
+- Deep-scan (`$..x`) and filter sources can be written to a target with one wildcard, as a flat
+  list ([#14](https://github.com/samuelfreitasdev/sf-json-2-json/pull/14)).
+- Transformation tests over five or more levels of nesting, with a generated `deep_bank.json`
+  fixture of about 2,700 accounts, grouped by behaviour area
+  ([#10](https://github.com/samuelfreitasdev/sf-json-2-json/pull/10),
+  [#11](https://github.com/samuelfreitasdev/sf-json-2-json/pull/11),
+  [#18](https://github.com/samuelfreitasdev/sf-json-2-json/pull/18)).
+- Design principles, code-size, test-naming and changelog conventions in `CLAUDE.md`, module
+  `CLAUDE.md` files, a `create-operation` skill and a hook that formats Kotlin files
+  ([#19](https://github.com/samuelfreitasdev/sf-json-2-json/pull/19),
+  [#20](https://github.com/samuelfreitasdev/sf-json-2-json/pull/20),
+  [#26](https://github.com/samuelfreitasdev/sf-json-2-json/pull/26)).
 - Mappings with wildcards on several levels (e.g. `$[*].agency.ids[*]` → `$.agency[*].codes[*]`):
   a target with the same number of wildcards keeps every index, a target with fewer wildcards
   merges the innermost levels into one list per parent
@@ -27,6 +42,14 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- Division by zero and other rejected operands raise `TransformationException` instead of
+  leaking `IllegalArgumentException` ([#12](https://github.com/samuelfreitasdev/sf-json-2-json/pull/12)).
+- A target with more wildcards than its source is rejected at validation instead of producing
+  wrong output ([#13](https://github.com/samuelfreitasdev/sf-json-2-json/pull/13)).
+- Object leaves under wildcards are copied instead of failing with `SOURCE_NOT_SCALAR`
+  ([#16](https://github.com/samuelfreitasdev/sf-json-2-json/pull/16)).
+- Target keys with spaces, dots or quotes (`$['a b']['c.d']`) are written correctly
+  ([#17](https://github.com/samuelfreitasdev/sf-json-2-json/pull/17)).
 - Specifications can be parsed again: the default configuration uses a Kotlin-aware
   `ObjectMapper`, so the spec data classes are deserialized
   ([#5](https://github.com/samuelfreitasdev/sf-json-2-json/pull/5),

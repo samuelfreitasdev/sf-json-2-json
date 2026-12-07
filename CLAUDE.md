@@ -119,9 +119,9 @@ Say in the PR when one of these is knowingly bent.
   `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
 - The description, in Portuguese, has four sections: **Objetivo**, **Como foi feito**,
   **Impacto**, **Principais pontos de observação**.
-- **Stacked PRs:** when a PR builds on another open PR, base it on that branch and say so in the
-  description. Before merging the base, retarget the dependent PRs to `main`; after the merge,
-  rebase them with `git rebase --onto main <old-base>`.
+- **Every PR targets `main`.** Don't stack PRs on other feature branches: a PR merged into a
+  branch that already went to `main` never reaches `main`, even though GitHub shows it as
+  merged. When a change needs another open PR, wait for it to merge, then branch from `main`.
 
 ## Definition of done
 

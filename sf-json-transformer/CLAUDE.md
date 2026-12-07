@@ -39,7 +39,8 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
 - Functions on a path with `[*]` apply **per element** (`$.a[*].n.sum()` fails with "empty
   array"). Aggregate with the function at the root instead: `$.sum($.a[*].n)`.
 - With `Option.SUPPRESS_EXCEPTIONS`, a missing path and an explicit `null` both read as `null`.
-  Telling them apart needs a second read with a strict `Configuration` (no options).
+  Telling them apart needs a second read with a strict `Configuration` (no options); that is what
+  `SourceValueResult.isExplicitNull` and `NullValuePolicy` rely on.
 - Keys with spaces, dots or quotes only work in bracket notation (`$['a b']['c.d']`); keep
   `deeplySet` and any path building on bracket segments, never on `split('.')`.
 

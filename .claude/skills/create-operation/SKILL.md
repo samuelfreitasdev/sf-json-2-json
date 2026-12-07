@@ -82,9 +82,7 @@ its family (`ArithmeticOperations.kt`, `BooleanOperations.kt`, `ConcatenateOpera
   and swaps them for `LHS_` operators (step 5), so one class serves both sides.
 - Guard inputs with `require(...)`, which reads like the contract. The operation-level executor
   (`components/transformation/service/TransformationExecutor`) wraps those failures in
-  `TransformationException`. If a failure test gets `IllegalArgumentException` instead, that wrap
-  is missing on your branch (it was added with the division-by-zero fix), so add it there rather
-  than catching in the operation.
+  `TransformationException`, so don't catch them in the operation.
 - Numbers: delegate to `NumberTypeResolver.performArithmetic(a, b) { x, y -> … }` so Int/Long/
   Float/Double combinations keep the same widening rules as the other operations.
 - Keep it stateless: the factory holds one shared instance.
