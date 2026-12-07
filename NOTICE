@@ -1,0 +1,7 @@
+sf-json2json
+Copyright 2026 Samuel Freitas
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The web client (sf-webcli) includes components from shadcn/ui, used under the MIT license.
+See sf-webcli/src/Attributions.md.

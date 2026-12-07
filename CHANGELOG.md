@@ -8,6 +8,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Apache License 2.0, a project README with a verified example, contributing guide, code of
+  conduct, security policy, and issue and pull request templates
+  ([#31](https://github.com/samuelfreitasdev/sf-json-2-json/pull/31)).
 - Scenario tests that run whole specs combining many mappings and operations against an
   expected output or error; a new case is a new JSON file under
   `src/test/resources/transforms/scenarios` ([#29](https://github.com/samuelfreitasdev/sf-json-2-json/pull/29)).
