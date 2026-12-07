@@ -23,17 +23,6 @@ tasks {
     withType<Test> {
         useJUnitPlatform()
     }
-
-    register<Jar>("sourcesJar") {
-        archiveClassifier.set("sources")
-        archiveExtension.set("jar")
-        from(sourceSets["main"].allSource)
-    }
-
-    register<Jar>("javadocJar") {
-        archiveClassifier.set("javadoc")
-        archiveExtension.set("jar")
-    }
 }
 
 spotless {

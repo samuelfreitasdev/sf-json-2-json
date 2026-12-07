@@ -18,7 +18,7 @@ sfl4j = "2.0.7"
 gradle-node = "7.0.2"
 gradle-jib = "3.4.0"
 gradle-git = "2.5.4"
-gradle-release = "3.1.0"
+gradle-maven-publish = "0.37.0"
 gradle-properties = "1.6.0"
 graalvm = "0.11.1"
 
@@ -31,13 +31,13 @@ flyway = { id = "org.flywaydb.flyway", version.ref = "flyway" }
 git-properties = { id = "com.gorylenko.gradle-git-properties", version.ref = "gradle-git" }
 node = { id = "com.github.node-gradle.node", version.ref = "gradle-node" }
 jib = { id = "com.google.cloud.tools.jib", version.ref = "gradle-jib" }
-release = { id = "net.researchgate.release", version.ref = "gradle-release" }
 graalvm = { id = "org.graalvm.buildtools.native", version.ref = "graalvm" }
 
 [libraries]
 gradleplugin-kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 gradleplugin-spotless = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
 gradleplugin-properties = { module = "net.saliman:gradle-properties-plugin", version.ref = "gradle-properties" }
+gradleplugin-maven-publish = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "gradle-maven-publish" }
 
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
