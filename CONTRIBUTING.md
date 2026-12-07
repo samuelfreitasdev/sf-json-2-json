@@ -56,12 +56,33 @@ base a pull request on another open one: wait for it to be merged, then branch a
 - **Formatting** with `./gradlew spotlessApply`; the build fails otherwise.
 - **The simplest solution that works.** Reuse what the project already depends on (JsonPath,
   Jackson, the Kotlin stdlib) before adding code or dependencies, and extend through the
-  existing seams: a new operation is a new `Operator` in `OperatorRegistry`, a new spec
-  rule is a new `SpecRule` (or `MappingRule`) in `builtInRules`.
+  existing seams (see [Extending the engine](#extending-the-engine)).
+- **A deliberate public API.** In `sf-json-transformer`, only the types in
+  `br.com.sf.json2json.transformer` are public; everything under `…transformer.internal` is
+  `internal`. When you change the public API on purpose, run `./gradlew updateLegacyAbi` and
+  commit the updated `api/*.api` dump.
 
 New spec scenarios are especially welcome: add a JSON file with `description`, `input`, `spec`
 and `expected` (or `expectedError`) to
 `sf-json-transformer/src/test/resources/transforms/scenarios/` and it runs as a test.
+
+## Extending the engine
+
+[How it works](docs/how-it-works.md) shows the engine's parts and where each one lives.
+
+- **A built-in operation** is one `Operator` entry in `OperatorRegistry.builtInOperators()`
+  (`internal/operator`): its name, whether it takes an operand, the `ValueType` it works on and
+  the operation. Validation, type checks and operand order come from that entry; `LHS_`
+  operators are their `RHS_` twin `swapped()`. Numbers go through `Arithmetic`. The
+  [`create-operation`](.claude/skills/create-operation/SKILL.md) guide lists every step, from
+  the tests to the docs.
+- **A built-in spec rule** is a `SpecRule` over the whole spec, or a `MappingRule` for one
+  mapping at a time, added to `builtInRules` (`internal/validation/MappingRule.kt`). It reports
+  `ValidationError`s with an `ErrorCode`; a new code needs its message in
+  `jsonpath_transformer_resource_bundle.properties` (a test checks every code has one).
+- **An operation or rule only your application needs** does not need a change here: add it with
+  `JsonTransformer.builder().operator(...)` or `.rule(...)`, as
+  [Extending](docs/library.md#extending) in the library guide shows.
 
 ## License
 

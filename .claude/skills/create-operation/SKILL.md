@@ -14,10 +14,14 @@ written at `target`:
 ```
 
 Every built-in operator is one `Operator` value in `OperatorRegistry.builtInOperators()`
-(`sf-json-transformer/.../transformer/internal/operator/`; `Operator` and `ValueType` are
-public, in `br.com.sf.json2json.transformer`, so applications can add their own with `JsonTransformer.builder().operator`). The spec validation, the type
-check, the operand order and the execution all come from that entry: there is no other place to
-change. `reference.md` (next to this file) lists the existing operators and value types.
+(`sf-json-transformer/.../transformer/internal/operator/`). The spec validation, the type check,
+the operand order and the execution all come from that entry: there is no other place to change.
+`reference.md` (next to this file) lists the existing operators and value types.
+
+This skill is for operators the library ships. An operator only one application needs is not a
+library change: `Operator` and `ValueType` are public (`br.com.sf.json2json.transformer`), and
+the application registers it with `JsonTransformer.builder().operator(...)` (see
+`docs/library.md#extending`).
 
 Follow the project's design principles (see `CLAUDE.md`): the smallest change that works, reuse
 what exists (`Arithmetic` for numbers, the Kotlin stdlib, `java.time`), and ship tests with it.
@@ -57,7 +61,7 @@ In `OperatorRegistry.builtInOperators()`, next to the operators of the same fami
 val modulo =
     Operator.binary("RHS_MOD", ValueType.NUMBER) { a, b ->
         require(!Arithmetic.isZero(b as Number)) { "Modulo by zero is not allowed" }
-        Arithmetic.remainder(a as Number, b)
+        Arithmetic.remainder(a as Number, b) // a new helper next to add/subtract/multiply/divide
     }
 // ...
 modulo,

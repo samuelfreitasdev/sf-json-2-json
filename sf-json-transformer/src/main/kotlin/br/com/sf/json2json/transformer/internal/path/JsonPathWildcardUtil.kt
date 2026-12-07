@@ -2,35 +2,19 @@ package br.com.sf.json2json.transformer.internal.path
 
 import com.jayway.jsonpath.JsonPath
 
-/** Utility class for JsonPath wildcard operations. */
+/** Tells whether a path walks the elements of a list with `[*]`. */
 internal object JsonPathWildcardUtil {
 
     private const val WILDCARD_PATTERN = "[*]"
     private val FUNCTION_END_REGEX = Regex("\\.\\w+\\(\\)\\s*$")
 
     /**
-     * Determines if a path contains array wildcard notation.
-     *
-     * @param path The JsonPath string to check
-     * @param isSourcePath Whether this is a source path (affects validation rules)
-     * @return true if the path contains array wildcard notation
+     * Whether [path] has a `[*]` wildcard. A path that ends in a function (`$.a[*].n.sum()`) reads
+     * one value, so it does not count.
      */
-    fun isArrayWildCard(path: String, isSourcePath: Boolean): Boolean {
+    fun isArrayWildCard(path: String): Boolean {
         val cleanPath = path.replace("\\s".toRegex(), "")
-        val compiled = JsonPath.compile(cleanPath)
-
-        // Function paths are not considered wildcards
-        if (compiled.path.contains(FUNCTION_END_REGEX)) {
-            return false
-        }
-
-        val firstWildcardIndex = cleanPath.indexOf(WILDCARD_PATTERN)
-        val lastWildcardIndex = cleanPath.lastIndexOf(WILDCARD_PATTERN)
-
-        return when {
-            firstWildcardIndex == -1 -> false
-            firstWildcardIndex == lastWildcardIndex -> true
-            else -> true
-        }
+        if (JsonPath.compile(cleanPath).path.contains(FUNCTION_END_REGEX)) return false
+        return cleanPath.contains(WILDCARD_PATTERN)
     }
 }

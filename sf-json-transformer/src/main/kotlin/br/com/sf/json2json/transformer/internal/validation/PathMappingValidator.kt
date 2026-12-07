@@ -3,11 +3,10 @@ package br.com.sf.json2json.transformer.internal.validation
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.transformer.ErrorCode
 import br.com.sf.json2json.transformer.ValidationError
-import br.com.sf.json2json.transformer.internal.path.JsonPathUtil
 import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil
 import com.jayway.jsonpath.JsonPath
 
-/** This class is responsible only for validating PathMapping objects. */
+/** Checks a mapping's source and target paths: valid JsonPath, writable target, wildcard counts. */
 internal class PathMappingValidator : MappingRule {
 
     override fun validate(mapping: PathMapping): List<ValidationError> {
@@ -18,40 +17,20 @@ internal class PathMappingValidator : MappingRule {
         if (source == null) return syntaxErrors + missingValue(mapping)
         if (syntaxErrors.isNotEmpty()) return syntaxErrors
 
-        return validatePathDefiniteness(
-            JsonPath.compile(source),
-            JsonPath.compile(mapping.target),
-            mapping.target,
-        ) + validateWildcardRules(source, mapping.target)
+        return targetNotWritable(mapping.target) + validateWildcardRules(source, mapping.target)
     }
 
-    private fun validatePathDefiniteness(
-        compiledSrc: JsonPath,
-        compiledTgt: JsonPath,
-        target: String,
-    ): List<ValidationError> {
-        val errors = mutableListOf<ValidationError>()
-
-        val isTargetArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(target, false)
-
-        // Check if target path is neither definite nor wildcard array
-        if (
-            !JsonPathUtil.isFunctionPath(compiledSrc) &&
-                !compiledTgt.isDefinite &&
-                !isTargetArrayWildCard
-        ) {
-            errors.add(ValidationError.of(ErrorCode.TARGET_NOT_DEFINITE_OR_WILDCARD, target))
-        }
-
-        return errors
-    }
+    /** A target must point to a single place, or to the elements of a list with `[*]`. */
+    private fun targetNotWritable(target: String): List<ValidationError> =
+        if (JsonPath.compile(target).isDefinite || JsonPathWildcardUtil.isArrayWildCard(target))
+            emptyList()
+        else listOf(ValidationError.of(ErrorCode.TARGET_NOT_DEFINITE_OR_WILDCARD, target))
 
     private fun validateWildcardRules(source: String, target: String): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
 
-        //        try {
-        val isSrcArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(source, true)
-        val isTargetArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(target, false)
+        val isSrcArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(source)
+        val isTargetArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(target)
 
         val srcWildcards = countWildcards(source)
         val targetWildcards = countWildcards(target)
