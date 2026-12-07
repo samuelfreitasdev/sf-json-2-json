@@ -19,13 +19,14 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 | Module                | Role                                                                                                  |
 |-----------------------|-------------------------------------------------------------------------------------------------------|
 | `buildSrc`            | Convention plugin `app.base` (Kotlin JVM, Spotless/ktfmt, JUnit Platform, coroutines).                |
-| `sf-core`             | Framework-free domain: transformation model (`TransformationModel`, `PathMapping`, `SourceTransform`, `LookupTable`), `Specification`, ports (`SpecificationPort`), `EntityTransformerApi`. |
+| `sf-core`             | Published with the library: the transformation model (`TransformationModel`, `PathMapping`, `SourceTransform`, `LookupTable`, trace types) and the `EntityTransformerApi` port. |
+| `sf-domain`           | The app's domain, not published: `Specification`, `SpecificationSummary`, the `SpecificationPort` port and its exceptions. |
 | `sf-json-transformer` | The JSONPath transformation engine (implements `EntityTransformerApi`). Uses Jackson **2.x** because JsonPath's `JacksonJsonProvider`/`JacksonMappingProvider` require it. |
 | `sf-repository`       | R2DBC adapter for `SpecificationPort` + Flyway migrations (`src/main/resources/db/migration`).        |
 | `sf-app`              | Spring Boot 4 WebFlux app: `SpecificationController` (`/api/specification`), uses Jackson **3.x** (`tools.jackson`). |
 | `sf-webcli`           | Vite + React + TypeScript UI, built by Gradle (Node downloaded by the node plugin) and served by `sf-app`. |
 
-Dependency direction: `sf-app` → `sf-repository` → `sf-core` ← `sf-json-transformer`.
+Dependency direction: `sf-app` → `sf-repository` → `sf-domain` → `sf-core` ← `sf-json-transformer`.
 `sf-app` plugs `sf-json-transformer` into the `EntityTransformerApi` port (`TransformerConfig`) and
 exposes it at `POST /api/transform` (draft spec + input), `POST /api/transform/trace` (the same plus
 what each mapping read and wrote) and `POST /api/specification/{name}/transform`.
@@ -58,9 +59,11 @@ Kotlin files, so formatting is not something to remember by hand.
 
 - Kotlin, 4-space indent, ktfmt (kotlinlang style) through Spotless; `build` fails on format
   violations.
-- Base package `br.com.sf.json2json`; domain types belong in `sf-core` and must stay free of
-  Spring/Jackson/JsonPath.
-- Hexagonal style: ports in `sf-core/domain/ports`, adapters in `sf-repository`.
+- Base package `br.com.sf.json2json`; the library model belongs in `sf-core`, the app's domain in
+  `sf-domain`, and both stay free of Spring/Jackson/JsonPath. Only library types go in `sf-core`:
+  it is published, and its public API is checked.
+- Hexagonal style: the storage port in `sf-domain` (`domain/ports`), its adapter in `sf-repository`;
+  the transformer port in `sf-core`, implemented by `sf-json-transformer`.
 - App layer uses coroutines (`suspend` controller/service/port methods).
 - Two Jackson major versions coexist on purpose: **2.x** in `sf-json-transformer` (JsonPath),
   **3.x** in `sf-app`. Don't "unify" them without replacing JsonPath's Jackson providers.

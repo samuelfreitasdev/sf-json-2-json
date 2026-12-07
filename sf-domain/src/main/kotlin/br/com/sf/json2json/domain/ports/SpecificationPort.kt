@@ -1,7 +1,7 @@
-package br.com.sf.json2json.core.domain.ports.repo
+package br.com.sf.json2json.domain.ports
 
-import br.com.sf.json2json.core.domain.model.Specification
-import br.com.sf.json2json.core.domain.model.SpecificationSummary
+import br.com.sf.json2json.domain.model.Specification
+import br.com.sf.json2json.domain.model.SpecificationSummary
 
 /** Stores specifications by name; each update creates a new active version. */
 interface SpecificationPort {
