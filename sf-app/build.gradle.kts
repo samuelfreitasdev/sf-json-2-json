@@ -14,6 +14,7 @@ dependencies {
 
     implementation(project(":sf-core"))
     implementation(project(":sf-repository"))
+    implementation(project(":sf-json-transformer"))
 
     implementation(libs.kotlin.coroutines.reactive)
     implementation(libs.kotlin.coroutines.reactor)

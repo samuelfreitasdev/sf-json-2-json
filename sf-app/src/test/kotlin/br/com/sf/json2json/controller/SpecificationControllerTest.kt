@@ -1,23 +1,11 @@
 package br.com.sf.json2json.controller
 
+import br.com.sf.json2json.support.ApiTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.context.ApplicationContext
 import org.springframework.http.MediaType
-import org.springframework.test.context.DynamicPropertyRegistry
-import org.springframework.test.context.DynamicPropertySource
-import org.springframework.test.web.reactive.server.WebTestClient
-import org.testcontainers.junit.jupiter.Container
-import org.testcontainers.junit.jupiter.Testcontainers
-import org.testcontainers.postgresql.PostgreSQLContainer
 
-@SpringBootTest(properties = ["spring.docker.compose.enabled=false"])
-@Testcontainers
-class SpecificationControllerTest(@Autowired context: ApplicationContext) {
-
-    private val client = WebTestClient.bindToApplicationContext(context).build()
+class SpecificationControllerTest : ApiTest() {
 
     @BeforeEach
     fun cleanUp() {
@@ -134,20 +122,5 @@ class SpecificationControllerTest(@Autowired context: ApplicationContext) {
 
     companion object {
         private const val API = "/api/specification"
-
-        @Container @JvmStatic val postgres = PostgreSQLContainer("postgres:alpine")
-
-        @DynamicPropertySource
-        @JvmStatic
-        fun databaseProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.r2dbc.url") {
-                "r2dbc:postgresql://${postgres.host}:${postgres.firstMappedPort}/${postgres.databaseName}"
-            }
-            registry.add("spring.r2dbc.username", postgres::getUsername)
-            registry.add("spring.r2dbc.password", postgres::getPassword)
-            registry.add("spring.flyway.url", postgres::getJdbcUrl)
-            registry.add("spring.flyway.user", postgres::getUsername)
-            registry.add("spring.flyway.password", postgres::getPassword)
-        }
     }
 }
