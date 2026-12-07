@@ -14,11 +14,9 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
     override fun validate(input: PathMapping): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
 
-        // Validate target is not null
-
-        // Skip further validation if source is null or empty (allowed for additional transforms)
+        // A mapping without a source (a constant) still writes to its target.
         if (input.source.isNullOrEmpty()) {
-            return errors
+            return invalidPath(input.target)
         }
 
         errors.addAll(validateJsonPathSyntax(input.source!!, input.target))
@@ -127,6 +125,20 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
 
         return errors
     }
+
+    private fun invalidPath(path: String): List<ValidationError> =
+        try {
+            JsonPath.compile(path)
+            emptyList()
+        } catch (e: RuntimeException) {
+            listOf(
+                JsonPathTransformerValidationError(
+                    JsonPathTransformerValidationError.INVALID_JSON_PATH,
+                    path,
+                    e.message,
+                )
+            )
+        }
 
     private fun isIndefinite(path: String): Boolean =
         runCatching { !JsonPath.compile(path).isDefinite }.getOrDefault(false)

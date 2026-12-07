@@ -33,19 +33,22 @@ flowchart TD
     V -- "valid" --> S["JsonPathTransformationSpec"]
     S --> R["run: parse the input,<br/>start an empty output {}"]
     I["input JSON"] --> R
-    R --> L["for each path mapping, in order"]
+    R --> L["for each path mapping with a source<br/>or a definite target, in order"]
     L --> W{"[*] in source<br/>and target?"}
     W -- "yes" --> E["PathManipulationService.expandArrayPaths<br/>one definite mapping per matched element"]
     W -- "no" --> M["execute the mapping"]
     E --> M
     M --> L
-    L -- "done" --> O["output Map"]
+    L -- "done" --> F["each constant with [*] in its target:<br/>fill every element now in the output"]
+    F --> O["output Map"]
 ```
 
 - The spec is parsed and validated once (`spec()`), then applied to any number of inputs
   (`transform()`).
 - Every mapping writes into the same output document, so a later mapping can add to what an
   earlier one built.
+- A constant whose target has wildcards (`$.items[*].currency`) has no source to say how many
+  elements to write, so it runs last, over the elements the other mappings created.
 - The input is read with `Option.SUPPRESS_EXCEPTIONS`: a missing path reads as nothing instead of
   throwing.
 - `JsonEntityTransformer` serializes its `Map`/`List` input and model to JSON text and calls the

@@ -88,6 +88,22 @@ class TransformationTraceTest {
     }
 
     @Test
+    fun `traces a constant filling a list once per element, at the constant's own index`() {
+        val brl = SourceTransform(constantSourceValue = "BRL")
+        val traced =
+            trace(
+                PathMapping(null, "$.lines[*].currency", null, brl),
+                PathMapping("$.order.items[*].price", "$.lines[*].price"),
+            )
+
+        assertEquals(listOf(0, 1), traced.trace.map { it.index })
+        assertEquals(
+            (0..2).map { TracedWrite(emptyList(), "$['lines'][$it]['currency']") },
+            traced.trace.first().writes,
+        )
+    }
+
+    @Test
     fun `traces the other operand of an operation`() {
         val timesQty = SourceTransform(operator = "MUL", sourcePath = "$.order.items[*].qty")
         val traced = trace(PathMapping("$.order.items[*].price", "$.totals[*]", null, timesQty))

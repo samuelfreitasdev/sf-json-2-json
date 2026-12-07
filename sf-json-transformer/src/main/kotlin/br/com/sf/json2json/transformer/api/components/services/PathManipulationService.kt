@@ -87,6 +87,18 @@ internal class PathManipulationService {
         return copy(sourcePath = replaceWildcards(operand, indexes.take(wildcards)))
     }
 
+    /**
+     * The definite paths [target] points to in [document], one per element its wildcards match:
+     * `$.items[*].lines[*].unit` gives `$['items'][0]['lines'][1].unit` for every line of every
+     * item that exists. Empty when the lists are missing.
+     */
+    fun elementPaths(target: String, document: DocumentContext): List<String> {
+        val path = target.replace(WHITESPACE, "")
+        val afterLastWildcard = path.lastIndexOf(WILDCARD) + WILDCARD.length
+        val rest = path.substring(afterLastWildcard)
+        return concretePaths(path.substring(0, afterLastWildcard), document).map { it + rest }
+    }
+
     fun replaceWildCardWith(target: String, index: Int): String {
         return target.replace(WILDCARD, "[$index]")
     }
