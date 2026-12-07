@@ -1,5 +1,6 @@
 package br.com.sf.json2json.adapters.specification
 
+import kotlinx.coroutines.flow.Flow
 import org.springframework.data.domain.Pageable
 import org.springframework.data.r2dbc.repository.Modifying
 import org.springframework.data.r2dbc.repository.Query
@@ -9,17 +10,22 @@ import org.springframework.stereotype.Repository
 @Repository
 interface SpecificationRepository : CoroutineCrudRepository<SpecificationEntity, Long> {
 
-    suspend fun findAllByName(name: String, page: Pageable): List<SpecificationEntity>
+    fun findByNameContainingIgnoreCaseAndIsActiveTrueOrderByName(
+        name: String,
+        page: Pageable,
+    ): Flow<SpecificationEntity>
 
-    suspend fun countByNameLike(name: String): Long
+    suspend fun countByNameContainingIgnoreCaseAndIsActiveTrue(name: String): Long
 
-    suspend fun findByNameAndIsActiveTrue(name: String): SpecificationEntity
+    suspend fun findByNameAndIsActiveTrue(name: String): SpecificationEntity?
+
+    fun findByNameOrderByVersionDesc(name: String): Flow<SpecificationEntity>
 
     @Modifying
-    @Query("UPDATE SpecificationEntity SET isActive = false WHERE name = :name")
-    suspend fun updateDisabledByName(name: String): List<Int>
+    @Query("UPDATE specification SET is_active = false WHERE name = :name AND is_active")
+    suspend fun deactivateByName(name: String): Int
 
-    suspend fun deleteAllByName(name: String)
-
-    suspend fun findByName(name: String): List<SpecificationEntity>
+    @Modifying
+    @Query("DELETE FROM specification WHERE name = :name")
+    suspend fun deleteAllByName(name: String): Int
 }

@@ -1,5 +1,6 @@
 package br.com.sf.json2json.core.domain.model
 
+/** Every version of one specification, newest first. */
 data class SpecificationSummary(
     val name: String,
     val specifications: List<Specification>,
@@ -8,8 +9,8 @@ data class SpecificationSummary(
     constructor(
         specifications: List<Specification>
     ) : this(
-        specifications.first().name,
-        specifications,
-        specifications.first { it.isActive }.version ?: 0,
+        name = specifications.first().name,
+        specifications = specifications,
+        currentVersion = specifications.firstOrNull { it.isActive }?.version ?: 0,
     )
 }
