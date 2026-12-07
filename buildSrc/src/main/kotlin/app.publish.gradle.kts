@@ -1,7 +1,8 @@
 /**
  * Makes a library module publishable to Maven Central (Central Portal): sources and javadoc jars,
- * signing and the POM metadata Central requires. Apply it to the modules a user depends on
- * (`sf-core`, `sf-json-transformer`); the app modules are not published.
+ * signing and the POM metadata Central requires. The javadoc jar holds the KDoc, rendered by Dokka.
+ * Apply it to the modules a user depends on (`sf-core`, `sf-json-transformer`); the app modules are
+ * not published.
  *
  * `./gradlew publishToMavenLocal` works without credentials. Publishing to Central reads the
  * `mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey` and
@@ -12,6 +13,7 @@ import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     kotlin("jvm")
+    id("org.jetbrains.dokka-javadoc")
     id("com.vanniktech.maven.publish")
 }
 

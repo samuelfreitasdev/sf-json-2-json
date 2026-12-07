@@ -3,8 +3,12 @@ package br.com.sf.json2json.transformer.api.domain.exception
 import java.text.MessageFormat
 import java.util.*
 
+/** One problem found in a spec: a stable [errorCode] and a readable [description]. */
 abstract class ValidationError {
+    /** Identifies the kind of error: one of the codes in [JsonPathTransformerValidationError]. */
     val errorCode: String?
+
+    /** The message for this error, with its details filled in. */
     val description: String?
 
     constructor(errorCode: String, bundle: ResourceBundle) {

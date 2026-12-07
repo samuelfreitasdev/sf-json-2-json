@@ -30,18 +30,26 @@ data class SourceTransform(
         TO_EPOCHMILLIS(UNARY_TIME),
         TO_ISO8601(UNARY_TIME);
 
+        /** Lookups over the operators. */
         companion object {
             /** Whether [op] takes only the source value, without an operand. */
             fun isUnary(op: AllowedOperation?): Boolean = op?.type?.startsWith(UNARY_PREFIX) == true
         }
     }
 
+    /** The value types of [AllowedOperation.type]. */
     companion object {
+        /** Operators on two numbers. */
         const val NUMERIC: String = "numeric"
+        /** Operators on two strings. */
         const val STRING: String = "string"
+        /** Operators on two booleans. */
         const val BOOLEAN: String = "boolean"
+        /** Operators on one boolean. */
         const val UNARY_BOOLEAN: String = "unary_boolean"
+        /** Operators on one date: an ISO-8601 string or epoch milliseconds. */
         const val UNARY_TIME: String = "unary_time"
+        /** Prefix shared by the types of the operators that take no operand. */
         const val UNARY_PREFIX: String = "unary"
     }
 }

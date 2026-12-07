@@ -8,6 +8,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- KDoc on every public class and function of `sf-core` and `sf-json-transformer`, and the javadoc
+  jar now holds it, rendered by Dokka; it was empty before
+  ([#51](https://github.com/samuelfreitasdev/sf-json-2-json/pull/51)).
 - Tests for the `sf-core` model: the spec JSON (every field, the optional ones, lookup values of
   any type) maps to the model and back, a trace serializes as the API returns it, and every
   operator has a known value type ([#49](https://github.com/samuelfreitasdev/sf-json-2-json/pull/49)).

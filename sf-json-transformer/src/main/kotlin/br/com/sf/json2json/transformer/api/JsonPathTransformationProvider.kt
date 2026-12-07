@@ -19,6 +19,9 @@ import com.jayway.jsonpath.Option
 /**
  * Transforms JSON text with a spec: [spec] parses and validates it, [transform] applies it.
  *
+ * Use it when the input and the spec are JSON strings; [JsonEntityTransformer] wraps it for values
+ * already in memory. Mappings run in order, each writing into the same output.
+ *
  * @param nullValuePolicy what to do with a source that is an explicit `null` in the input.
  */
 class JsonPathTransformationProvider
@@ -37,10 +40,24 @@ internal constructor(
         PathManipulationService(),
     )
 
+    /**
+     * Parses [input], a spec as JSON, and validates it.
+     *
+     * @throws
+     *   br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
+     *   when [input] is not a spec or the spec is invalid; the message lists every error.
+     */
     override fun spec(input: String, configuration: Configuration): JsonPathTransformationSpec {
         return specificationParser.parseAndValidate(input, configuration)
     }
 
+    /**
+     * Applies [spec] to [source], a JSON object or array as text.
+     *
+     * @throws br.com.sf.json2json.transformer.api.domain.exception.TransformationException when a
+     *   mapping cannot be applied to this input, such as an operator given a value of the wrong
+     *   type.
+     */
     override fun transform(
         source: String,
         spec: JsonPathTransformationSpec,

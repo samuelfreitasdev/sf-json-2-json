@@ -13,8 +13,16 @@ import com.jayway.jsonpath.Option
 import com.jayway.jsonpath.spi.json.JacksonJsonProvider
 import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider
 
+/**
+ * The JsonPath and Jackson setup the library uses when none is given. Start from these when you
+ * build your own, so the spec model's Kotlin classes can still be read.
+ */
 object DefaultJsonPathConfiguration {
 
+    /**
+     * A JsonPath [Configuration] backed by Jackson with [objectMapperDefault], and
+     * `SUPPRESS_EXCEPTIONS`, so a missing path reads as `null` instead of throwing.
+     */
     fun configurationDefault(): Configuration =
         Configuration.builder()
             .options(Option.SUPPRESS_EXCEPTIONS)
@@ -22,6 +30,10 @@ object DefaultJsonPathConfiguration {
             .mappingProvider(JacksonMappingProvider(objectMapperDefault()))
             .build()
 
+    /**
+     * An [ObjectMapper] with the Kotlin and Java time modules, ISO-8601 dates, `null` properties
+     * left out of the output and unknown properties ignored on input.
+     */
     fun objectMapperDefault(): ObjectMapper =
         ObjectMapper()
             .registerModules(

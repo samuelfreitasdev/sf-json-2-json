@@ -2,22 +2,23 @@ package br.com.sf.json2json.transformer.api
 
 import com.jayway.jsonpath.Configuration
 
+/**
+ * Turns JSON text into a spec of type [T] and applies it. [JsonPathTransformationProvider] is the
+ * library's implementation.
+ */
 interface TransformationProvider<T : TransformationSpec> {
 
     /**
-     * Create the TransformationSpec from the given Json String
+     * Parses and validates [input], a spec as JSON.
      *
-     * @param input, the source string describing the Transformation
-     * @return The Transformation Specification
+     * @param configuration the JsonPath configuration used to read [input].
      */
     fun spec(input: String, configuration: Configuration): T
 
     /**
-     * @param source the source
-     * @param spec the transformation spec
-     * @param configuration
-     * @return return the transformed JSON object. The Object structure is whatever is returned by
-     *   the underlying JsonProvider.
+     * Applies [spec] to [source], a JSON document as text, and returns the output object.
+     *
+     * @param configuration the JsonPath configuration used to read [source].
      */
     fun transform(source: String, spec: T, configuration: Configuration): Map<String, Any?>
 }

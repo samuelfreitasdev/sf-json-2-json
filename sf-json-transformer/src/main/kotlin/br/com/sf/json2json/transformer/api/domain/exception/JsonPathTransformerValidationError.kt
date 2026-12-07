@@ -3,12 +3,18 @@ package br.com.sf.json2json.transformer.api.domain.exception
 import java.text.MessageFormat
 import java.util.*
 
+/**
+ * A spec error of this library. [errorCode] is one of the constants below, and the description
+ * comes from the `jsonpath_transformer_resource_bundle` resource bundle.
+ */
 class JsonPathTransformerValidationError : ValidationError {
     constructor(errorCode: String?) : super(errorCode!!, mybundle)
 
     constructor(errorCode: String?, vararg params: Any?) : super(errorCode!!, mybundle, *params)
 
+    /** The error codes, which are also the keys of their messages in [BUNDLE]. */
     companion object {
+        /** Name of the resource bundle holding the messages. */
         const val BUNDLE: String = "jsonpath_transformer_resource_bundle"
         const val INVALID_LOOKUP_TABLE_REF: String = "INVALID_LOOKUP_TABLE_REF"
 
@@ -50,11 +56,13 @@ class JsonPathTransformerValidationError : ValidationError {
 
         private val mybundle: ResourceBundle = ResourceBundle.getBundle(BUNDLE)
 
+        /** The message for [errorCode], with [params] in its `{0}`, `{1}`… placeholders. */
         fun getStringFromBundle(errorCode: String, vararg params: Any?): String {
             val str = mybundle.getString(errorCode)
             return MessageFormat.format(str, *params)
         }
 
+        /** The message for [errorCode], as written in the bundle. */
         fun getStringFromBundle(errorCode: String): String {
             return mybundle.getString(errorCode)
         }
