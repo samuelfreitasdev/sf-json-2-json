@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in this repository.
+Guidance for Claude Code when working in this repository. Module details live next to the code:
+[`sf-json-transformer/CLAUDE.md`](sf-json-transformer/CLAUDE.md) and
+[`sf-webcli/CLAUDE.md`](sf-webcli/CLAUDE.md).
 
 ## What this project is
 
@@ -25,31 +27,12 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 
 Dependency direction: `sf-app` → `sf-repository` → `sf-core` ← `sf-json-transformer`.
 `sf-app` does **not** depend on `sf-json-transformer` yet (no transform endpoint exists).
-
-## Transformer internals (`sf-json-transformer`)
-
-Package root: `br.com.sf.json2json.transformer.api`
-
-- `JsonEntityTransformer` – public facade (`Map` in → `Map` out), implements `EntityTransformerApi`.
-- `JsonPathTransformationProvider` – orchestrates: parse/validate spec → iterate `pathMappings`;
-  mappings with wildcards on both sides (`$.a[*].b` → `$.x[*].y`) are expanded per index.
-- `components/services/` – `SpecificationParser` (parse + validate), `SourceValueExtractor`,
-  `TransformationExecutor` (applies one `PathMapping`), `LookupService`, `PathManipulationService`.
-- `components/transformation/` – operations (`ArithmeticOperations`, `BooleanOperations`,
-  `ConcatenateOperation`, `DateTimeOperations`) created via `OperationFactory`.
-  Note: `components/transformation/service/TransformationExecutor` is a *different* class from
-  `components/services/TransformationExecutor` (operation-level vs mapping-level).
-- `components/validation/` – spec validation rules (`spec/*Validator`), operator/scalar checks.
-- `utils/JsonPathUtils.deeplySet` – writes a value at a definite path, creating missing parents/arrays.
-- Error messages live in `src/main/resources/jsonpath_transformer_resource_bundle.properties`.
-
-Supported operators are the `SourceTransform.AllowedOperation` enum in `sf-core`
-(`LHS/RHS_STRING_CONCAT`, `ADD`, `LHS/RHS_SUB`, `MUL`, `LHS/RHS_DIV`, `AND`, `OR`, `NOT`, `XOR`,
-`TO_EPOCHMILLIS`, `TO_ISO8601`). See `sf-json-transformer/README.md` for spec format examples.
+Known gaps and planned work are tracked as GitHub issues, not in this file.
 
 ## Build & run
 
-Requires JDK 21+ on the PATH (no Gradle toolchain is pinned; `.sdkmanrc` lists the GraalVM used locally). Always use the wrapper.
+Requires JDK 21+ on the PATH (no Gradle toolchain is pinned; `.sdkmanrc` lists the GraalVM used
+locally). Always use the wrapper.
 
 ```bash
 ./gradlew build                                   # compile + tests + spotlessCheck
@@ -64,10 +47,13 @@ docker compose up -d                              # PostgreSQL on :5432 (db sf-j
 DB settings live in `gradle.properties` (`db.*`, `flyway.*`) and are injected into
 `sf-app/src/main/resources/application.yml` via `@token@` replacement in `processResources`.
 
+A project hook (`.claude/settings.json`) runs `spotlessApply` when a turn ends with changed
+Kotlin files, so formatting is not something to remember by hand.
+
 ## Conventions
 
-- Kotlin, 4-space indent, formatted by **ktfmt (kotlinlang style)** through Spotless – run
-  `./gradlew spotlessApply` before committing; `build` fails on format violations.
+- Kotlin, 4-space indent, ktfmt (kotlinlang style) through Spotless; `build` fails on format
+  violations.
 - Base package `br.com.sf.json2json`; domain types belong in `sf-core` and must stay free of
   Spring/Jackson/JsonPath.
 - Hexagonal style: ports in `sf-core/domain/ports`, adapters in `sf-repository`.
@@ -75,20 +61,71 @@ DB settings live in `gradle.properties` (`db.*`, `flyway.*`) and are injected in
 - Two Jackson major versions coexist on purpose: **2.x** in `sf-json-transformer` (JsonPath),
   **3.x** in `sf-app`. Don't "unify" them without replacing JsonPath's Jackson providers.
 - Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there.
-- Commit messages follow Conventional Commits (`feat:`, `refactor:`, `fix:` …).
+- Language: code, tests, KDoc, `CLAUDE.md`, `CHANGELOG.md` and commit messages in **English**;
+  PR titles and descriptions in **Portuguese**.
 
-## Known gaps / work in progress
+## Design principles
 
-- Multi-level wildcards (`$[*].a.ids[*]` → `$.a[*].codes[*]`) are expanded by
-  `PathManipulationService.expandArrayPaths` into definite mappings using `Option.AS_PATH_LIST`
-  (same wildcard count keeps every index; fewer target wildcards flatten the innermost levels).
-  Single-wildcard sources are not expanded and are written as a whole array by
-  `TransformationExecutor.setArrayValues`. Expanded leaves must be scalars or arrays: an object leaf
-  fails with `SOURCE_NOT_SCALAR`, like any definite path.
-- Always build `Configuration` via `DefaultJsonPathConfiguration.configurationDefault()` (or with a
-  Kotlin-module-aware `ObjectMapper`): a plain `JacksonMappingProvider()` cannot deserialize the
-  Kotlin data classes of the spec model.
-- No REST endpoint to execute a transformation yet (`TransformCommand` exists in `sf-core`).
-- `ConfigurationsDefault` and `BroadcastPort` are empty placeholders.
-- No tests in `sf-core`, `sf-repository` or `sf-app`.
-- Library is not yet set up for publishing (no `maven-publish`, no LICENSE).
+Say in the PR when one of these is knowingly bent.
+
+- **Less code (KISS, YAGNI).** The smallest change that covers the actual need; no options or
+  extension points "for later".
+- **Reuse before writing.** JsonPath for reading/writing paths (filters, functions,
+  `Option.AS_PATH_LIST`, `DocumentContext.set/put`), Jackson for (de)serialization, the Kotlin
+  stdlib for data handling, Spring/R2DBC in the app, kotlin-logging, JUnit 5. A new dependency
+  needs a reason in the PR.
+- **Extend through the existing seams (SOLID).**
+  - New operation → a new `UnaryOperation`/`BinaryOperation` registered in `OperationFactory`
+    (follow the `create-operation` skill in `.claude/skills/`). Don't grow a `when` in an executor.
+  - New spec rule → a new `SpecValidationRule`.
+  - Parsing, validation, extraction and writing stay in their own services.
+  - Collaborators are injected through constructors with defaults, as
+    `JsonPathTransformationProvider` does.
+- **Errors** are the library's own exceptions, with messages from the resource bundle.
+- **Tested by default.** Every behaviour change ships with tests; a bug fix starts with a test
+  that fails before the fix. Prefer the public API (`JsonPathTransformationProvider` /
+  `JsonEntityTransformer`); unit-test internals only when they are tricky.
+
+## Code organization
+
+- Rethink a file past ~300 lines or a function past ~40 lines (tests included).
+- Split by **domain, structure or purpose**: one class per responsibility, one test class per
+  behaviour area, shared test helpers in a `support` package. Never split artificially
+  (`Part1`/`Part2`, by line count, a helper moved away from its only caller).
+
+## Tests
+
+- JUnit 5 with backtick names that **describe the case**: what is mapped and what is expected,
+  e.g. `` `keeps sibling indexes when an account has no balance` ``.
+- **Never reference case codes** (`A1`, `C8`, ticket ids…) in test names, `@DisplayName`s,
+  comments, commits or PRs: describe the scenario instead.
+- Name test classes after the behaviour area (`WildcardFlatteningTest`, `ArithmeticOperationTest`).
+
+## Changelog
+
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+- Every PR that changes behaviour, the public API, the build or the tests adds one line per
+  change under `## [Unreleased]` (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`,
+  `Security`).
+- Write for library users: what changed and why it matters. Mark breaking or default-behaviour
+  changes with **Breaking:** and say how to keep the old behaviour.
+- End each line with the PR link, e.g. `([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15))`.
+- On release, rename `[Unreleased]` to the version and date and start a new empty one.
+
+## Pull requests
+
+- **Small PRs**, one concern each. Commit messages follow Conventional Commits (`feat:`,
+  `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
+- The description, in Portuguese, has four sections: **Objetivo**, **Como foi feito**,
+  **Impacto**, **Principais pontos de observação**.
+- **Stacked PRs:** when a PR builds on another open PR, base it on that branch and say so in the
+  description. Before merging the base, retarget the dependent PRs to `main`; after the merge,
+  rebase them with `git rebase --onto main <old-base>`.
+
+## Definition of done
+
+1. Tests for the change exist and pass: `./gradlew build` is green (it includes `spotlessCheck`).
+2. A line under `[Unreleased]` in `CHANGELOG.md`, when the PR changes behaviour, API, build or
+   tests.
+3. `CLAUDE.md` (root or module) updated if a convention, command or gotcha changed.
