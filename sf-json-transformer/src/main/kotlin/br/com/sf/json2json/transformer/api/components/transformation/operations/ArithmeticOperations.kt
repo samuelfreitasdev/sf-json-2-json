@@ -62,8 +62,9 @@ class DivideOperation : BinaryOperation {
         require(secondValue.toDouble() != 0.0) { "Division by zero is not allowed" }
         return NumberTypeResolver.performArithmetic(firstValue, secondValue) { a, b ->
             when {
-                a is Int && b is Int -> a / b
-                a is Long && b is Long -> a / b
+                // Whole numbers stay whole only when the division is exact: 10 / 4 is 2.5, not 2.
+                a is Int && b is Int -> if (a % b == 0) a / b else a.toDouble() / b
+                a is Long && b is Long -> if (a % b == 0L) a / b else a.toDouble() / b
                 a is Float && b is Float -> a / b
                 a is Double && b is Double -> a / b
                 else -> a.toDouble() / b.toDouble()
