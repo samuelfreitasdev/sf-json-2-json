@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.api.utils
 
-import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
+import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.InvalidModificationException
@@ -22,12 +22,7 @@ internal class JsonPathUtils {
             value: Any?,
         ): LinkedHashMap<String, Any?> {
             if (!path.isDefinite) {
-                throw TransformationException(
-                    JsonPathTransformerValidationError.getStringFromBundle(
-                        JsonPathTransformerValidationError.TARGET_NOT_DEFINITE,
-                        path.path,
-                    )
-                )
+                throw TransformationException(ErrorCode.TARGET_NOT_DEFINITE.message(path.path))
             }
 
             // The compiled path is in bracket notation (`$['a b']['c.d'][0]`), so keys with
@@ -101,13 +96,7 @@ internal class JsonPathUtils {
         }
 
         private fun notWritable(path: String, cause: Exception?) =
-            TransformationException(
-                JsonPathTransformerValidationError.getStringFromBundle(
-                    JsonPathTransformerValidationError.TARGET_NOT_WRITABLE,
-                    path,
-                ),
-                cause,
-            )
+            TransformationException(ErrorCode.TARGET_NOT_WRITABLE.message(path), cause)
 
         /** `['quoted key']` (group 1, still escaped) or `[index]` (group 2). */
         private val SEGMENT = Regex("""\['((?:[^'\\]|\\.)*)'\]|\[(\d+)\]""")

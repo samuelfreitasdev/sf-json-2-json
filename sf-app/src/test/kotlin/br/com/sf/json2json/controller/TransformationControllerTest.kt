@@ -77,6 +77,10 @@ class TransformationControllerTest : ApiTest() {
             .isEqualTo("Invalid specification")
             .jsonPath("$.detail")
             .isNotEmpty
+            .jsonPath("$.errors[0].code")
+            .isEqualTo("INVALID_OPERATOR")
+            .jsonPath("$.errors[0].description")
+            .isEqualTo("Operator 'FOO' is not a recognized operator.")
     }
 
     @Test

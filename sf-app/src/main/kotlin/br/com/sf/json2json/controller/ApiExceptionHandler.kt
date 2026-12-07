@@ -23,7 +23,12 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(TransformationSpecValidationException::class)
     fun invalidSpecification(ex: TransformationSpecValidationException): ProblemDetail =
-        badRequest("Invalid specification", ex)
+        badRequest("Invalid specification", ex).apply {
+            setProperty(
+                "errors",
+                ex.errors.map { mapOf("code" to it.code, "description" to it.description) },
+            )
+        }
 
     @ExceptionHandler(TransformationException::class, IllegalArgumentException::class)
     fun transformationFailed(ex: RuntimeException): ProblemDetail =

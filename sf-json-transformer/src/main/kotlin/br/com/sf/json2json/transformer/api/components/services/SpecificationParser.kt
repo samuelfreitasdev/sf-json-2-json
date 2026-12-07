@@ -2,6 +2,7 @@ package br.com.sf.json2json.transformer.api.components.services
 
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.JsonPathTransformationSpec
+import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 import com.jayway.jsonpath.Configuration
@@ -30,18 +31,15 @@ internal class SpecificationParser {
                     )
             JsonPathTransformationSpec(model)
         } catch (ex: Exception) {
-            throw TransformationSpecValidationException(ex)
+            val error = ValidationError.of(ErrorCode.INVALID_SPEC, ex.message)
+            throw TransformationSpecValidationException(listOf(error), ex)
         }
     }
 
     private fun validateSpecification(spec: JsonPathTransformationSpec) {
         val errors = spec.validate()
         if (errors.isNotEmpty()) {
-            throw TransformationSpecValidationException(stringifyErrors(errors))
+            throw TransformationSpecValidationException(errors)
         }
     }
-
-    /** One line per error, `CODE: description`, so the message reads well in logs and the UI. */
-    private fun stringifyErrors(errors: List<ValidationError>): String =
-        errors.joinToString("\n") { "${it.errorCode}: ${it.description}" }
 }

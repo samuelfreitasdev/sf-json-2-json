@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.api.components.services
 
 import br.com.sf.json2json.core.transformer.model.LookupTable
-import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
+import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import com.jayway.jsonpath.Configuration
 
@@ -45,11 +45,6 @@ internal class LookupService {
 
     private fun findLookupTable(tableName: String, lookupTables: List<LookupTable>): LookupTable {
         return lookupTables.find { it.tableName == tableName }
-            ?: throw TransformationException(
-                JsonPathTransformerValidationError.getStringFromBundle(
-                    JsonPathTransformerValidationError.INVALID_LOOKUP_TABLE_REF,
-                    tableName,
-                )
-            )
+            ?: throw TransformationException(ErrorCode.INVALID_LOOKUP_TABLE_REF.message(tableName))
     }
 }

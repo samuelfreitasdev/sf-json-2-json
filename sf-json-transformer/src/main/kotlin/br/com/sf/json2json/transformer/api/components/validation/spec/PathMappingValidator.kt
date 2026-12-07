@@ -3,26 +3,26 @@ package br.com.sf.json2json.transformer.api.components.validation.spec
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.transformer.api.components.validation.JsonPathUtil
 import br.com.sf.json2json.transformer.api.components.validation.JsonPathWildcardUtil
-import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
+import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 import com.jayway.jsonpath.JsonPath
 
 /** This class is responsible only for validating PathMapping objects. */
-internal class PathMappingValidator : SpecValidationRule<PathMapping> {
+internal class PathMappingValidator : MappingRule {
 
-    override fun validate(input: PathMapping): List<ValidationError> {
+    override fun validate(mapping: PathMapping): List<ValidationError> {
         // A mapping without a source (a constant) still writes to its target.
-        val source = input.source?.takeUnless { it.isEmpty() }
-        val syntaxErrors = listOfNotNull(source, input.target).flatMap(::invalidPath)
+        val source = mapping.source?.takeUnless { it.isEmpty() }
+        val syntaxErrors = listOfNotNull(source, mapping.target).flatMap(::invalidPath)
         // The other rules compile the paths again, so they only run on valid ones.
-        if (source == null) return syntaxErrors + missingValue(input)
+        if (source == null) return syntaxErrors + missingValue(mapping)
         if (syntaxErrors.isNotEmpty()) return syntaxErrors
 
         return validatePathDefiniteness(
             JsonPath.compile(source),
-            JsonPath.compile(input.target),
-            input.target,
-        ) + validateWildcardRules(source, input.target)
+            JsonPath.compile(mapping.target),
+            mapping.target,
+        ) + validateWildcardRules(source, mapping.target)
     }
 
     private fun validatePathDefiniteness(
@@ -41,10 +41,7 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
                 !isTargetArrayWildCard
         ) {
             errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.PATH_NEITHER_DEFINITE_NOR_WILDCARD_ARRAY,
-                    target,
-                )
+                ValidationError.of(ErrorCode.PATH_NEITHER_DEFINITE_NOR_WILDCARD_ARRAY, target)
             )
         }
 
@@ -62,8 +59,8 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
         val targetWildcards = countWildcards(target)
         if (isSrcArrayWildCard && targetWildcards > srcWildcards) {
             errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.TARGET_HAS_MORE_WILDCARDS,
+                ValidationError.of(
+                    ErrorCode.TARGET_HAS_MORE_WILDCARDS,
                     target,
                     targetWildcards,
                     source,
@@ -78,8 +75,8 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
 
         if (isTargetArrayWildCard && !isSrcArrayWildCard && !isFlatListSource) {
             errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.INVALID_WILDCARD_ARRAY_MAPPING,
+                ValidationError.of(
+                    ErrorCode.INVALID_WILDCARD_ARRAY_MAPPING,
                     source,
                     isSrcArrayWildCard,
                     target,
@@ -94,13 +91,7 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
     /** Without a source, the mapping writes its constant; it has nothing to write without one. */
     private fun missingValue(input: PathMapping): List<ValidationError> =
         if (input.additionalTransform?.constantSourceValue != null) emptyList()
-        else
-            listOf(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.NO_SOURCE_VALUE_FOR_MAPPING,
-                    input.target,
-                )
-            )
+        else listOf(ValidationError.of(ErrorCode.NO_SOURCE_VALUE_FOR_MAPPING, input.target))
 
     private fun invalidPath(path: String): List<ValidationError> =
         try {
@@ -108,13 +99,7 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
             emptyList()
         } catch (e: RuntimeException) {
             // InvalidPathException, or IllegalArgumentException for an empty path
-            listOf(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.INVALID_JSON_PATH,
-                    path,
-                    e.message,
-                )
-            )
+            listOf(ValidationError.of(ErrorCode.INVALID_JSON_PATH, path, e.message))
         }
 
     private fun isIndefinite(path: String): Boolean =

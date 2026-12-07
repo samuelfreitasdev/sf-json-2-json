@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.api.components.transformation.operator
 
-import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
+import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import java.math.BigInteger
 
@@ -35,8 +35,7 @@ internal class Operator(
     private fun requireType(value: Any?) {
         if (!type.accepts(value)) {
             throw TransformationException(
-                JsonPathTransformerValidationError.getStringFromBundle(
-                    JsonPathTransformerValidationError.INVALID_OPERATOR_FOR_TYPE,
+                ErrorCode.INVALID_OPERATOR_FOR_TYPE.message(
                     name,
                     type.label,
                     ValueType.labelOf(value),
