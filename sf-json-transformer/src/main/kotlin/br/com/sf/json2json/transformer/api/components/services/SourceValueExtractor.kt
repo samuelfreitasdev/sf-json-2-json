@@ -8,6 +8,7 @@ import br.com.sf.json2json.transformer.api.domain.exception.TransformationExcept
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
+import com.jayway.jsonpath.JsonPathException
 import com.jayway.jsonpath.PathNotFoundException
 
 /** Handles extraction and processing of source values from JSON documents. */
@@ -134,22 +135,43 @@ class SourceValueExtractor {
         jsonContext: DocumentContext,
         configuration: Configuration,
     ): SourceValueResult {
-        return try {
-            val compiledSrcPath = JsonPath.compile(srcPath)
-            val srcValue =
-                jsonContext.read<Any?>(compiledSrcPath)
-                    ?: return SourceValueResult(
-                        null,
-                        false,
-                        isExplicitNull = isExplicitNull(compiledSrcPath, jsonContext, configuration),
-                    )
+        val compiledSrcPath = JsonPath.compile(srcPath)
+        val srcValue = read(srcPath, compiledSrcPath, jsonContext)
+        if (srcValue === NOTHING) return SourceValueResult(null, false)
+        if (srcValue == null)
+            return SourceValueResult(
+                null,
+                false,
+                isExplicitNull = isExplicitNull(compiledSrcPath, jsonContext, configuration),
+            )
 
-            val processedValue = processArrayValue(srcValue, srcPath, configuration)
-            SourceValueResult(processedValue, false)
-        } catch (ex: PathNotFoundException) {
-            SourceValueResult(null, false)
-        }
+        return SourceValueResult(processArrayValue(srcValue, srcPath, configuration), false)
     }
+
+    /**
+     * Reads [path], or returns [NOTHING] when there is nothing to read: a missing path, an
+     * aggregation (sum, avg, min, max, stddev) with no number to work on, or first()/last() of an
+     * empty list. Any other JsonPath failure is the library's [TransformationException].
+     */
+    private fun read(srcPath: String, path: JsonPath, jsonContext: DocumentContext): Any? =
+        try {
+            jsonContext.read<Any?>(path)
+        } catch (_: PathNotFoundException) {
+            NOTHING
+        } catch (ex: JsonPathException) {
+            if (ex.message == EMPTY_AGGREGATION) NOTHING else throw unreadable(srcPath, ex)
+        } catch (_: IndexOutOfBoundsException) {
+            NOTHING
+        }
+
+    private fun unreadable(srcPath: String, cause: Exception) =
+        TransformationException(
+            JsonPathTransformerValidationError.getStringFromBundle(
+                JsonPathTransformerValidationError.SOURCE_NOT_READABLE,
+                srcPath,
+                cause.message,
+            )
+        )
 
     private fun processArrayValue(
         srcValue: Any?,
@@ -213,4 +235,16 @@ class SourceValueExtractor {
         val isConstant: Boolean,
         val isExplicitNull: Boolean = false,
     )
+
+    private companion object {
+        /** What [read] returns when the path gives no value at all (unlike an explicit `null`). */
+        val NOTHING = Any()
+
+        /**
+         * JsonPath's message when sum/avg/min/max/stddev find no number to work on, e.g. over an
+         * empty list: treated as a source that matches nothing, so the mapping is skipped.
+         */
+        const val EMPTY_AGGREGATION =
+            "Aggregation function attempted to calculate value using empty array"
+    }
 }

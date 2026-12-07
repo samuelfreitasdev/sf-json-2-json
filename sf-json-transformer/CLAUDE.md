@@ -40,8 +40,12 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
 - Build `Configuration` via `DefaultJsonPathConfiguration.configurationDefault()` (or with a
   Kotlin-module-aware `ObjectMapper`): a plain `JacksonMappingProvider()` cannot deserialize the
   Kotlin data classes of the spec model.
-- Functions on a path with `[*]` apply **per element** (`$.a[*].n.sum()` fails with "empty
-  array"). Aggregate with the function at the root instead: `$.sum($.a[*].n)`.
+- Functions on a path with `[*]` apply **per element**, so `$.a[*].n.sum()` has nothing to sum and
+  the mapping is skipped. Aggregate with the function at the root instead: `$.sum($.a[*].n)`.
+- Functions still throw with `SUPPRESS_EXCEPTIONS`: an aggregation with no number to work on
+  throws `JsonPathException` ("empty array"), `first()`/`last()` of an empty list throws
+  `IndexOutOfBoundsException`. `SourceValueExtractor.read` turns both into "nothing to read" and
+  any other JsonPath error into a `TransformationException`; keep reads of source paths there.
 - With `Option.SUPPRESS_EXCEPTIONS`, a missing path and an explicit `null` both read as `null`.
   Telling them apart needs a second read with a strict `Configuration` (no options); that is what
   `SourceValueResult.isExplicitNull` and `NullValuePolicy` rely on.
