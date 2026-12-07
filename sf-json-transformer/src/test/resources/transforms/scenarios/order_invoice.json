@@ -1,0 +1,126 @@
+{
+  "description": "builds an invoice from an order with text, boolean, numeric, date and lookup operations",
+  "input": {
+    "order": {
+      "id": "ORD-1",
+      "status": "P",
+      "createdAt": "2026-01-15T10:30:00Z",
+      "customer": { "first": "Ana", "last": "Silva", "vip": true, "blocked": false, "email": null },
+      "subtotal": 250.0,
+      "discount": 25.5,
+      "shipping": 15,
+      "items": [
+        { "sku": "A-1", "category": "BK", "price": 30.0, "qty": 2 },
+        { "sku": "B-2", "category": "EL", "price": 100.0, "qty": 1, "note": "gift" },
+        { "sku": "C-3", "category": "XX", "price": 10.0, "qty": 9 }
+      ]
+    }
+  },
+  "spec": {
+    "lookupTables": [
+      { "tableName": "statuses", "tableData": { "P": "PAID", "C": "CANCELLED" } },
+      { "tableName": "categories", "tableData": { "BK": "Books", "EL": "Electronics" } }
+    ],
+    "pathMappings": [
+      { "source": "$.order.id", "target": "$.invoice.number" },
+      { "target": "$.invoice.currency", "additionalTransform": { "constantSourceValue": "BRL" } },
+      { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" },
+      {
+        "source": "$.order.createdAt",
+        "target": "$.invoice.issuedAt",
+        "additionalTransform": { "operator": "TO_EPOCHMILLIS" }
+      },
+      {
+        "source": "$.order.customer.first",
+        "target": "$.invoice.customer.name",
+        "additionalTransform": { "operator": "RHS_STRING_CONCAT", "sourcePath": "$.order.customer.last" }
+      },
+      {
+        "source": "$.order.customer.first",
+        "target": "$.invoice.customer.greeting",
+        "additionalTransform": { "operator": "LHS_STRING_CONCAT", "constantSourceValue": "Sra. " }
+      },
+      { "source": "$.order.customer.email", "target": "$.invoice.customer.email" },
+      { "source": "$.order.customer.phone", "target": "$.invoice.customer.phone" },
+      {
+        "source": "$.order.customer.vip",
+        "target": "$.invoice.flags.vipAndBlocked",
+        "additionalTransform": { "operator": "AND", "sourcePath": "$.order.customer.blocked" }
+      },
+      {
+        "source": "$.order.customer.vip",
+        "target": "$.invoice.flags.vipOrBlocked",
+        "additionalTransform": { "operator": "OR", "sourcePath": "$.order.customer.blocked" }
+      },
+      {
+        "source": "$.order.customer.vip",
+        "target": "$.invoice.flags.review",
+        "additionalTransform": { "operator": "XOR", "sourcePath": "$.order.customer.blocked" }
+      },
+      {
+        "source": "$.order.customer.blocked",
+        "target": "$.invoice.flags.allowed",
+        "additionalTransform": { "operator": "NOT" }
+      },
+      {
+        "source": "$.order.subtotal",
+        "target": "$.invoice.totals.net",
+        "additionalTransform": { "operator": "RHS_SUB", "sourcePath": "$.order.discount" }
+      },
+      {
+        "source": "$.order.discount",
+        "target": "$.invoice.totals.discountLeft",
+        "additionalTransform": { "operator": "LHS_SUB", "constantSourceValue": 100.0 }
+      },
+      {
+        "source": "$.order.shipping",
+        "target": "$.invoice.totals.shipping",
+        "additionalTransform": { "operator": "ADD", "constantSourceValue": 5 }
+      },
+      {
+        "source": "$.order.subtotal",
+        "target": "$.invoice.totals.installment",
+        "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 4.0 }
+      },
+      {
+        "source": "$.order.subtotal",
+        "target": "$.invoice.totals.budgetRatio",
+        "additionalTransform": { "operator": "LHS_DIV", "constantSourceValue": 1000.0 }
+      },
+      { "source": "$.order.items[*].sku", "target": "$.invoice.lines[*].sku" },
+      {
+        "source": "$.order.items[*].price",
+        "target": "$.invoice.lines[*].total",
+        "additionalTransform": { "operator": "MUL", "sourcePath": "$.order.items[*].qty" }
+      },
+      {
+        "source": "$.order.items[*].category",
+        "target": "$.invoice.lines[*].category",
+        "lookupTable": "categories"
+      },
+      { "source": "$.order.items[*].note", "target": "$.invoice.lines[*].note" }
+    ]
+  },
+  "expected": {
+    "invoice": {
+      "number": "ORD-1",
+      "currency": "BRL",
+      "status": "PAID",
+      "issuedAt": 1768473000000,
+      "customer": { "name": "AnaSilva", "greeting": "Sra. Ana", "email": null },
+      "flags": { "vipAndBlocked": false, "vipOrBlocked": true, "review": true, "allowed": true },
+      "totals": {
+        "net": 224.5,
+        "discountLeft": 74.5,
+        "shipping": 20,
+        "installment": 62.5,
+        "budgetRatio": 4.0
+      },
+      "lines": [
+        { "sku": "A-1", "total": 60.0, "category": "Books" },
+        { "sku": "B-2", "total": 100.0, "category": "Electronics", "note": "gift" },
+        { "sku": "C-3", "total": 90.0, "category": "XX" }
+      ]
+    }
+  }
+}

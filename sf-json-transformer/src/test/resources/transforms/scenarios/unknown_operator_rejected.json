@@ -1,0 +1,31 @@
+{
+  "description": "rejects the whole spec when one mapping uses an unknown operator",
+  "input": {
+    "name": "x",
+    "a": [
+      1,
+      2
+    ]
+  },
+  "spec": {
+    "pathMappings": [
+      {
+        "source": "$.name",
+        "target": "$.name"
+      },
+      {
+        "source": "$.a[*]",
+        "target": "$.copy[*]"
+      },
+      {
+        "source": "$.a[*]",
+        "target": "$.x[*]",
+        "additionalTransform": {
+          "operator": "POW",
+          "constantSourceValue": 2
+        }
+      }
+    ]
+  },
+  "expectedError": "TransformationSpecValidationException"
+}
