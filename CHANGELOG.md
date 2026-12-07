@@ -8,6 +8,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Git flow (`main`, `develop`, work, `release/` and `hotfix/` branches) and two PR checks:
+  **CI** runs `./gradlew build` on JDK 21, **PR rules** checks the branch flow and the
+  Conventional Commits title ([#30](https://github.com/samuelfreitasdev/sf-json-2-json/pull/30)).
 - Apache License 2.0, a project README with a verified example, contributing guide, code of
   conduct, security policy, and issue and pull request templates
   ([#31](https://github.com/samuelfreitasdev/sf-json-2-json/pull/31)).

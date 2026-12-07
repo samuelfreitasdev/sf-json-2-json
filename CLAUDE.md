@@ -115,13 +115,33 @@ Say in the PR when one of these is knowingly bent.
 
 ## Pull requests
 
-- **Small PRs**, one concern each. Commit messages follow Conventional Commits (`feat:`,
-  `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
+- **Small PRs**, one concern each. Commit messages and PR titles follow Conventional Commits
+  (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `build:`, `ci:`, `chore:`).
 - The description, in Portuguese, has four sections: **Objetivo**, **Como foi feito**,
   **Impacto**, **Principais pontos de observação**.
-- **Every PR targets `main`.** Don't stack PRs on other feature branches: a PR merged into a
-  branch that already went to `main` never reaches `main`, even though GitHub shows it as
-  merged. When a change needs another open PR, wait for it to merge, then branch from `main`.
+- **Never stack PRs** on other work branches: a PR merged into a branch that has already been
+  merged never reaches `develop`, even though GitHub shows it as merged. When a change needs
+  another open PR, wait for it to merge, then branch from the updated base.
+- Every PR runs two checks (`.github/workflows/`): **CI** (`./gradlew build` on JDK 21) and
+  **PR rules** (branch flow below and the title format). Both must be green to merge.
+
+## Git flow
+
+| Branch                                        | Created from | Merges into          |
+|-----------------------------------------------|--------------|----------------------|
+| `main` – released code, one tag per release   | —            | —                    |
+| `develop` – integration of the next release   | `main`       | —                    |
+| `feature/*`, `fix/*`, `test/*`, `docs/*`, `refactor/*`, `build/*`, `ci/*`, `chore/*`, `perf/*`, `style/*` | `develop` | `develop` |
+| `release/x.y.z`                               | `develop`    | `main`, then `develop` |
+| `hotfix/x.y.z`                                | `main`       | `main`, then `develop` |
+
+- Day-to-day work branches from `develop` and opens its PR against `develop`. Never open a work
+  branch PR against `main`.
+- **Release:** branch `release/x.y.z` from `develop`; only `fix/*` and `docs/*` PRs go into it
+  (version bump, changelog: rename `[Unreleased]` to `[x.y.z] - date`). Merge it into `main`, tag
+  `vx.y.z` on `main`, then merge `release/x.y.z` back into `develop`.
+- **Hotfix:** branch `hotfix/x.y.z` from `main`, fix with a test, merge into `main`, tag, then
+  merge back into `develop`.
 
 ## Definition of done
 
