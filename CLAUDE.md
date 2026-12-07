@@ -23,7 +23,7 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 | `sf-json-transformer` | The JSONPath transformation engine (implements `EntityTransformerApi`). Uses Jackson **2.x** because JsonPath's `JacksonJsonProvider`/`JacksonMappingProvider` require it. |
 | `sf-repository`       | R2DBC adapter for `SpecificationPort` + Flyway migrations (`src/main/resources/db/migration`).        |
 | `sf-app`              | Spring Boot 4 WebFlux app: `SpecificationController` (`/api/specification`), uses Jackson **3.x** (`tools.jackson`). |
-| `sf-webcli`           | Vite + React + TypeScript UI (not included in the Gradle build; see `settings.gradle.kts`).           |
+| `sf-webcli`           | Vite + React + TypeScript UI, built by Gradle (Node downloaded by the node plugin) and served by `sf-app`. |
 
 Dependency direction: `sf-app` → `sf-repository` → `sf-core` ← `sf-json-transformer`.
 `sf-app` plugs `sf-json-transformer` into the `EntityTransformerApi` port (`TransformerConfig`) and

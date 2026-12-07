@@ -1,36 +1,29 @@
 import com.github.gradle.node.npm.task.NpmTask
 
 plugins {
+    base
     alias(libs.plugins.node)
 }
 
-project.layout.buildDirectory.set(file("dist"))
-
 node {
+    // Downloads the official Node.js from nodejs.org, so the build needs no local install.
     download.set(true)
+    version.set("22.21.1")
+    npmInstallCommand.set("ci")
 }
 
-tasks {
-    register<NpmTask>("bootRun") {
-        dependsOn(npmInstall)
-        group = "application"
-        description = "Run the client app"
-        args.set(listOf("run", "build"))
-//        args.set(listOf("run", "dev"))
-    }
-
-    register<NpmTask>("build") {
-        dependsOn(pnpmInstall, ":spotlessMisc")
+/** Builds the production bundle into `dist/`; `sf-app` serves it as static resources. */
+val bundle by
+    tasks.registering(NpmTask::class) {
         group = "build"
-        description = "Build the client bundle"
+        description = "Builds the web client bundle"
+        dependsOn(tasks.npmInstall)
         args.set(listOf("run", "build"))
+        inputs.dir("src")
+        inputs.files("index.html", "package.json", "package-lock.json", "vite.config.ts")
+        outputs.dir("dist")
     }
 
-    register<Task>("test") {
-        logger.quiet("sorry, no tests at all :(")
-    }
+tasks.assemble { dependsOn(bundle) }
 
-    register<Delete>("clean") {
-        delete(project.layout.buildDirectory.get())
-    }
-}
+tasks.clean { delete("dist") }
