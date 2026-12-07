@@ -66,8 +66,12 @@ class JsonPathUtils {
                         arrayNode = mutableListOf()
                     }
 
-                    // expand the array
-                    repeat(expandSize) { arrayNode.add(linkedMapOf<String, Any?>()) }
+                    // expand the array: gaps in a list of values stay null, gaps in a list of
+                    // objects become empty objects so deeper segments can be created in them
+                    val isLeafArray = segment == parts.last()
+                    repeat(expandSize) {
+                        arrayNode.add(if (isLeafArray) null else linkedMapOf<String, Any?>())
+                    }
 
                     // set the array back to the json
                     json.set(prevPath, arrayNode)

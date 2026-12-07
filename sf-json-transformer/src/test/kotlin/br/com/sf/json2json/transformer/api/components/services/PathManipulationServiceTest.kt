@@ -84,11 +84,12 @@ class PathManipulationServiceTest {
     }
 
     @Test
-    fun `single source wildcard is returned unchanged`() {
-        assertEquals(
-            listOf(PathMapping(source = "$.stores[*].name", target = "$.names[*]")),
-            service.expandArrayPaths("$.stores[*].name", " $.names[*] ", stores),
-        )
+    fun `single source wildcard keeps every index`() {
+        val source = parse("""{ "stores": [ { "name": "a" }, { }, { "name": "c" } ] }""")
+
+        val expanded = service.expandArrayPaths("$.stores[*].name", " $.names[*] ", source)
+
+        assertEquals(listOf("$.names[0]", "$.names[2]"), expanded.map { it.target })
     }
 
     @Test
