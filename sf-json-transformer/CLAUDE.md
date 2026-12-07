@@ -69,6 +69,11 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
 
 - Deep-nesting tests live in `src/test/kotlin/.../transformer/deep/`, one class per behaviour
   area, with shared helpers in `deep/support/` (`DeepBankFixture`, `DeepTransformationTest`).
+- Wildcard and list handling must work at any depth: keep path logic level-agnostic (segments
+  and `AS_PATH_LIST`, never one branch per level). `depth/` checks it with kotest-property
+  (`AnyDepthPropertyTest`: random trees up to 10 levels, mixing `[*]` and fixed indexes, against
+  the plain Kotlin oracles in `depth/support/NestedLists`) and a sweep of full trees 1 to 10
+  levels deep (`DepthSweepTest`). A failing property prints its seed and the shrunk case.
 - `src/test/resources/transforms/data/deep_bank.json` is **generated**: don't edit it by hand.
   Change `scripts/generate_deep_bank.py` (fixed seed, pinned edge cases documented in the script)
   and run `python3 scripts/generate_deep_bank.py` from this module.
