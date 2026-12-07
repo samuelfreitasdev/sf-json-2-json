@@ -8,6 +8,11 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- An operand path with wildcards in `additionalTransform.sourcePath` is read at the indexes of
+  each source element: `$.a[*].b[*].price` times `$.a[*].b[*].qty` multiplies the fields of the
+  same item, and `$.a[*].rate` uses the rate of the item's parent. Before, the operand was read
+  as a whole list and the operation failed
+  ([#28](https://github.com/samuelfreitasdev/sf-json-2-json/pull/28)).
 - **Breaking:** an explicit `null` in the source is written to the target by default.
   `NullValuePolicy.OMIT` on `JsonPathTransformationProvider` keeps the old behaviour of skipping
   it ([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15)).

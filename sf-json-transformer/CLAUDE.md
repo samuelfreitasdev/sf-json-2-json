@@ -28,6 +28,8 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
 - Mappings with wildcards on both sides (`$[*].a.ids[*]` → `$.a[*].codes[*]`) are expanded by
   `PathManipulationService.expandArrayPaths` into definite mappings using `Option.AS_PATH_LIST`.
   Same wildcard count keeps every index; fewer target wildcards flatten the innermost levels.
+  An operand path with wildcards (`additionalTransform.sourcePath`) takes the leading source
+  indexes, so it reads the same element (`$[*].items[*].qty`) or one of its parents (`$[*].rate`).
 - Single-wildcard sources (`$.a[*].n` → `$.r[*].n`) are expanded the same way, so an element
   without the field leaves a gap instead of shifting the next ones. Sources that cannot be aligned
   (deep scan `..`, filters) are written as a whole list by `TransformationExecutor.setArrayValues`.

@@ -97,21 +97,9 @@ class JsonPathTransformationProvider(
         configuration: Configuration,
         model: TransformationModel,
     ): Map<String, Any?> {
-        val expandedPaths =
-            pathManipulationService.expandArrayPaths(
-                pathMapping.source!!,
-                pathMapping.target,
-                jsonContext,
-            )
-
         val transformed: Map<String, Any?> =
-            expandedPaths
-                .map {
-                    it.copy(
-                        lookupTable = pathMapping.lookupTable,
-                        additionalTransform = pathMapping.additionalTransform,
-                    )
-                }
+            pathManipulationService
+                .expandArrayPaths(pathMapping, jsonContext)
                 .map { expandedMapping ->
                     transformationExecutor.executeTransformation(
                         expandedMapping,
