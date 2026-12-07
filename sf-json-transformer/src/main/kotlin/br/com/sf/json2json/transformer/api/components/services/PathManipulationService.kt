@@ -19,9 +19,9 @@ class PathManipulationService {
      *   source indexes and the last one is a sequential counter, so `$[*].ids[*]` → `$.all[*]` maps
      *   every id to `$.all[0]`, `$.all[1]`, ...
      *
-     * Mappings with a single source wildcard, with more wildcards in the target than in the source,
-     * or whose source path cannot be aligned with its matches (e.g. deep scan `..`) are returned
-     * unchanged and handled as a whole array by the [TransformationExecutor].
+     * Mappings with more wildcards in the target than in the source, or whose source path cannot be
+     * aligned with its matches (e.g. deep scan `..`), are returned unchanged and handled as a whole
+     * array by the [TransformationExecutor].
      */
     fun expandArrayPaths(
         srcPath: String,
@@ -34,7 +34,7 @@ class PathManipulationService {
 
         val srcWildcards = countWildcards(srcPathTrimmed)
         val dstWildcards = countWildcards(dstPathTrimmed)
-        if (srcWildcards < 2 || dstWildcards == 0 || dstWildcards > srcWildcards) {
+        if (srcWildcards == 0 || dstWildcards == 0 || dstWildcards > srcWildcards) {
             return unchanged
         }
 

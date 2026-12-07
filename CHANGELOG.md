@@ -42,6 +42,10 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- A single-wildcard mapping (`$.a[*].n` → `$.r[*].n`) keeps each element at its source index
+  when some elements lack the field, instead of shifting the next ones; operations and lookups
+  apply to each element. Gaps in a list of values are `null` instead of `{}`
+  ([#27](https://github.com/samuelfreitasdev/sf-json-2-json/pull/27)).
 - Division by zero and other rejected operands raise `TransformationException` instead of
   leaking `IllegalArgumentException` ([#12](https://github.com/samuelfreitasdev/sf-json-2-json/pull/12)).
 - A target with more wildcards than its source is rejected at validation instead of producing

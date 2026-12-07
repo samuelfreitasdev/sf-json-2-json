@@ -28,8 +28,10 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
 - Mappings with wildcards on both sides (`$[*].a.ids[*]` → `$.a[*].codes[*]`) are expanded by
   `PathManipulationService.expandArrayPaths` into definite mappings using `Option.AS_PATH_LIST`.
   Same wildcard count keeps every index; fewer target wildcards flatten the innermost levels.
-- Single-wildcard sources are not expanded: `TransformationExecutor.setArrayValues` writes them as
-  a whole array.
+- Single-wildcard sources (`$.a[*].n` → `$.r[*].n`) are expanded the same way, so an element
+  without the field leaves a gap instead of shifting the next ones. Sources that cannot be aligned
+  (deep scan `..`, filters) are written as a whole list by `TransformationExecutor.setArrayValues`.
+- `deeplySet` fills array gaps with `null` in a list of values and with `{}` in a list of objects.
 
 ## JsonPath gotchas
 
