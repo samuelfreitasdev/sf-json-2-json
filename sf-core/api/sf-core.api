@@ -5,13 +5,14 @@ public abstract interface class br/com/sf/json2json/core/transformer/api/EntityT
 }
 
 public final class br/com/sf/json2json/core/transformer/model/LookupTable {
-	public fun <init> (Lbr/com/sf/json2json/core/transformer/model/TableData;Ljava/lang/String;)V
-	public final fun component1 ()Lbr/com/sf/json2json/core/transformer/model/TableData;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Lbr/com/sf/json2json/core/transformer/model/TableData;Ljava/lang/String;)Lbr/com/sf/json2json/core/transformer/model/LookupTable;
-	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/LookupTable;Lbr/com/sf/json2json/core/transformer/model/TableData;Ljava/lang/String;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/LookupTable;
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lbr/com/sf/json2json/core/transformer/model/LookupTable;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/LookupTable;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/LookupTable;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getTableData ()Lbr/com/sf/json2json/core/transformer/model/TableData;
+	public final fun getTableData ()Ljava/util/Map;
 	public final fun getTableName ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -45,7 +46,6 @@ public final class br/com/sf/json2json/core/transformer/model/PathMapping {
 	public final fun getSource ()Ljava/lang/String;
 	public final fun getTarget ()Ljava/lang/String;
 	public fun hashCode ()I
-	public final fun setAdditionalTransform (Lbr/com/sf/json2json/core/transformer/model/SourceTransform;)V
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -96,38 +96,10 @@ public final class br/com/sf/json2json/core/transformer/model/SourceTransform$Al
 }
 
 public final class br/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation$Companion {
-	public final fun getAllowedOperations ()Ljava/util/Set;
 	public final fun isUnary (Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;)Z
 }
 
 public final class br/com/sf/json2json/core/transformer/model/SourceTransform$Companion {
-}
-
-public final class br/com/sf/json2json/core/transformer/model/TableData : java/util/HashMap {
-	public fun <init> ()V
-	public final fun containsKey (Ljava/lang/Object;)Z
-	public fun containsKey (Ljava/lang/String;)Z
-	public final fun containsValue (Ljava/lang/Object;)Z
-	public fun containsValue (Ljava/lang/String;)Z
-	public final fun entrySet ()Ljava/util/Set;
-	public final synthetic fun get (Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun get (Ljava/lang/Object;)Ljava/lang/String;
-	public fun get (Ljava/lang/String;)Ljava/lang/String;
-	public fun getEntries ()Ljava/util/Set;
-	public fun getKeys ()Ljava/util/Set;
-	public final synthetic fun getOrDefault (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun getOrDefault (Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String;
-	public fun getOrDefault (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-	public fun getSize ()I
-	public fun getValues ()Ljava/util/Collection;
-	public final fun keySet ()Ljava/util/Set;
-	public final synthetic fun remove (Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun remove (Ljava/lang/Object;)Ljava/lang/String;
-	public final fun remove (Ljava/lang/Object;Ljava/lang/Object;)Z
-	public fun remove (Ljava/lang/String;)Ljava/lang/String;
-	public fun remove (Ljava/lang/String;Ljava/lang/String;)Z
-	public final fun size ()I
-	public final fun values ()Ljava/util/Collection;
 }
 
 public final class br/com/sf/json2json/core/transformer/model/TracedTransformation {

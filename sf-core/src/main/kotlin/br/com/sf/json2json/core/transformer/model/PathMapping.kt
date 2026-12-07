@@ -1,22 +1,15 @@
 package br.com.sf.json2json.core.transformer.model
 
 /**
- * Source is optional if there is a constantSourceValue Treating source as optional allows us to
- * create new values in the target without any reference to the source document.
+ * Copies the value at [source] (a JSONPath in the input) to [target] (a JSONPath in the output).
+ *
+ * [source] may be left out when [additionalTransform] has a constant to write. [lookupTable] names
+ * a table of the spec that translates the value; [additionalTransform] combines it with a constant
+ * or another path.
  */
 data class PathMapping(
     val source: String? = null,
     val target: String,
     val lookupTable: String? = null,
-    var additionalTransform: SourceTransform? = null,
-) {
-    override fun toString(): String {
-        return " PathMapping [source = " +
-            source +
-            ", target = " +
-            target +
-            ", additionalTransform = " +
-            additionalTransform +
-            "]"
-    }
-}
+    val additionalTransform: SourceTransform? = null,
+)
