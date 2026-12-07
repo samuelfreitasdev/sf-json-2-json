@@ -56,6 +56,10 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- **Breaking:** dividing whole numbers keeps the fraction: `250` `RHS_DIV` `4` is `62.5`, not
+  `62`. An exact division stays whole (`10 / 2` is `5`). JSON does not tell `250` from `250.0`, so
+  the result no longer depends on how the client wrote the number
+  ([#34](https://github.com/samuelfreitasdev/sf-json-2-json/pull/34)).
 - A mapping that references a lookup table is rejected at validation when the spec declares
   no lookup tables at all, instead of failing during the transformation ([#29](https://github.com/samuelfreitasdev/sf-json-2-json/pull/29)).
 - A single-wildcard mapping (`$.a[*].n` → `$.r[*].n`) keeps each element at its source index
