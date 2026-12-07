@@ -5,6 +5,7 @@ kotlin-logging = "7.0.13"
 spring-boot = "4.0.1"
 spring-dependency = "1.1.7"
 junit = "6.0.1"
+kotest = "6.2.7"
 testcontainers = "2.0.2"
 spotless = "8.1.0"
 springdoc = "3.0.0"
@@ -52,6 +53,8 @@ junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.re
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit" }
+# Property-based tests: generated inputs, run from JUnit tests with checkAll.
+kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest" }
 
 testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
 testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }
