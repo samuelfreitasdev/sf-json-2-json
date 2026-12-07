@@ -2,8 +2,8 @@ package br.com.sf.json2json.transformer.deep.paths
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
-import br.com.sf.json2json.transformer.api.JsonTransformer
-import br.com.sf.json2json.transformer.api.NullValuePolicy
+import br.com.sf.json2json.transformer.JsonTransformer
+import br.com.sf.json2json.transformer.NullValuePolicy
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.find
 import org.junit.jupiter.api.Assertions.assertEquals

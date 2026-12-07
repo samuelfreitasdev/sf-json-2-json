@@ -71,7 +71,7 @@ recompiled.
 
 Useful breakpoints: `TransformationController` (requests), `SpecRunner.run`
 (one transformation) and `TransformationExecutor.executeTransformation` in
-`components/services` (one mapping). [How it works](how-it-works.md) explains the path between
+`internal/run` (one mapping). [How it works](how-it-works.md) explains the path between
 them.
 
 ### The library

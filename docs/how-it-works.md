@@ -55,7 +55,7 @@ flowchart TD
 
 ## One mapping
 
-`TransformationExecutor.executeTransformation` (in `components/services`):
+`TransformationExecutor.executeTransformation` (in `internal/run`):
 
 ```mermaid
 flowchart TD
@@ -161,10 +161,10 @@ the input and output.
 | Concern                              | Class                                                     |
 |--------------------------------------|-----------------------------------------------------------|
 | Entry points                         | `JsonTransformer`, `CompiledSpec`, `SpecRunner`           |
-| Parsing and validation               | `JsonTransformer.compile`, `components/validation/spec/*Validator` |
+| Parsing and validation               | `JsonTransformer.compile`, `internal/validation/*Validator` |
 | Reading a source                     | `SourceValueExtractor`                                    |
 | Wildcard expansion                   | `PathManipulationService`                                 |
-| Applying one mapping                 | `components/services/TransformationExecutor`              |
+| Applying one mapping                 | `internal/run/TransformationExecutor`                     |
 | Lookups                              | `LookupService`                                           |
 | Operations                           | `Operator`, `ValueType`, `OperatorRegistry`               |
 | Writing paths                        | `JsonPathUtils.deeplySet`                                 |

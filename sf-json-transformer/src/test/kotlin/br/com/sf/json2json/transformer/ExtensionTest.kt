@@ -3,14 +3,6 @@ package br.com.sf.json2json.transformer
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonTransformer
-import br.com.sf.json2json.transformer.api.Operator
-import br.com.sf.json2json.transformer.api.SpecRule
-import br.com.sf.json2json.transformer.api.ValueType
-import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
-import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
-import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test

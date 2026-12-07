@@ -4,10 +4,10 @@ import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
-import br.com.sf.json2json.transformer.api.JsonTransformer
-import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
+import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
+import br.com.sf.json2json.transformer.JsonTransformer
+import br.com.sf.json2json.transformer.SpecValidationException
+import br.com.sf.json2json.transformer.TransformationException
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath

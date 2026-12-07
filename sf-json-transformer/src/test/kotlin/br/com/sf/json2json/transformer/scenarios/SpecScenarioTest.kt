@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.scenarios
 
-import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
-import br.com.sf.json2json.transformer.api.JsonTransformer
+import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
+import br.com.sf.json2json.transformer.JsonTransformer
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.io.File

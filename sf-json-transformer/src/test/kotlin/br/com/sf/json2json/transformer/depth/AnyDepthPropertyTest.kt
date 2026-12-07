@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer.depth
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonTransformer
+import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.depth.support.NestedLists
 import br.com.sf.json2json.transformer.depth.support.NestedLists.All
 import br.com.sf.json2json.transformer.depth.support.NestedLists.At

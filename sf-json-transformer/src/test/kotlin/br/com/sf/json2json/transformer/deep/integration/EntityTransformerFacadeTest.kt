@@ -2,7 +2,7 @@ package br.com.sf.json2json.transformer.deep.integration
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.JsonTransformer
+import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import com.fasterxml.jackson.module.kotlin.readValue
