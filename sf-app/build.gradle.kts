@@ -43,9 +43,9 @@ dependencies {
 
 tasks {
     processResources {
-//		val webCli = ":sf-webcli"
-//		dependsOn("$webCli:build")
-        dependsOn(":build")
+        dependsOn(":build", ":sf-webcli:bundle")
+        // The web client is served by Spring from classpath:/static
+        from(rootProject.file("sf-webcli/dist")) { into("static") }
         doLast {
             val resourceDest = project.layout.buildDirectory.dir("resources/main").get()
 
@@ -61,13 +61,6 @@ tasks {
                 logger.quiet("Replacing properties resources")
             }
 
-//			val webCliOrigin = project(webCli).layout.buildDirectory.get()
-//			val webCliDest = "$resourceDest/public"
-//			copy {
-//				from(webCliOrigin)
-//				into(webCliDest)
-//			}
-//			logger.quiet("Cli Resources: move from $webCliOrigin to $webCliDest")
         }
     }
 }

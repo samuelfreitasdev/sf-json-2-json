@@ -51,10 +51,12 @@
     },
     build: {
       target: 'esnext',
-      outDir: 'build',
+      outDir: 'dist',
     },
     server: {
       port: 3000,
       open: true,
+      // The API runs on sf-app (./gradlew :sf-app:bootRun).
+      proxy: { '/api': 'http://localhost:8080' },
     },
   });

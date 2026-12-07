@@ -8,6 +8,11 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- The web client talks to the API instead of `localStorage` and a browser-side stand-in: a
+  **Debugger** page runs a draft spec on an input with the real engine, the editor saves each
+  change as a new version and lists the history, and the docs page describes the real spec
+  format. Gradle builds it with a downloaded Node.js and `sf-app` serves it, so `bootRun` opens
+  the UI at `http://localhost:8080` ([#36](https://github.com/samuelfreitasdev/sf-json-2-json/pull/36)).
 - Transform endpoints in the API: `POST /api/transform` runs a draft spec (`specification` +
   `input`) without saving it, and `POST /api/specification/{name}/transform` runs the active
   version of a saved spec on the request body. An invalid spec or a mapping that fails answers 400

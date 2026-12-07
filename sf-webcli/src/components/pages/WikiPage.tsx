@@ -1,7 +1,19 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Alert, AlertDescription } from '../ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
-import { BookOpen, Code, Zap, TestTube } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
+
+const Code = ({ children }: { children: string }) => (
+  <pre className="bg-muted p-4 rounded-lg overflow-auto">
+    <code>{children}</code>
+  </pre>
+);
+
+const OPERATIONS: [string, string][] = [
+  ['Text', 'LHS_STRING_CONCAT, RHS_STRING_CONCAT'],
+  ['Numbers', 'ADD, MUL, LHS_SUB, RHS_SUB, LHS_DIV, RHS_DIV'],
+  ['Boolean', 'AND, OR, XOR, NOT'],
+  ['Dates', 'TO_EPOCHMILLIS (ISO-8601 text → epoch ms), TO_ISO8601'],
+];
 
 export function WikiPage() {
   return (
@@ -12,270 +24,155 @@ export function WikiPage() {
           <h1>Documentation</h1>
         </div>
         <p className="text-muted-foreground">
-          Learn how to create and use JSON transformation specs
+          How a spec turns one JSON document into another
         </p>
       </div>
 
-      <Tabs defaultValue="overview" className="space-y-6">
+      <Tabs defaultValue="mappings" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="mapping">Field Mapping</TabsTrigger>
-          <TabsTrigger value="rules">Rules</TabsTrigger>
-          <TabsTrigger value="function">Functions</TabsTrigger>
+          <TabsTrigger value="mappings">Path Mappings</TabsTrigger>
+          <TabsTrigger value="wildcards">Arrays</TabsTrigger>
+          <TabsTrigger value="lookups">Lookups &amp; Constants</TabsTrigger>
+          <TabsTrigger value="operations">Operations</TabsTrigger>
+          <TabsTrigger value="debugging">Debugging</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-6">
+        <TabsContent value="mappings">
           <Card>
             <CardHeader>
-              <CardTitle>What are JSON Specs?</CardTitle>
-              <CardDescription>Understanding transformation specifications</CardDescription>
+              <CardTitle>Path mappings</CardTitle>
+              <CardDescription>Read a JSONPath from the input, write it to the output</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <p>
-                JSON Specs are configuration files that define how to transform one JSON structure into another.
-                This tool supports three types of transformations:
+                A spec is a list of <code>pathMappings</code>. Each one copies the value at its{' '}
+                <code>source</code> path to its <code>target</code> path, creating the objects and
+                arrays the target needs. The whole spec is validated before anything runs.
+              </p>
+              <Code>{`{
+  "pathMappings": [
+    { "source": "$.order.id", "target": "$.invoice.number" },
+    { "source": "$.order.customer['first name']", "target": "$.invoice.customer" }
+  ]
+}`}</Code>
+              <p>
+                Sources may use filters (<code>{'$.items[?(@.qty > 1)]'}</code>), deep scan (
+                <code>$..sku</code>) and functions (<code>$.sum($.items[*].price)</code>). Keys with
+                spaces or dots need bracket notation.
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="wildcards">
+          <Card>
+            <CardHeader>
+              <CardTitle>Arrays and wildcards</CardTitle>
+              <CardDescription>Indexes are kept element by element</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p>
+                With <code>[*]</code> on both sides, every element is written at the same index, so an
+                element without the field leaves a gap instead of shifting the next ones. Fewer
+                wildcards in the target flatten the innermost levels; more wildcards in the target
+                than in the source are rejected.
+              </p>
+              <Code>{`{ "source": "$.orders[*].items[*].sku", "target": "$.lines[*].skus[*]" }
+{ "source": "$.orders[*].items[*].sku", "target": "$.allSkus[*]" }`}</Code>
+              <p>The input itself may be an array:</p>
+              <Code>{`{ "source": "$[*].name", "target": "$.names[*]" }`}</Code>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="lookups">
+          <Card>
+            <CardHeader>
+              <CardTitle>Lookup tables and constants</CardTitle>
+              <CardDescription>Translate codes, or write values that are not in the input</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Code>{`{
+  "lookupTables": [{ "tableName": "statuses", "tableData": { "P": "PAID" } }],
+  "pathMappings": [
+    { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" },
+    { "target": "$.invoice.currency", "additionalTransform": { "constantSourceValue": "BRL" } }
+  ]
+}`}</Code>
+              <p>
+                A mapping that names a table which does not exist is rejected when the spec is
+                validated.
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="operations">
+          <Card>
+            <CardHeader>
+              <CardTitle>Operations</CardTitle>
+              <CardDescription>
+                <code>additionalTransform</code> combines the source value with an operand
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <table className="w-full text-left">
+                <tbody>
+                  {OPERATIONS.map(([kind, operators]) => (
+                    <tr key={kind} className="border-b border-border">
+                      <td className="py-2 pr-4">{kind}</td>
+                      <td className="py-2 font-mono">{operators}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p>
+                <code>RHS_</code> puts the operand on the right of the source value (
+                <code>source - operand</code>), <code>LHS_</code> on the left (
+                <code>operand - source</code>). The operand is a constant (
+                <code>constantSourceValue</code>) or another path (<code>sourcePath</code>); a path
+                with wildcards is read at the indexes of each source element.
+              </p>
+              <Code>{`{
+  "source": "$.order.items[*].price",
+  "target": "$.invoice.lines[*].total",
+  "additionalTransform": { "operator": "MUL", "sourcePath": "$.order.items[*].qty" }
+}`}</Code>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="debugging">
+          <Card>
+            <CardHeader>
+              <CardTitle>Debugging a spec</CardTitle>
+              <CardDescription>Try changes without saving them</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p>
+                The Debugger runs the spec in its editor on the server, with the same engine that
+                runs saved specs, and nothing is saved. Load a saved spec or the example, change the
+                spec or the input, and run again.
               </p>
               <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Field Mapping:</strong> Map fields from source to target using dot notation</li>
-                <li><strong>Rules:</strong> Apply a sequence of transformation rules (rename, delete, add)</li>
-                <li><strong>Functions:</strong> Use custom JavaScript functions for complex transformations</li>
+                <li>
+                  <strong>Invalid specification</strong>: the spec itself is wrong (unknown
+                  operator, missing lookup table, target with more wildcards than the source).
+                </li>
+                <li>
+                  <strong>Transformation failed</strong>: the spec is valid but cannot be applied to
+                  this input (for example, a division by zero).
+                </li>
+                <li>
+                  A missing target in the output usually means the source path matched nothing in
+                  the input.
+                </li>
               </ul>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Getting Started</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex gap-3">
-                  <Code className="w-5 h-5 mt-1 text-primary" />
-                  <div>
-                    <h4>1. Create a Spec</h4>
-                    <p className="text-muted-foreground">
-                      Go to the Editor page and create a new transformation spec
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <Zap className="w-5 h-5 mt-1 text-primary" />
-                  <div>
-                    <h4>2. Define Transform</h4>
-                    <p className="text-muted-foreground">
-                      Write your JSON configuration using one of the supported types
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <TestTube className="w-5 h-5 mt-1 text-primary" />
-                  <div>
-                    <h4>3. Test It</h4>
-                    <p className="text-muted-foreground">
-                      Use the Tester page to verify your transformation works correctly
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <BookOpen className="w-5 h-5 mt-1 text-primary" />
-                  <div>
-                    <h4>4. Manage Specs</h4>
-                    <p className="text-muted-foreground">
-                      View, edit, duplicate, or delete specs from the Specs List
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="mapping" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Field Mapping</CardTitle>
-              <CardDescription>Map fields from source to target structure</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
               <p>
-                Field mapping allows you to specify how fields in the input JSON should be mapped to fields in the output JSON.
-                Use dot notation to access nested properties.
+                When the result is right, save the spec from the Editor: each save is a new version,
+                and the API runs the active one at{' '}
+                <code>POST /api/specification/&#123;name&#125;/transform</code>.
               </p>
-
-              <div>
-                <h4 className="mb-2">Configuration Format</h4>
-                <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                  <code>{`{
-  "type": "mapping",
-  "mappings": {
-    "target.field.path": "source.field.path"
-  }
-}`}</code>
-                </pre>
-              </div>
-
-              <Alert>
-                <AlertDescription>
-                  The key is the target path where the value should be placed, and the value is the source path to read from.
-                </AlertDescription>
-              </Alert>
-
-              <div>
-                <h4 className="mb-2">Example</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <p className="mb-2">Input:</p>
-                    <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                      <code>{`{
-  "fullName": "John Doe",
-  "emailAddress": "john@example.com"
-}`}</code>
-                    </pre>
-                  </div>
-                  <div>
-                    <p className="mb-2">Output:</p>
-                    <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                      <code>{`{
-  "user": {
-    "name": "John Doe",
-    "email": "john@example.com"
-  }
-}`}</code>
-                    </pre>
-                  </div>
-                </div>
-                <p className="mt-2">Spec configuration:</p>
-                <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                  <code>{`{
-  "type": "mapping",
-  "mappings": {
-    "user.name": "fullName",
-    "user.email": "emailAddress"
-  }
-}`}</code>
-                </pre>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="rules" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Transformation Rules</CardTitle>
-              <CardDescription>Apply sequential transformations to your data</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p>
-                Rules allow you to apply a sequence of transformations. Each rule is processed in order.
-              </p>
-
-              <div>
-                <h4 className="mb-2">Configuration Format</h4>
-                <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                  <code>{`{
-  "type": "rules",
-  "rules": [
-    { "type": "rename", "from": "oldName", "to": "newName" },
-    { "type": "delete", "field": "unwanted" },
-    { "type": "add", "field": "newField", "value": "value" }
-  ]
-}`}</code>
-                </pre>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <h4>Available Rule Types</h4>
-                  <ul className="list-disc pl-6 space-y-2 mt-2">
-                    <li>
-                      <strong>rename:</strong> Rename a field
-                      <pre className="bg-muted p-2 rounded mt-1 text-sm">
-                        <code>{`{ "type": "rename", "from": "oldField", "to": "newField" }`}</code>
-                      </pre>
-                    </li>
-                    <li>
-                      <strong>delete:</strong> Remove a field
-                      <pre className="bg-muted p-2 rounded mt-1 text-sm">
-                        <code>{`{ "type": "delete", "field": "unwantedField" }`}</code>
-                      </pre>
-                    </li>
-                    <li>
-                      <strong>add:</strong> Add a new field with a value
-                      <pre className="bg-muted p-2 rounded mt-1 text-sm">
-                        <code>{`{ "type": "add", "field": "newField", "value": "defaultValue" }`}</code>
-                      </pre>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="function" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Custom Functions</CardTitle>
-              <CardDescription>Use JavaScript for complex transformations</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p>
-                For complex transformations, you can write custom JavaScript functions. The function receives
-                the input data as a parameter named <code className="bg-muted px-1 rounded">data</code> and should return the transformed result.
-              </p>
-
-              <Alert>
-                <AlertDescription>
-                  The function body should be a return statement. You have access to standard JavaScript methods.
-                </AlertDescription>
-              </Alert>
-
-              <div>
-                <h4 className="mb-2">Configuration Format</h4>
-                <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                  <code>{`{
-  "type": "function",
-  "transform": "return { ...data, processed: true };"
-}`}</code>
-                </pre>
-              </div>
-
-              <div>
-                <h4 className="mb-2">Examples</h4>
-                
-                <div className="space-y-4">
-                  <div>
-                    <p className="mb-2">Add timestamp:</p>
-                    <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                      <code>{`{
-  "type": "function",
-  "transform": "return { ...data, timestamp: Date.now() };"
-}`}</code>
-                    </pre>
-                  </div>
-
-                  <div>
-                    <p className="mb-2">Transform array:</p>
-                    <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                      <code>{`{
-  "type": "function",
-  "transform": "return { users: data.map(u => ({ name: u.fullName, email: u.email })) };"
-}`}</code>
-                    </pre>
-                  </div>
-
-                  <div>
-                    <p className="mb-2">Conditional logic:</p>
-                    <pre className="bg-muted p-4 rounded-lg overflow-auto">
-                      <code>{`{
-  "type": "function",
-  "transform": "return { ...data, status: data.age >= 18 ? 'adult' : 'minor' };"
-}`}</code>
-                    </pre>
-                  </div>
-                </div>
-              </div>
             </CardContent>
           </Card>
         </TabsContent>

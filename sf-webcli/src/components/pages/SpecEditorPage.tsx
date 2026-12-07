@@ -1,170 +1,114 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Spec } from '../../lib/types';
-import { specsStorage } from '../../lib/storage';
+import { api } from '../../lib/api';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Switch } from '../ui/switch';
-import { Save, AlertCircle } from 'lucide-react';
-import { toast } from 'sonner@2.0.3';
 import { Alert, AlertDescription } from '../ui/alert';
+import { Save, AlertCircle, Bug } from 'lucide-react';
+import { toast } from 'sonner@2.0.3';
 
 interface SpecEditorPageProps {
-  specId?: string;
-  onSaved?: () => void;
+  specName?: string;
+  onSaved?: (name: string) => void;
+  onDebug?: (name: string) => void;
 }
 
-export function SpecEditorPage({ specId, onSaved }: SpecEditorPageProps) {
+const NEW = '__new__';
+const EMPTY_SPEC = { pathMappings: [{ source: '$.a', target: '$.b' }] };
+
+export function SpecEditorPage({ specName, onSaved, onDebug }: SpecEditorPageProps) {
+  const [specs, setSpecs] = useState<Spec[]>([]);
+  const [selected, setSelected] = useState(specName ?? '');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [schemaVersion, setSchemaVersion] = useState('1.0');
-  const [published, setPublished] = useState(false);
-  const [targetTopic, setTargetTopic] = useState('');
-  const [configJson, setConfigJson] = useState('');
-  const [jsonError, setJsonError] = useState<string | null>(null);
-  const [selectedSpec, setSelectedSpec] = useState<string>(specId || '');
-  const [specs, setSpecs] = useState<Spec[]>([]);
+  const [specJson, setSpecJson] = useState(JSON.stringify(EMPTY_SPEC, null, 2));
+  const [history, setHistory] = useState<Spec[]>([]);
+
+  const jsonError = (() => {
+    try {
+      JSON.parse(specJson);
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Invalid JSON';
+    }
+  })();
+
+  const refreshList = () =>
+    api
+      .list()
+      .then((page) => setSpecs(page.content))
+      .catch((error) => toast.error(`Could not load specs: ${error.message}`));
 
   useEffect(() => {
-    setSpecs(specsStorage.getAll());
+    refreshList();
   }, []);
 
   useEffect(() => {
-    if (specId) {
-      setSelectedSpec(specId);
-      loadSpec(specId);
-    }
-  }, [specId]);
+    if (specName) loadSpec(specName);
+  }, [specName]);
 
-  const loadSpec = (id: string) => {
-    const spec = specsStorage.getById(id);
-    if (spec) {
-      setName(spec.name);
-      setDescription(spec.description);
-      setSchemaVersion(spec.schemaVersion || '1.0');
-      setPublished(spec.published || false);
-      setTargetTopic(spec.targetTopic || '');
-      setConfigJson(JSON.stringify(spec.config, null, 2));
-      setJsonError(null);
-    }
+  const loadSpec = (specToLoad: string) =>
+    api
+      .get(specToLoad)
+      .then((summary) => {
+        const active = summary.specifications.find((s) => s.isActive);
+        setSelected(summary.name);
+        setName(summary.name);
+        setDescription(active?.description ?? '');
+        setSpecJson(JSON.stringify(active?.specification ?? EMPTY_SPEC, null, 2));
+        setHistory(summary.specifications);
+      })
+      .catch((error) => toast.error(error.message));
+
+  const startNew = () => {
+    setSelected('');
+    setName('');
+    setDescription('');
+    setSpecJson(JSON.stringify(EMPTY_SPEC, null, 2));
+    setHistory([]);
   };
 
-  const handleConfigChange = (value: string) => {
-    setConfigJson(value);
-    
-    // Validate JSON
-    try {
-      if (value.trim()) {
-        JSON.parse(value);
-        setJsonError(null);
-      }
-    } catch (error) {
-      setJsonError(error instanceof Error ? error.message : 'Invalid JSON');
-    }
-  };
-
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!name.trim()) {
       toast.error('Please enter a spec name');
       return;
     }
-
-    let config;
+    const body = { name: name.trim(), description, specification: JSON.parse(specJson) };
     try {
-      config = JSON.parse(configJson);
-    } catch (error) {
-      toast.error('Invalid JSON configuration');
-      return;
-    }
-
-    if (selectedSpec) {
-      specsStorage.update(selectedSpec, {
-        name,
-        description,
-        schemaVersion,
-        published,
-        targetTopic,
-        config,
-      });
-      toast.success('Spec updated successfully');
-    } else {
-      const newSpec = specsStorage.create({
-        name,
-        description,
-        schemaVersion,
-        published,
-        targetTopic,
-        config,
-      });
-      setSelectedSpec(newSpec.id);
-      setSpecs(specsStorage.getAll());
-      toast.success('Spec created successfully');
-    }
-
-    if (onSaved) {
-      onSaved();
-    }
-  };
-
-  const handleSpecSelect = (value: string) => {
-    if (value === '__new__') {
-      setSelectedSpec('');
-      setName('');
-      setDescription('');
-      setSchemaVersion('1.0');
-      setPublished(false);
-      setTargetTopic('');
-      setConfigJson('');
-      setJsonError(null);
-    } else {
-      setSelectedSpec(value);
-      loadSpec(value);
-    }
-  };
-
-  const exampleConfigs = {
-    mapping: {
-      type: 'mapping',
-      mappings: {
-        'user.name': 'fullName',
-        'user.email': 'emailAddress',
-        'user.age': 'age'
+      if (selected) {
+        await api.update(body);
+        toast.success('Saved as a new version');
+      } else {
+        await api.create(body);
+        toast.success('Spec created');
       }
-    },
-    rules: {
-      type: 'rules',
-      rules: [
-        { type: 'rename', from: 'oldField', to: 'newField' },
-        { type: 'delete', field: 'unwantedField' },
-        { type: 'add', field: 'newField', value: 'defaultValue' }
-      ]
-    },
-    function: {
-      type: 'function',
-      transform: 'return { ...data, processed: true, timestamp: Date.now() };'
+      await loadSpec(body.name);
+      await refreshList();
+      onSaved?.(body.name);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not save the spec');
     }
-  };
-
-  const loadExample = (type: keyof typeof exampleConfigs) => {
-    setConfigJson(JSON.stringify(exampleConfigs[type], null, 2));
-    setJsonError(null);
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="p-6 max-w-6xl mx-auto">
       <div className="mb-6">
-        <Label htmlFor="spec-select">Select Spec to Edit</Label>
-        <Select value={selectedSpec || '__new__'} onValueChange={handleSpecSelect}>
+        <Label htmlFor="spec-select">Spec to edit</Label>
+        <Select
+          value={selected || NEW}
+          onValueChange={(value) => (value === NEW ? startNew() : loadSpec(value))}
+        >
           <SelectTrigger id="spec-select">
             <SelectValue placeholder="Create new or select existing spec" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__new__">Create New Spec</SelectItem>
+            <SelectItem value={NEW}>Create New Spec</SelectItem>
             {specs.map((spec) => (
-              <SelectItem key={spec.id} value={spec.id}>
+              <SelectItem key={spec.name} value={spec.name}>
                 {spec.name}
               </SelectItem>
             ))}
@@ -177,7 +121,11 @@ export function SpecEditorPage({ specId, onSaved }: SpecEditorPageProps) {
           <Card>
             <CardHeader>
               <CardTitle>Spec Details</CardTitle>
-              <CardDescription>Basic information about the spec</CardDescription>
+              <CardDescription>
+                {selected
+                  ? 'Saving creates a new version and makes it the active one'
+                  : 'The name identifies the spec and cannot change later'}
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
@@ -185,8 +133,9 @@ export function SpecEditorPage({ specId, onSaved }: SpecEditorPageProps) {
                 <Input
                   id="name"
                   value={name}
+                  disabled={!!selected}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="My Transformation Spec"
+                  placeholder="order-to-invoice"
                 />
               </div>
               <div>
@@ -196,83 +145,56 @@ export function SpecEditorPage({ specId, onSaved }: SpecEditorPageProps) {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe what this spec does..."
+                  maxLength={500}
                   rows={3}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="schemaVersion">Schema Version</Label>
-                  <Input
-                    id="schemaVersion"
-                    value={schemaVersion}
-                    onChange={(e) => setSchemaVersion(e.target.value)}
-                    placeholder="1.0"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="targetTopic">Target Topic</Label>
-                  <Input
-                    id="targetTopic"
-                    value={targetTopic}
-                    onChange={(e) => setTargetTopic(e.target.value)}
-                    placeholder="events/topic"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="published">Published</Label>
-                <Switch
-                  id="published"
-                  checked={published}
-                  onCheckedChange={setPublished}
                 />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Examples</CardTitle>
-              <CardDescription>Load example configurations</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => loadExample('mapping')}
-              >
-                Field Mapping
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => loadExample('rules')}
-              >
-                Transformation Rules
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full justify-start"
-                onClick={() => loadExample('function')}
-              >
-                Custom Function
-              </Button>
-            </CardContent>
-          </Card>
+          {history.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Versions</CardTitle>
+                <CardDescription>Newest first; load one to edit it again</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {history.map((version) => (
+                  <button
+                    key={version.version}
+                    onClick={() =>
+                      setSpecJson(JSON.stringify(version.specification, null, 2))
+                    }
+                    className="w-full text-left px-3 py-2 rounded-md hover:bg-accent"
+                  >
+                    v{version.version}
+                    {version.isActive && ' (active)'}
+                    {version.createdAt &&
+                      ` · ${new Date(version.createdAt).toLocaleString()}`}
+                    {version.description && (
+                      <span className="block text-muted-foreground">{version.description}</span>
+                    )}
+                  </button>
+                ))}
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>JSON Configuration</CardTitle>
-              <CardDescription>Define the transformation logic</CardDescription>
+              <CardTitle>Specification</CardTitle>
+              <CardDescription>
+                Path mappings, lookup tables and operations; see Documentation
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <Textarea
-                value={configJson}
-                onChange={(e) => handleConfigChange(e.target.value)}
-                placeholder="Enter JSON configuration..."
-                rows={20}
+                aria-label="Specification"
+                value={specJson}
+                onChange={(e) => setSpecJson(e.target.value)}
+                rows={22}
                 className="font-mono"
               />
               {jsonError && (
@@ -284,10 +206,18 @@ export function SpecEditorPage({ specId, onSaved }: SpecEditorPageProps) {
             </CardContent>
           </Card>
 
-          <Button onClick={handleSave} className="w-full" disabled={!!jsonError}>
-            <Save className="w-4 h-4 mr-2" />
-            {selectedSpec ? 'Update Spec' : 'Create Spec'}
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={handleSave} className="flex-1" disabled={!!jsonError}>
+              <Save className="w-4 h-4 mr-2" />
+              {selected ? 'Save New Version' : 'Create Spec'}
+            </Button>
+            {selected && onDebug && (
+              <Button variant="outline" onClick={() => onDebug(selected)}>
+                <Bug className="w-4 h-4 mr-2" />
+                Debug
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </div>
