@@ -50,13 +50,6 @@ public final class br/com/sf/json2json/core/transformer/model/PathMapping {
 }
 
 public final class br/com/sf/json2json/core/transformer/model/SourceTransform {
-	public static final field BOOLEAN Ljava/lang/String;
-	public static final field Companion Lbr/com/sf/json2json/core/transformer/model/SourceTransform$Companion;
-	public static final field NUMERIC Ljava/lang/String;
-	public static final field STRING Ljava/lang/String;
-	public static final field UNARY_BOOLEAN Ljava/lang/String;
-	public static final field UNARY_PREFIX Ljava/lang/String;
-	public static final field UNARY_TIME Ljava/lang/String;
 	public fun <init> ()V
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -71,35 +64,6 @@ public final class br/com/sf/json2json/core/transformer/model/SourceTransform {
 	public final fun getSourcePath ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
-}
-
-public final class br/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation : java/lang/Enum {
-	public static final field ADD Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field AND Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field Companion Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation$Companion;
-	public static final field LHS_DIV Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field LHS_STRING_CONCAT Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field LHS_SUB Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field MUL Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field NOT Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field OR Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field RHS_DIV Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field RHS_STRING_CONCAT Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field RHS_SUB Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field TO_EPOCHMILLIS Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field TO_ISO8601 Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static final field XOR Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getType ()Ljava/lang/String;
-	public static fun valueOf (Ljava/lang/String;)Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-	public static fun values ()[Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;
-}
-
-public final class br/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation$Companion {
-	public final fun isUnary (Lbr/com/sf/json2json/core/transformer/model/SourceTransform$AllowedOperation;)Z
-}
-
-public final class br/com/sf/json2json/core/transformer/model/SourceTransform$Companion {
 }
 
 public final class br/com/sf/json2json/core/transformer/model/TracedTransformation {

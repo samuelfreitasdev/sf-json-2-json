@@ -16,9 +16,10 @@ Package root: `br.com.sf.json2json.transformer.api`. Public: `JsonEntityTransfor
   about the spec belong in the validation, not in the per-element code that runs it.
 - `components/services/` – `SpecificationParser` (parse + validate), `SourceValueExtractor`,
   `TransformationExecutor` (applies one `PathMapping`), `LookupService`, `PathManipulationService`.
-- `components/transformation/` – operations created via `OperationFactory`.
-  `components/transformation/service/TransformationExecutor` is a *different* class from
-  `components/services/TransformationExecutor` (operation-level vs mapping-level).
+- `components/transformation/operator/` – `Operator` (name, arity, `ValueType`, operation) and
+  `OperatorRegistry`, which holds the built-in operators. The type check and its error live in
+  `Operator.apply`; `LHS_` operators are their `RHS_` twin `swapped()`. `type/Arithmetic` does
+  exact number arithmetic.
 - `components/validation/` – spec validation rules (`spec/*Validator`), operator/scalar checks.
 - Tracing (`transformWithTrace`): `TransformationExecutor` records a `TracedWrite` at each write
   it makes, with the input paths from `SourcePathTracer` (`AS_PATH_LIST`, or the paths inside a
@@ -30,8 +31,8 @@ Package root: `br.com.sf.json2json.transformer.api`. Public: `JsonEntityTransfor
   every message key used in code must exist there, or the error surfaces as a
   `MissingResourceException` instead of the intended one.
 
-Supported operators are the `SourceTransform.AllowedOperation` enum in `sf-core`. To add one,
-follow the `create-operation` skill (`.claude/skills/create-operation/`).
+Supported operators are the entries of `OperatorRegistry.builtIn`; the spec names them as text.
+To add one, follow the `create-operation` skill (`.claude/skills/create-operation/`).
 
 ## Wildcards
 
