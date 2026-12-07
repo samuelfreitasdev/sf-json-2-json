@@ -78,6 +78,7 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
   `TO_EPOCHMILLIS`, and accepts any whole number of epoch milliseconds. Before, it wrote
   `2026-01-15 07:30:00 BRT` in the JVM's time zone, so the output changed from machine to machine,
   and rejected small epochs read as `Int`. To keep a local format, convert the instant downstream.
+  ([#2](https://github.com/samuelfreitasdev/sf-json-2-json/pull/2))
 - The published modules only depend on what they use: `sf-core` on the Kotlin stdlib, and
   `sf-json-transformer` adds Jackson 2, JsonPath and kotlin-logging. Before, both brought
   kotlinx-coroutines (with its Reactor integration) and kotlin-reflect into their users' runtime.
