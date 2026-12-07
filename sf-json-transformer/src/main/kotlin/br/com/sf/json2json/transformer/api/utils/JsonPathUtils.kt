@@ -21,13 +21,14 @@ internal class JsonPathUtils {
             path: JsonPath,
             value: Any?,
         ): LinkedHashMap<String, Any?> {
-            assert(path.isDefinite) { "Path must be absolute: ${path.path}" }
-
-            //            json
-            //                .configuration()
-            //                .addOptions(Option.SUPPRESS_EXCEPTIONS)
-            //                .mappingProvider(JacksonMappingProvider())
-            //                .jsonProvider(JacksonJsonProvider())
+            if (!path.isDefinite) {
+                throw TransformationException(
+                    JsonPathTransformerValidationError.getStringFromBundle(
+                        JsonPathTransformerValidationError.TARGET_NOT_DEFINITE,
+                        path.path,
+                    )
+                )
+            }
 
             // The compiled path is in bracket notation (`$['a b']['c.d'][0]`), so keys with
             // spaces, dots or quotes survive; keep that notation while walking it.

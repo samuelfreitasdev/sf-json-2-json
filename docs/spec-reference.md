@@ -2,7 +2,7 @@
 
 A spec is a JSON document with two lists: `pathMappings`, the work to do, and `lookupTables`, the
 translation tables some mappings use. Mappings run in order, and each one writes into the same
-output document.
+output document; a constant that fills a list runs after the others (see [Constants](#constants)).
 
 ```json
 {
@@ -66,6 +66,19 @@ A mapping without `source` writes its constant:
 ```
 
 Constants are scalars: text, a number or a boolean.
+
+A target with wildcards fills every element the other mappings put in the output, at any depth,
+wherever the constant sits in the spec: these mappings run after all the others.
+
+```json
+{ "target": "$.invoice.items[*].lines[*].unit", "additionalTransform": { "constantSourceValue": "UN" } }
+```
+
+Every line of every item gets `"unit": "UN"`; an item without `lines` gets nothing, and nothing is
+written when the output has no `items`. A fixed index next to a wildcard works the same way, in
+either order: `$.invoice.items[*].lines[0].unit` writes in the first line of each item that has
+one, and `$.invoice.items[2].lines[*].unit` in every line of the third item, if there is one. A constant without wildcards runs in its place, so a later
+mapping writing the same target replaces it.
 
 ## Lookup tables
 

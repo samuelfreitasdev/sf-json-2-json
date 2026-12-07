@@ -75,6 +75,24 @@ internal class TransformationExecutor(
         return inputObject.json()
     }
 
+    /**
+     * Writes the constant of [pathMapping] into every element its wildcard target matches in
+     * [output], the document the other mappings built; nothing when there is no such element.
+     */
+    fun fillList(
+        pathMapping: PathMapping,
+        output: DocumentContext,
+        writes: MutableList<TracedWrite>? = null,
+    ): Map<String, Any?> {
+        val trace = writes?.let { WriteTrace(it, pathMapping, output) }
+        val value = pathMapping.additionalTransform?.constantSourceValue
+        for (target in pathManipulationService.elementPaths(pathMapping.target, output)) {
+            deeplySet(output, JsonPath.compile(target), value)
+            trace?.wrote(target)
+        }
+        return output.json()
+    }
+
     private fun processAdditionalTransformations(
         srcValue: Any?,
         pathMapping: PathMapping,

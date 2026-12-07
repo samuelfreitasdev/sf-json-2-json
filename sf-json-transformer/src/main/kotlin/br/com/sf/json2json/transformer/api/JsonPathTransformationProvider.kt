@@ -104,12 +104,19 @@ internal constructor(
         trace: MutableList<MappingTrace>?,
     ): Map<String, Any?> {
 
+        // A constant that fills a list has no source to tell how many elements there are: it runs
+        // after the other mappings, over the elements they put in the output.
+        val (fills, inOrder) = model.pathMappings.withIndex().partition { isListFill(it.value) }
+        val traces = mutableListOf<MappingTrace>()
+
         val transformed: Map<String, Any?> =
-            model.pathMappings
-                .mapIndexed { index, mapping ->
+            (inOrder + fills)
+                .map { (index, mapping) ->
                     val writes = trace?.let { mutableListOf<TracedWrite>() }
                     val result =
-                        if (isArrayWildcardMapping(mapping)) {
+                        if (isListFill(mapping)) {
+                            transformationExecutor.fillList(mapping, inputObject, writes)
+                        } else if (isArrayWildcardMapping(mapping)) {
                             processArrayWildcardMapping(
                                 mapping,
                                 inputObject,
@@ -128,13 +135,23 @@ internal constructor(
                                 writes,
                             )
                         }
-                    writes?.let { trace.add(MappingTrace(index, it)) }
+                    writes?.let { traces.add(MappingTrace(index, it)) }
                     result
                 }
                 .flatMap { it.entries }
                 .associate { it.key to it.value }
 
+        trace?.addAll(traces.sortedBy { it.index })
         return transformed
+    }
+
+    /** A constant with wildcards in its target, such as `$.items[*].currency`. */
+    private fun isListFill(pathMapping: PathMapping): Boolean {
+        val transform = pathMapping.additionalTransform ?: return false
+        return pathMapping.source == null &&
+            transform.constantSourceValue != null &&
+            transform.operator == null &&
+            isArrayWildCard(pathMapping.target, false)
     }
 
     private fun isArrayWildcardMapping(pathMapping: PathMapping): Boolean {

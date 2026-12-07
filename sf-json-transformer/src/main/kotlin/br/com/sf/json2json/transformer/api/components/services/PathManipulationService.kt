@@ -87,6 +87,21 @@ internal class PathManipulationService {
         return copy(sourcePath = replaceWildcards(operand, indexes.take(wildcards)))
     }
 
+    /**
+     * The definite paths [target] points to in [document], one per list element it matches:
+     * `$.items[*].lines[*].unit` gives `$['items'][0]['lines'][1]['unit']` for every line of every
+     * item that exists. The path up to its last list segment, a wildcard or a fixed index, must
+     * already exist, so `$.items[*].lines[3].unit` only writes in the items that have a 4th line.
+     * Empty when no such element exists.
+     */
+    fun elementPaths(target: String, document: DocumentContext): List<String> {
+        val segments = segments(JsonPath.compile(target).path)
+        val lastListSegment = segments.indexOfLast { it == WILDCARD || INDEX.matches(it) }
+        val elements = "$" + segments.take(lastListSegment + 1).joinToString("")
+        val rest = segments.drop(lastListSegment + 1).joinToString("")
+        return concretePaths(elements, document).map { it + rest }
+    }
+
     fun replaceWildCardWith(target: String, index: Int): String {
         return target.replace(WILDCARD, "[$index]")
     }
@@ -122,6 +137,7 @@ internal class PathManipulationService {
     private companion object {
         const val WILDCARD = "[*]"
         val WHITESPACE = "\\s".toRegex()
+        val INDEX = Regex("""\[\d+]""")
         val SEGMENT = Regex("""\['(?:[^'\\]|\\.)*'\]|\[[^\]]*\]""")
     }
 }

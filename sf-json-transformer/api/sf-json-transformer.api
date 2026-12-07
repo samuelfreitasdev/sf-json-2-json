@@ -90,6 +90,7 @@ public final class br/com/sf/json2json/transformer/api/domain/exception/JsonPath
 	public static final field SOURCE_NOT_SCALAR Ljava/lang/String;
 	public static final field TABLE_NAME_TOO_LONG Ljava/lang/String;
 	public static final field TARGET_HAS_MORE_WILDCARDS Ljava/lang/String;
+	public static final field TARGET_NOT_DEFINITE Ljava/lang/String;
 	public static final field TARGET_NOT_WRITABLE Ljava/lang/String;
 	public static final field UNSUPPORTED_OPERATION Ljava/lang/String;
 	public fun <init> (Ljava/lang/String;)V

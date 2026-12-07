@@ -40,6 +40,12 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
 - Single-wildcard sources (`$.a[*].n` → `$.r[*].n`) are expanded the same way, so an element
   without the field leaves a gap instead of shifting the next ones. Sources that cannot be aligned
   (deep scan `..`, filters) are written as a whole list by `TransformationExecutor.setArrayValues`.
+- A constant with `[*]` in its target (no source) runs after every other mapping, in spec order:
+  `TransformationExecutor.fillList` writes it at each element that
+  `PathManipulationService.elementPaths` finds in the output.
+- `deeplySet` only takes definite paths and throws `TARGET_NOT_DEFINITE` otherwise. Don't use
+  `assert` for such checks: Gradle runs tests with assertions on and production runs without
+  them, so the tests would not see what production does.
 - `deeplySet` fills array gaps with `null` in a list of values and with `{}` in a list of objects.
 
 ## JsonPath gotchas

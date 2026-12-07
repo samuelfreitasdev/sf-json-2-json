@@ -42,6 +42,7 @@ class JsonPathTransformerValidationError : ValidationError {
         const val INVALID_OPERATOR_FOR_TYPE: String = "INVALID_OPERATOR_FOR_TYPE"
         const val NULL_SOURCE: String = "NULL_SOURCE"
         const val TARGET_NOT_WRITABLE: String = "TARGET_NOT_WRITABLE"
+        const val TARGET_NOT_DEFINITE: String = "TARGET_NOT_DEFINITE"
         const val NULL_TARGET: String = "NULL_TARGET"
         const val INVALID_OPERATOR: String = "INVALID_OPERATOR"
         const val INVALID_CONSTANT_NOT_SCALAR: String = "INVALID_CONSTANT_NOT_SCALAR"

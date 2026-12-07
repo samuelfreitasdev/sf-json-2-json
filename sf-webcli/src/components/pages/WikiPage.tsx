@@ -99,6 +99,10 @@ export function WikiPage() {
                 A mapping that names a table which does not exist is rejected when the spec is
                 validated.
               </p>
+              <p>
+                A constant whose target has wildcards (<code>$.items[*].currency</code>) fills every
+                element the other mappings created, at any depth: it runs after all of them.
+              </p>
             </CardContent>
           </Card>
         </TabsContent>
