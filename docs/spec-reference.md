@@ -115,8 +115,9 @@ each (`CODE: description`). It is rejected when:
 
 - a path is not valid JSONPath, or a target is neither a definite path nor a wildcard array;
 - a target has more wildcards than its source;
-- an operator is unknown, a binary operator has no operand, a unary operator has one, or an
-  operator has no source;
+- a mapping has neither a source nor a constant;
+- an operator is unknown, a binary operator has no operand, a unary operator has one, an
+  operator has no source, or an operand path has no operator;
 - a constant is not a scalar, or `constantSourceValue` and `sourcePath` are both set;
 - a lookup table has no name, an invalid or too long name, a duplicate name, or a mapping names a
   table that does not exist.
