@@ -8,4 +8,9 @@ interface EntityTransformerApi {
      * object as described by [spec].
      */
     fun transform(input: Any, spec: TransformationModel): Map<String, Any?>
+
+    /**
+     * Checks [spec] without transforming anything; throws the implementation's error if invalid.
+     */
+    fun validate(spec: TransformationModel)
 }

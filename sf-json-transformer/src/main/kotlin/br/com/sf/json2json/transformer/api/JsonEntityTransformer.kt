@@ -38,8 +38,7 @@ class JsonEntityTransformer(
 
         val (output, duration) =
             measureTimedValue {
-                val specMapping =
-                    transformationProvider.spec(mapper.writeValueAsString(spec), configuration)
+                val specMapping = parse(spec)
                 transformationProvider.transform(
                     inputMapper.writeValueAsString(input),
                     specMapping,
@@ -52,6 +51,14 @@ class JsonEntityTransformer(
         }
         return output
     }
+
+    /** Throws `TransformationSpecValidationException` when [spec] is invalid. */
+    override fun validate(spec: TransformationModel) {
+        parse(spec)
+    }
+
+    private fun parse(spec: TransformationModel) =
+        transformationProvider.spec(mapper.writeValueAsString(spec), configuration)
 
     companion object {
 

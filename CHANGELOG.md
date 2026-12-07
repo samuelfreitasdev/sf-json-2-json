@@ -52,6 +52,8 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Changed
 
+- **Breaking:** `EntityTransformerApi` has a `validate(spec)` method to check a spec without an
+  input; other implementations of the port need to add it ([#37](https://github.com/samuelfreitasdev/sf-json-2-json/pull/37)).
 - **Breaking:** `EntityTransformerApi.transform` takes the input as `Any` (a `Map` or a `List`),
   so a document whose root is an array can go through the facade. Kotlin callers passing a `Map`
   only need to recompile ([#33](https://github.com/samuelfreitasdev/sf-json-2-json/pull/33)).
@@ -70,6 +72,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- The API rejects an invalid specification on create and update with a 400 and the library's
+  message, instead of saving it and failing only when it runs; nothing is saved
+  ([#37](https://github.com/samuelfreitasdev/sf-json-2-json/pull/37)).
 - **Breaking:** dividing whole numbers keeps the fraction: `250` `RHS_DIV` `4` is `62.5`, not
   `62`. An exact division stays whole (`10 / 2` is `5`). JSON does not tell `250` from `250.0`, so
   the result no longer depends on how the client wrote the number
