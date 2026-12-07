@@ -5,7 +5,6 @@ import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.transformer.api.components.validation.ScalarTypeValidator
 import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
-import com.jayway.jsonpath.InvalidPathException
 import com.jayway.jsonpath.JsonPath
 
 /** This class is responsible only for validating additional transform operations. */
@@ -28,7 +27,7 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
         if (additionalSrc != null) {
             try {
                 JsonPath.compile(additionalSrc)
-            } catch (ex: InvalidPathException) {
+            } catch (ex: RuntimeException) {
                 errors.add(
                     JsonPathTransformerValidationError(
                         JsonPathTransformerValidationError.INVALID_JSON_PATH,

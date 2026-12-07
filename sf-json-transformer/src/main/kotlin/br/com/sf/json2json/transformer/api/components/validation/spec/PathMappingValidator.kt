@@ -5,59 +5,23 @@ import br.com.sf.json2json.transformer.api.components.validation.JsonPathUtil
 import br.com.sf.json2json.transformer.api.components.validation.JsonPathWildcardUtil
 import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
-import com.jayway.jsonpath.InvalidPathException
 import com.jayway.jsonpath.JsonPath
 
 /** This class is responsible only for validating PathMapping objects. */
 internal class PathMappingValidator : SpecValidationRule<PathMapping> {
 
     override fun validate(input: PathMapping): List<ValidationError> {
-        val errors = mutableListOf<ValidationError>()
-
         // A mapping without a source (a constant) still writes to its target.
-        if (input.source.isNullOrEmpty()) {
-            return invalidPath(input.target)
-        }
+        val source = input.source?.takeUnless { it.isEmpty() }
+        val syntaxErrors = listOfNotNull(source, input.target).flatMap(::invalidPath)
+        // The other rules compile the paths again, so they only run on valid ones.
+        if (source == null || syntaxErrors.isNotEmpty()) return syntaxErrors
 
-        errors.addAll(validateJsonPathSyntax(input.source!!, input.target))
-        errors.addAll(validateWildcardRules(input.source!!, input.target))
-
-        return errors
-    }
-
-    private fun validateJsonPathSyntax(source: String, target: String): List<ValidationError> {
-        val errors = mutableListOf<ValidationError>()
-
-        // Validate source path
-        try {
-            val compiledSrc = JsonPath.compile(source)
-            val compiledTgt = JsonPath.compile(target)
-
-            errors.addAll(validatePathDefiniteness(compiledSrc, compiledTgt, target))
-        } catch (e: InvalidPathException) {
-            errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.INVALID_JSON_PATH,
-                    source,
-                    e.message,
-                )
-            )
-        }
-
-        // Validate target path
-        try {
-            JsonPath.compile(target)
-        } catch (e: InvalidPathException) {
-            errors.add(
-                JsonPathTransformerValidationError(
-                    JsonPathTransformerValidationError.INVALID_JSON_PATH,
-                    target,
-                    e.message,
-                )
-            )
-        }
-
-        return errors
+        return validatePathDefiniteness(
+            JsonPath.compile(source),
+            JsonPath.compile(input.target),
+            input.target,
+        ) + validateWildcardRules(source, input.target)
     }
 
     private fun validatePathDefiniteness(
@@ -131,6 +95,7 @@ internal class PathMappingValidator : SpecValidationRule<PathMapping> {
             JsonPath.compile(path)
             emptyList()
         } catch (e: RuntimeException) {
+            // InvalidPathException, or IllegalArgumentException for an empty path
             listOf(
                 JsonPathTransformerValidationError(
                     JsonPathTransformerValidationError.INVALID_JSON_PATH,
