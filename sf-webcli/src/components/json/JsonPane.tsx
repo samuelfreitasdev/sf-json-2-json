@@ -6,6 +6,7 @@ import { Button } from '../ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { describeSize, parseJson, pretty } from '../../lib/json';
 import { JsonEditor } from './JsonEditor';
+import type { PathHighlight } from './highlight';
 
 interface JsonPaneProps {
   /** Small label before the title, e.g. the step number in the debugger. */
@@ -22,6 +23,8 @@ interface JsonPaneProps {
   /** Replaces the status line. */
   status?: ReactNode;
   className?: string;
+  highlights?: PathHighlight[];
+  onPointerPath?: (path: string | null, action: 'hover' | 'click') => void;
 }
 
 /** A titled JSON editor with Format and Copy, and a status line saying whether the JSON parses. */
@@ -36,6 +39,8 @@ export function JsonPane({
   children,
   status,
   className,
+  highlights,
+  onPointerPath,
 }: JsonPaneProps) {
   const parsed = value.trim() ? parseJson(value) : null;
   const editable = !!onChange;
@@ -51,9 +56,9 @@ export function JsonPane({
     >
       <header className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
         {badge}
-        <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
+        <h2 className="shrink-0 text-sm font-semibold tracking-tight">{title}</h2>
         {hint && <span className="truncate text-xs text-muted-foreground">{hint}</span>}
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="ml-auto flex min-w-0 items-center gap-0.5">
           {actions}
           {editable && (
             <IconAction label="Format" onClick={format} disabled={!parsed?.ok}>
@@ -76,6 +81,8 @@ export function JsonPane({
             onChange={onChange}
             readOnly={!editable}
             placeholder={placeholder}
+            highlights={highlights}
+            onPointerPath={onPointerPath}
           />
         )}
       </div>
@@ -120,7 +127,7 @@ export function IconAction({ label, onClick, disabled, children }: IconActionPro
           aria-label={label}
           onClick={onClick}
           disabled={disabled}
-          className="size-7 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
+          className="size-7 shrink-0 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
         >
           {children}
         </Button>

@@ -8,6 +8,10 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Debugger highlighting: an Off / Hover / Click switch (off by default) shows, for the path
+  mapping under the mouse or the one clicked, the input values it read, the operands it used and
+  the output values it wrote, with a count in the Spec header; Esc clears a pinned mapping. While
+  it is on, runs go through `/api/transform/trace` ([#41](https://github.com/samuelfreitasdev/sf-json-2-json/pull/41)).
 - Transformation trace: `JsonEntityTransformer.trace` (and `POST /api/transform/trace`) returns
   the output plus, for each mapping by its index, the input paths it read and the output paths it
   wrote, normalized as `$['a'][0]['b']`; a mapping that matched nothing has no writes. The output
