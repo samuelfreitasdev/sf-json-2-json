@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Spec } from "../../lib/types";
-import { specsStorage } from "../../lib/storage";
+import { api } from "../../lib/api";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import {
@@ -30,22 +30,20 @@ import {
 } from "../ui/dialog";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
-import {
-  Plus,
-  Trash2,
-  Edit,
-  Copy,
-  CheckCircle,
-  Circle,
-} from "lucide-react";
+import { Plus, Trash2, Edit, Copy, Bug } from "lucide-react";
 import { toast } from "sonner@2.0.3";
 
 interface SpecsListPageProps {
-  onEditSpec: (specId: string) => void;
+  onEditSpec: (name: string) => void;
+  onDebugSpec: (name: string) => void;
 }
+
+const fail = (error: unknown) =>
+  toast.error(error instanceof Error ? error.message : String(error));
 
 export function SpecsListPage({
   onEditSpec,
+  onDebugSpec,
 }: SpecsListPageProps) {
   const [specs, setSpecs] = useState<Spec[]>([]);
   const [deleteDialogOpen, setDeleteDialogOpen] =
@@ -61,76 +59,70 @@ export function SpecsListPage({
   const [newSpecDescription, setNewSpecDescription] =
     useState("");
 
+  // The API searches names, ignoring case.
   useEffect(() => {
     loadSpecs();
-  }, []);
+  }, [searchQuery]);
 
-  const loadSpecs = () => {
-    setSpecs(specsStorage.getAll());
-  };
+  const loadSpecs = () =>
+    api
+      .list(searchQuery)
+      .then((page) => setSpecs(page.content))
+      .catch(fail);
 
-  const handleDelete = (id: string) => {
-    setSpecToDelete(id);
+  const handleDelete = (name: string) => {
+    setSpecToDelete(name);
     setDeleteDialogOpen(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (specToDelete) {
-      specsStorage.delete(specToDelete);
-      loadSpecs();
-      toast.success("Spec deleted successfully");
+      try {
+        await api.remove(specToDelete);
+        toast.success("Spec deleted");
+        await loadSpecs();
+      } catch (error) {
+        fail(error);
+      }
     }
     setDeleteDialogOpen(false);
     setSpecToDelete(null);
   };
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!newSpecName.trim()) {
       toast.error("Please enter a spec name");
       return;
     }
-
-    specsStorage.create({
-      name: newSpecName,
-      description: newSpecDescription,
-      schemaVersion: "1.0",
-      published: false,
-      targetTopic: "",
-      config: {
-        type: "mapping",
-        mappings: {},
-      },
-    });
-
-    loadSpecs();
-    setCreateDialogOpen(false);
+    try {
+      await api.create({
+        name: newSpecName.trim(),
+        description: newSpecDescription,
+        specification: { pathMappings: [] },
+      });
+      toast.success("Spec created");
+      setCreateDialogOpen(false);
+      onEditSpec(newSpecName.trim());
+    } catch (error) {
+      fail(error);
+    }
     setNewSpecName("");
     setNewSpecDescription("");
-    toast.success("Spec created successfully");
   };
 
-  const handleDuplicate = (spec: Spec) => {
-    specsStorage.create({
-      name: `${spec.name} (Copy)`,
-      description: spec.description,
-      schemaVersion: spec.schemaVersion,
-      published: false,
-      targetTopic: spec.targetTopic,
-      config: JSON.parse(JSON.stringify(spec.config)),
-    });
-    loadSpecs();
-    toast.success("Spec duplicated successfully");
+  const handleDuplicate = async (spec: Spec) => {
+    try {
+      await api.create({
+        name: `${spec.name}-copy`,
+        description: spec.description,
+        specification: spec.specification,
+      });
+      toast.success("Spec duplicated");
+      await loadSpecs();
+    } catch (error) {
+      fail(error);
+    }
   };
-
-  const filteredSpecs = specs.filter(
-    (spec) =>
-      spec.name
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
-      spec.description
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()),
-  );
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
@@ -149,7 +141,7 @@ export function SpecsListPage({
         </Button>
       </div>
 
-      {filteredSpecs.length === 0 ? (
+      {specs.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground mb-4">
@@ -167,9 +159,9 @@ export function SpecsListPage({
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredSpecs.map((spec) => (
+          {specs.map((spec) => (
             <Card
-              key={spec.id}
+              key={spec.name}
               className="hover:shadow-lg transition-shadow"
             >
               <CardHeader>
@@ -180,47 +172,33 @@ export function SpecsListPage({
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    {spec.published ? (
-                      <CheckCircle className="w-4 h-4 text-primary" />
-                    ) : (
-                      <Circle className="w-4 h-4 text-muted-foreground" />
-                    )}
-                    <span className="text-muted-foreground">
-                      {spec.published ? "Published" : "Draft"}
-                    </span>
-                  </div>
                   <p className="text-muted-foreground">
-                    Type:{" "}
+                    Version:{" "}
                     <span className="text-foreground">
-                      {spec.config?.type || "Unknown"}
+                      v{spec.version}
                     </span>
                   </p>
-                  {spec.targetTopic && (
+                  <p className="text-muted-foreground">
+                    Mappings:{" "}
+                    <span className="text-foreground">
+                      {spec.specification.pathMappings.length}
+                    </span>
+                    {" · "}Lookup tables:{" "}
+                    <span className="text-foreground">
+                      {spec.specification.lookupTables?.length ?? 0}
+                    </span>
+                  </p>
+                  {spec.createdAt && (
                     <p className="text-muted-foreground">
-                      Topic:{" "}
-                      <span className="text-foreground">
-                        {spec.targetTopic}
-                      </span>
+                      Saved:{" "}
+                      {new Date(spec.createdAt).toLocaleString()}
                     </p>
                   )}
-                  <p className="text-muted-foreground">
-                    Schema:{" "}
-                    <span className="text-foreground">
-                      {spec.schemaVersion || "1.0"}
-                    </span>
-                  </p>
-                  <p className="text-muted-foreground">
-                    Updated:{" "}
-                    {new Date(
-                      spec.updatedAt,
-                    ).toLocaleDateString()}
-                  </p>
                   <div className="flex gap-2 mt-4">
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => onEditSpec(spec.id)}
+                      onClick={() => onEditSpec(spec.name)}
                       className="flex-1"
                     >
                       <Edit className="w-4 h-4 mr-2" />
@@ -229,6 +207,15 @@ export function SpecsListPage({
                     <Button
                       variant="outline"
                       size="sm"
+                      title="Debug"
+                      onClick={() => onDebugSpec(spec.name)}
+                    >
+                      <Bug className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      title="Duplicate"
                       onClick={() => handleDuplicate(spec)}
                     >
                       <Copy className="w-4 h-4" />
@@ -236,7 +223,7 @@ export function SpecsListPage({
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleDelete(spec.id)}
+                      onClick={() => handleDelete(spec.name)}
                     >
                       <Trash2 className="w-4 h-4 text-destructive" />
                     </Button>
@@ -305,7 +292,7 @@ export function SpecsListPage({
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. This will
-              permanently delete the spec.
+              permanently delete the spec and all of its versions.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

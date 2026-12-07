@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { FileJson, FileEdit, TestTube, BookOpen, Menu } from 'lucide-react';
+import { FileJson, FileEdit, Bug, BookOpen, Menu } from 'lucide-react';
 import { PageType } from '../lib/types';
 import { Button } from './ui/button';
 import { useState } from 'react';
@@ -16,7 +16,7 @@ export function Layout({ children, currentPage, onNavigate }: LayoutProps) {
   const navItems = [
     { id: 'list' as PageType, label: 'Specs List', icon: FileJson },
     { id: 'editor' as PageType, label: 'Editor', icon: FileEdit },
-    { id: 'tester' as PageType, label: 'Tester', icon: TestTube },
+    { id: 'tester' as PageType, label: 'Debugger', icon: Bug },
     { id: 'wiki' as PageType, label: 'Documentation', icon: BookOpen },
   ];
 

@@ -21,6 +21,7 @@ repositories {
 spotless {
     format("misc") {
         target("**/.gitignore")
+        targetExclude("**/node_modules/**")
         leadingSpacesToTabs()
         trimTrailingWhitespace()
         endWithNewline()
