@@ -1,11 +1,12 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
-import { BookOpen } from 'lucide-react';
+import { JsonEditor } from '../json/JsonEditor';
+import { PageHeader } from '../PageHeader';
 
 const Code = ({ children }: { children: string }) => (
-  <pre className="bg-muted p-4 rounded-lg overflow-auto">
-    <code>{children}</code>
-  </pre>
+  <div className="overflow-hidden rounded-lg border bg-muted/40 px-1">
+    <JsonEditor ariaLabel="Example" value={children} readOnly gutters={false} fill={false} />
+  </div>
 );
 
 const OPERATIONS: [string, string][] = [
@@ -17,19 +18,14 @@ const OPERATIONS: [string, string][] = [
 
 export function WikiPage() {
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <BookOpen className="w-8 h-8" />
-          <h1>Documentation</h1>
-        </div>
-        <p className="text-muted-foreground">
-          How a spec turns one JSON document into another
-        </p>
-      </div>
-
+    <div className="h-full overflow-y-auto">
+      <PageHeader
+        title="Documentation"
+        description="How a spec turns one JSON document into another"
+      />
+      <div className="max-w-4xl px-6 pb-10 text-sm leading-relaxed [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em]">
       <Tabs defaultValue="mappings" className="space-y-6">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="mappings">Path Mappings</TabsTrigger>
           <TabsTrigger value="wildcards">Arrays</TabsTrigger>
           <TabsTrigger value="lookups">Lookups &amp; Constants</TabsTrigger>
@@ -177,6 +173,7 @@ export function WikiPage() {
           </Card>
         </TabsContent>
       </Tabs>
+      </div>
     </div>
   );
 }
