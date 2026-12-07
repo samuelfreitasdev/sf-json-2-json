@@ -33,6 +33,7 @@ the project does today: when a feature changes or is removed, its entry is rewri
   fields of the same item.
 - A constant whose target has wildcards (`$.items[*].lines[*].unit`) fills every element the
   other mappings put in the output, at any depth and wherever it sits in the spec.
+  ([#7](https://github.com/samuelfreitasdev/sf-json-2-json/pull/7))
 - An explicit `null` in the source is written to the target; `NullValuePolicy.OMIT` skips it.
 - The whole spec is validated before anything runs and every problem is reported, one per line
   as `CODE: description` (`TransformationSpecValidationException`); a mapping that fails at run
