@@ -82,6 +82,10 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Changed
 
+- The published modules only depend on what they use: `sf-core` on the Kotlin stdlib, and
+  `sf-json-transformer` adds Jackson 2, JsonPath and kotlin-logging. Before, both brought
+  kotlinx-coroutines (with its Reactor integration) and kotlin-reflect into their users' runtime
+  ([#48](https://github.com/samuelfreitasdev/sf-json-2-json/pull/48)).
 - **Breaking:** the spec model in `sf-core` is read-only and simpler: `LookupTable` is
   `LookupTable(tableName, tableData: Map<String, Any?>)` (was `LookupTable(TableData, tableName)`;
   `TableData` is removed), `PathMapping.additionalTransform` is a `val`,

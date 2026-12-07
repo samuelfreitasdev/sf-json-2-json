@@ -18,7 +18,7 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 
 | Module                | Role                                                                                                  |
 |-----------------------|-------------------------------------------------------------------------------------------------------|
-| `buildSrc`            | Convention plugin `app.base` (Kotlin JVM, Spotless/ktfmt, JUnit Platform, coroutines).                |
+| `buildSrc`            | Convention plugins: `app.base` (Kotlin JVM, Spotless/ktfmt, JUnit Platform) and `app.publish` (Maven Central). Modules declare coroutines, logging and reflection themselves, so the library's POM only lists what it uses.                |
 | `sf-core`             | Published with the library: the transformation model (`TransformationModel`, `PathMapping`, `SourceTransform`, `LookupTable`, trace types) and the `EntityTransformerApi` port. |
 | `sf-domain`           | The app's domain, not published: `Specification`, `SpecificationSummary`, the `SpecificationPort` port and its exceptions. |
 | `sf-json-transformer` | The JSONPath transformation engine (implements `EntityTransformerApi`). Uses Jackson **2.x** because JsonPath's `JacksonJsonProvider`/`JacksonMappingProvider` require it. |

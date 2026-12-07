@@ -39,7 +39,6 @@ gradleplugin-spotless = { module = "com.diffplug.spotless:spotless-plugin-gradle
 gradleplugin-properties = { module = "net.saliman:gradle-properties-plugin", version.ref = "gradle-properties" }
 gradleplugin-maven-publish = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "gradle-maven-publish" }
 
-kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 kotlin-logging = { module = "io.github.oshai:kotlin-logging", version.ref = "kotlin-logging" }
 kotlin-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlin-coroutines" }
@@ -92,7 +91,6 @@ pg-r2dbc = { module = "org.postgresql:r2dbc-postgresql", version = "1.1.1.RELEAS
 slf4j = { module = "org.slf4j:jcl-over-slf4j", version.ref = "sfl4j" }
 
 [bundles]
-kotlin = ["kotlin-stdlib", "kotlin-reflect", "kotlin-logging"]
 kotlin-coroutines = ["kotlin-coroutines-core", "kotlin-coroutines-reactive", "kotlin-coroutines-reactor"]
 spring = ["spring-webflux", "spring-actuator"]
 spring-data = ["spring-r2dbc", "pg-r2dbc"]

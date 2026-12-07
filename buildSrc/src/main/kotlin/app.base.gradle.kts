@@ -10,11 +10,10 @@ repositories {
     mavenCentral()
 }
 
+// Only what every module needs: the Kotlin plugin adds the stdlib. Coroutines, logging and
+// reflection are declared by the modules that use them, so the published library does not pull
+// them (or Reactor) into its users' builds.
 dependencies {
-    implementation(libs.bundles.kotlin)
-    implementation(libs.bundles.kotlin.coroutines)
-
-    testImplementation(libs.kotlin.coroutines.test)
     testImplementation(libs.bundles.junit)
 }
 

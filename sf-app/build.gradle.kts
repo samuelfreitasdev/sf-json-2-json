@@ -16,8 +16,8 @@ dependencies {
     implementation(project(":sf-repository"))
     implementation(project(":sf-json-transformer"))
 
-    implementation(libs.kotlin.coroutines.reactive)
-    implementation(libs.kotlin.coroutines.reactor)
+    implementation(libs.bundles.kotlin.coroutines)
+    implementation(libs.kotlin.reflect)
     implementation(libs.bundles.spring)
     implementation(libs.bundles.spring.data)
     implementation(libs.springdoc.openapi)
