@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import CodeMirror, { EditorView, type Extension } from '@uiw/react-codemirror';
 import { json, jsonParseLinter } from '@codemirror/lang-json';
 import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
+import { applyHighlights, highlightExtension, pathAt, type PathHighlight } from './highlight';
 
 /** Colors come from the CSS variables in index.css, so the editor follows light and dark mode. */
 const highlight = HighlightStyle.define([
@@ -87,7 +88,13 @@ interface JsonEditorProps {
   gutters?: boolean;
   /** Fills the parent's height; otherwise the editor grows with its content. */
   fill?: boolean;
+  /** Values to highlight, by normalized JsonPath; the first one is scrolled into view. */
+  highlights?: PathHighlight[];
+  /** The path of the value under the mouse when it moves or clicks; null when it leaves. */
+  onPointerPath?: (path: string | null, action: 'hover' | 'click') => void;
 }
+
+const NO_HIGHLIGHTS: PathHighlight[] = [];
 
 /** A JSON editor with highlighting, folding, bracket matching and inline parse errors. */
 export function JsonEditor({
@@ -98,17 +105,30 @@ export function JsonEditor({
   ariaLabel,
   gutters = true,
   fill = true,
+  highlights = NO_HIGHLIGHTS,
+  onPointerPath,
 }: JsonEditorProps) {
+  const view = useRef<EditorView | null>(null);
+  const pointer = useRef(onPointerPath);
+  pointer.current = onPointerPath;
+
   const extensions = useMemo<Extension[]>(
     () => [
       json(),
       syntaxHighlighting(highlight),
       theme,
+      highlightExtension,
+      pointerEvents((path, action) => pointer.current?.(path, action)),
       EditorView.contentAttributes.of({ 'aria-label': ariaLabel }),
       ...(readOnly ? [] : [jsonLinter, lintGutter()]),
     ],
     [readOnly, ariaLabel],
   );
+
+  // Runs after CodeMirror took the new value, so the paths resolve against the current text.
+  useEffect(() => {
+    if (view.current) applyHighlights(view.current, highlights);
+  }, [highlights, value]);
 
   return (
     <CodeMirror
@@ -121,6 +141,10 @@ export function JsonEditor({
       height={fill ? '100%' : undefined}
       className={fill ? 'h-full min-h-0' : undefined}
       extensions={extensions}
+      onCreateEditor={(created) => {
+        view.current = created;
+        applyHighlights(created, highlights);
+      }}
       basicSetup={{
         lineNumbers: gutters,
         foldGutter: gutters,
@@ -135,4 +159,25 @@ export function JsonEditor({
       }}
     />
   );
+}
+
+/** Reports the path under the mouse on move (only when it changes), on click and on leave. */
+function pointerEvents(report: (path: string | null, action: 'hover' | 'click') => void) {
+  let last: string | null = null;
+  const at = (event: MouseEvent, view: EditorView) => {
+    const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
+    return pos === null ? null : pathAt(view.state, pos);
+  };
+  return EditorView.domEventHandlers({
+    mousemove(event, view) {
+      const path = at(event, view);
+      if (path !== last) report((last = path), 'hover');
+    },
+    mouseleave() {
+      if (last !== null) report((last = null), 'hover');
+    },
+    click(event, view) {
+      report(at(event, view), 'click');
+    },
+  });
 }

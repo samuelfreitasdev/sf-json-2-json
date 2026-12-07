@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CircleAlert, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
-import { Spec, TransformationModel } from '../../lib/types';
+import { MappingTrace, Spec, TransformationModel } from '../../lib/types';
 import { api, ApiError } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { useMediaQuery, useSessionState } from '../../lib/hooks';
@@ -13,47 +13,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '../ui/resizable';
 import { JsonPane } from '../json/JsonPane';
 import { PageHeader } from '../PageHeader';
+import { EXAMPLE_INPUT, EXAMPLE_SPEC } from './debuggerExample';
+import type { PathHighlight } from '../json/highlight';
+import {
+  HighlightMode,
+  HighlightModeToggle,
+  HighlightSummary,
+  useMappingHighlight,
+} from './MappingHighlight';
 
 interface SpecTesterPageProps {
   specName?: string;
 }
 
 type Result =
-  | { kind: 'output'; json: string; ms: number }
+  | { kind: 'output'; json: string; ms: number; trace?: MappingTrace[] }
   | { kind: 'error'; title: string; detail: string; ms: number };
-
-// The example from the README: a lookup, a constant, a concatenation and a per-item product.
-const EXAMPLE_SPEC = {
-  lookupTables: [{ tableName: 'statuses', tableData: { P: 'PAID' } }],
-  pathMappings: [
-    { source: '$.order.id', target: '$.invoice.number' },
-    { source: '$.order.status', target: '$.invoice.status', lookupTable: 'statuses' },
-    { target: '$.invoice.currency', additionalTransform: { constantSourceValue: 'BRL' } },
-    {
-      source: '$.order.customer.first',
-      target: '$.invoice.greeting',
-      additionalTransform: { operator: 'LHS_STRING_CONCAT', constantSourceValue: 'Dear ' },
-    },
-    { source: '$.order.items[*].sku', target: '$.invoice.lines[*].sku' },
-    {
-      source: '$.order.items[*].price',
-      target: '$.invoice.lines[*].total',
-      additionalTransform: { operator: 'MUL', sourcePath: '$.order.items[*].qty' },
-    },
-  ],
-};
-
-const EXAMPLE_INPUT = {
-  order: {
-    id: 'ORD-1',
-    status: 'P',
-    customer: { first: 'Ana' },
-    items: [
-      { sku: 'A-1', price: 30.0, qty: 2 },
-      { sku: 'B-2', price: 100.0, qty: 1 },
-    ],
-  },
-};
 
 const DRAFT = '__draft__';
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
@@ -68,6 +43,7 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
   const [specJson, setSpecJson] = useSessionState('debugger.spec', '');
   const [inputJson, setInputJson] = useSessionState('debugger.input', '');
   const [autoRun, setAutoRun] = useSessionState('debugger.autoRun', true);
+  const [mode, setMode] = useSessionState<HighlightMode>('debugger.highlight', 'off');
   const [result, setResult] = useState<Result | null>(null);
   const [ranWith, setRanWith] = useState('');
   const [running, setRunning] = useState(false);
@@ -78,6 +54,8 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
   const ready = !!spec?.ok && !!input?.ok;
   const current = specJson + '\u0000' + inputJson;
   const stale = !!result && ranWith !== current;
+  const trace = result?.kind === 'output' && !stale ? (result.trace ?? null) : null;
+  const highlight = useMappingHighlight(mode, trace);
 
   useEffect(() => {
     api
@@ -114,8 +92,13 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
     const started = performance.now();
     const elapsed = () => Math.round(performance.now() - started);
     try {
-      const output = await api.transform(spec.value as TransformationModel, input.value);
-      setResult({ kind: 'output', json: pretty(output), ms: elapsed() });
+      // Tracing costs a little more, so it only runs while highlighting is on.
+      const model = spec.value as TransformationModel;
+      const { output, trace } =
+        mode === 'off'
+          ? { output: await api.transform(model, input.value), trace: undefined }
+          : await api.trace(model, input.value);
+      setResult({ kind: 'output', json: pretty(output), ms: elapsed(), trace });
     } catch (error) {
       setResult(
         error instanceof ApiError
@@ -126,7 +109,7 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
       setRanWith(current);
       setRunning(false);
     }
-  }, [spec, input, current]);
+  }, [spec, input, current, mode]);
 
   // Auto-run once the typing stops, whenever both sides parse.
   const runRef = useRef(run);
@@ -136,6 +119,12 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
     const timer = setTimeout(() => runRef.current(), 500);
     return () => clearTimeout(timer);
   }, [autoRun, ready, current, ranWith]);
+
+  // Turning highlighting on traces the current output once, without waiting for an edit.
+  const needsTrace = mode !== 'off' && result?.kind === 'output' && !stale && !result.trace;
+  useEffect(() => {
+    if (needsTrace && !running) runRef.current();
+  }, [needsTrace, running]);
 
   // Cmd/Ctrl + Enter runs from anywhere on the page.
   useEffect(() => {
@@ -172,6 +161,7 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
           <Sparkles />
           Example
         </Button>
+        <HighlightModeToggle mode={mode} onChange={setMode} />
         <div className="flex items-center gap-2 px-1">
           <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
           <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">
@@ -202,6 +192,7 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
               value={inputJson}
               onChange={setInputJson}
               placeholder='{ "a": 1 }'
+              highlights={highlight.input}
             />
           </ResizablePanel>
           <ResizableHandle withHandle />
@@ -213,11 +204,20 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
               value={specJson}
               onChange={setSpecJson}
               placeholder='{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }'
+              actions={<HighlightSummary highlight={highlight} traced={!!trace} />}
+              highlights={highlight.spec}
+              onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
             />
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize={34} minSize={15}>
-            <OutputPane result={result} running={running} stale={stale} ready={ready} />
+            <OutputPane
+              result={result}
+              running={running}
+              stale={stale}
+              ready={ready}
+              highlights={highlight.output}
+            />
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
@@ -238,9 +238,10 @@ interface OutputPaneProps {
   running: boolean;
   stale: boolean;
   ready: boolean;
+  highlights: PathHighlight[];
 }
 
-function OutputPane({ result, running, stale, ready }: OutputPaneProps) {
+function OutputPane({ result, running, stale, ready, highlights }: OutputPaneProps) {
   const badge = running ? (
     <Badge variant="secondary" className="gap-1">
       <Loader2 className="size-3 animate-spin" />
@@ -273,6 +274,7 @@ function OutputPane({ result, running, stale, ready }: OutputPaneProps) {
       value={result?.kind === 'output' ? result.json : ''}
       actions={badge}
       status={status}
+      highlights={highlights}
       className={stale ? '[&_.cm-content]:opacity-60' : undefined}
     >
       {!result ? (

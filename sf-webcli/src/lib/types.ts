@@ -20,6 +20,25 @@ export interface LookupTable {
   tableData: Record<string, unknown>;
 }
 
+/** The output of a run plus what each path mapping read and wrote, as normalized JsonPaths. */
+export interface TracedTransformation {
+  output: unknown;
+  trace: MappingTrace[];
+}
+
+/** What the path mapping at `index` wrote; empty when it matched nothing. */
+export interface MappingTrace {
+  index: number;
+  writes: TracedWrite[];
+}
+
+/** One value written to `target` (output), from `sources` and `operands` (input). */
+export interface TracedWrite {
+  sources: string[];
+  target: string;
+  operands: string[];
+}
+
 /** One version of a saved spec. */
 export interface Spec {
   name: string;

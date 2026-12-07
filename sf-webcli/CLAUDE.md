@@ -8,8 +8,8 @@ Vite + React + TypeScript UI to edit and try specifications. Root conventions in
 - Part of the Gradle build: `:sf-webcli:bundle` runs `npm ci` and `npm run build` with a Node.js
   the node plugin downloads (version pinned in `build.gradle.kts`), and `sf-app` copies `dist/`
   into `classpath:/static`, so `./gradlew :sf-app:bootRun` serves the UI at `http://localhost:8080`.
-- Talks to `sf-app` only through `src/lib/api.ts` (`/api/specification`, `/api/transform`); errors
-  arrive as RFC 9457 problems (`title` + `detail`) and surface as `ApiError`.
+- Talks to `sf-app` only through `src/lib/api.ts` (`/api/specification`, `/api/transform`,
+  `/api/transform/trace`); errors arrive as RFC 9457 problems (`title` + `detail`) and surface as `ApiError`.
 - A spec is identified by its **name**; saving an existing one creates a new active version.
 - Generated from a Figma bundle (see `README.md`): `src/components/ui/` are shadcn/Radix
   primitives, and `vite.config.ts` aliases versioned imports (`'pkg@x.y.z'` → `'pkg'`).
@@ -36,6 +36,11 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
 - `src/components/pages/` – `SpecsListPage`, `SpecEditorPage`, `SpecTesterPage` (the Debugger:
   input, spec and output in resizable panes; runs the draft through `/api/transform` without
   saving it, on Run, Cmd/Ctrl+Enter or auto-run), `WikiPage` (spec reference).
+  `MappingHighlight` holds the Debugger's highlight mode: while it is on, runs use the trace, and
+  the mapping under the mouse (or clicked) highlights what it read and wrote.
+- `components/json/highlight.ts` – maps normalized JsonPaths (`$['a'][0]`, the trace's notation)
+  to text ranges through the CodeMirror JSON syntax tree, and marks them; `JsonEditor` takes
+  `highlights` and reports the path under the mouse with `onPointerPath`.
 - `src/components/` – `Layout` (sidebar, theme switch), `PageHeader`, `json/` (editor and pane).
 - `src/components/ui/` – generated UI primitives; prefer reusing them over writing new ones.
 - `src/lib/` – `types.ts` (mirrors the API and the spec model), `api.ts` (the only API client),
