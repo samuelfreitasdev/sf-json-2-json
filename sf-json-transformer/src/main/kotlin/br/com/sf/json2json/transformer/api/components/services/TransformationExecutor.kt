@@ -2,6 +2,7 @@ package br.com.sf.json2json.transformer.api.components.services
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
+import br.com.sf.json2json.core.transformer.model.TracedWrite
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.NullValuePolicy
 import br.com.sf.json2json.transformer.api.components.transformation.TransformationsProvider
@@ -19,6 +20,7 @@ class TransformationExecutor(
     private val lookupService: LookupService,
     private val pathManipulationService: PathManipulationService,
     private val nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE,
+    private val sourcePathTracer: SourcePathTracer = SourcePathTracer(),
 ) {
 
     fun executeTransformation(
@@ -27,7 +29,9 @@ class TransformationExecutor(
         configuration: Configuration,
         jsonContext: DocumentContext,
         model: TransformationModel,
+        writes: MutableList<TracedWrite>? = null,
     ): Map<String, Any?> {
+        val trace = writes?.let { WriteTrace(it, pathMapping, jsonContext) }
         val sourceResult =
             sourceValueExtractor.extractSourceValue(pathMapping, jsonContext, configuration)
         var srcValue = sourceResult.value
@@ -37,6 +41,7 @@ class TransformationExecutor(
         if (srcValue == null && sourceResult.isExplicitNull) {
             if (nullValuePolicy == NullValuePolicy.WRITE) {
                 deeplySet(inputObject, JsonPath.compile(pathMapping.target), null)
+                trace?.wrote(pathMapping.target)
             }
             return inputObject.json()
         }
@@ -65,7 +70,7 @@ class TransformationExecutor(
             )
 
         // Set the transformed value in the target path
-        setTargetValue(pathMapping, srcValue, inputObject, configuration)
+        setTargetValue(pathMapping, srcValue, inputObject, configuration, trace)
 
         return inputObject.json()
     }
@@ -110,13 +115,15 @@ class TransformationExecutor(
         srcValue: Any?,
         inputObject: DocumentContext,
         configuration: Configuration,
+        trace: WriteTrace?,
     ) {
         val target = pathMapping.target
 
         if (configuration.jsonProvider().isArray(srcValue) && isArrayWildCard(target, false)) {
-            setArrayValues(srcValue, target, inputObject, configuration)
+            setArrayValues(srcValue, target, inputObject, configuration, trace)
         } else {
             deeplySet(inputObject, JsonPath.compile(target), srcValue)
+            trace?.wrote(target)
         }
     }
 
@@ -125,12 +132,40 @@ class TransformationExecutor(
         target: String,
         inputObject: DocumentContext,
         configuration: Configuration,
+        trace: WriteTrace?,
     ) {
         val arrayLength = configuration.jsonProvider().length(srcValue)
         for (i in 0 until arrayLength) {
             val updatedPath = pathManipulationService.replaceWildCardWith(target, i)
             val arrayValue = configuration.jsonProvider().getArrayIndex(srcValue, i)
             deeplySet(inputObject, JsonPath.compile(updatedPath), arrayValue)
+            trace?.wroteElement(updatedPath, i, arrayLength)
+        }
+    }
+
+    /** Records each value written for one mapping, with the input paths it came from. */
+    private inner class WriteTrace(
+        private val writes: MutableList<TracedWrite>,
+        pathMapping: PathMapping,
+        jsonContext: DocumentContext,
+    ) {
+        private val sources = sourcePathTracer.paths(pathMapping.source, jsonContext)
+        private val operands =
+            sourcePathTracer.paths(pathMapping.additionalTransform?.sourcePath, jsonContext)
+
+        fun wrote(target: String) {
+            writes += TracedWrite(sources, sourcePathTracer.normalize(target), operands)
+        }
+
+        /** Element [index] of a list source, written to its own place in a wildcard target. */
+        fun wroteElement(target: String, index: Int, length: Int) {
+            val source =
+                when (sources.size) {
+                    length -> listOf(sources[index])
+                    1 -> listOf("${sources.single()}[$index]") // a whole list read at one path
+                    else -> emptyList()
+                }
+            writes += TracedWrite(source, sourcePathTracer.normalize(target), operands)
         }
     }
 }

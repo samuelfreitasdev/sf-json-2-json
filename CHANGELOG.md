@@ -8,6 +8,11 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Transformation trace: `JsonEntityTransformer.trace` (and `POST /api/transform/trace`) returns
+  the output plus, for each mapping by its index, the input paths it read and the output paths it
+  wrote, normalized as `$['a'][0]['b']`; a mapping that matched nothing has no writes. The output
+  is the same as `transform`'s. **Breaking** for other implementations of
+  `EntityTransformerApi`, which need to add `trace` ([#40](https://github.com/samuelfreitasdev/sf-json-2-json/pull/40)).
 - Redesigned web client: the Debugger shows input, spec and output side by side in resizable
   panes with a JSON editor (highlighting, folding, inline parse errors, format and copy), runs on
   Cmd/Ctrl+Enter or automatically while typing, and keeps the draft across pages; a new app shell

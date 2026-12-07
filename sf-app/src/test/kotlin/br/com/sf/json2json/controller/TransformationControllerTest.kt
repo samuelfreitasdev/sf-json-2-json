@@ -106,6 +106,34 @@ class TransformationControllerTest : ApiTest() {
             .json("""{ "id": 7 }""", true)
     }
 
+    @Test
+    fun `traces the input paths each mapping read and the output paths it wrote`() {
+        val spec =
+            """{ "pathMappings": [ { "source": "$.items[*].sku", "target": "$.lines[*].sku" },
+                 { "source": "$.missing", "target": "$.gone" } ] }"""
+
+        client
+            .post()
+            .uri("/api/transform/trace")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue("""{ "specification": $spec, "input": { "items": [ { "sku": "A" } ] } }""")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .json(
+                """{
+                  "output": { "lines": [ { "sku": "A" } ] },
+                  "trace": [
+                    { "index": 0, "writes": [ { "sources": [ "$['items'][0]['sku']" ],
+                        "target": "$['lines'][0]['sku']", "operands": [] } ] },
+                    { "index": 1, "writes": [] }
+                  ]
+                }""",
+                true,
+            )
+    }
+
     private fun transform(body: String) =
         client
             .post()

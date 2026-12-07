@@ -27,7 +27,8 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 
 Dependency direction: `sf-app` → `sf-repository` → `sf-core` ← `sf-json-transformer`.
 `sf-app` plugs `sf-json-transformer` into the `EntityTransformerApi` port (`TransformerConfig`) and
-exposes it at `POST /api/transform` (draft spec + input) and `POST /api/specification/{name}/transform`.
+exposes it at `POST /api/transform` (draft spec + input), `POST /api/transform/trace` (the same plus
+what each mapping read and wrote) and `POST /api/specification/{name}/transform`.
 Known gaps and planned work are tracked as GitHub issues, not in this file.
 
 ## Build & run

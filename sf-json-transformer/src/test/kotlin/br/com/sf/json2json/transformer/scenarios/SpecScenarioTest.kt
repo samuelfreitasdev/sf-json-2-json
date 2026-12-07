@@ -38,16 +38,22 @@ class SpecScenarioTest {
         val spec = scenario["spec"].toString()
         val expectedError = scenario["expectedError"]?.asText()
 
-        if (expectedError != null) {
-            val error = assertThrows<Exception> { transform(spec, input) }
-            assertEquals(expectedError, error::class.simpleName, error.message)
-        } else {
-            assertEquals(scenario["expected"], mapper.valueToTree(transform(spec, input)))
+        // Tracing must not change the result: every scenario runs with and without it.
+        for (transform in listOf(::transform, ::transformWithTrace)) {
+            if (expectedError != null) {
+                val error = assertThrows<Exception> { transform(spec, input) }
+                assertEquals(expectedError, error::class.simpleName, error.message)
+            } else {
+                assertEquals(scenario["expected"], mapper.valueToTree(transform(spec, input)))
+            }
         }
     }
 
     private fun transform(spec: String, input: String): Map<String, Any?> =
         provider.transform(input, provider.spec(spec, configuration), configuration)
+
+    private fun transformWithTrace(spec: String, input: String): Map<String, Any?> =
+        provider.transformWithTrace(input, provider.spec(spec, configuration), configuration).output
 
     private fun scenarioFiles(): List<File> {
         val dir = requireNotNull(javaClass.classLoader.getResource(SCENARIOS)) { SCENARIOS }

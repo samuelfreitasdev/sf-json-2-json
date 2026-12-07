@@ -1,6 +1,9 @@
 package br.com.sf.json2json.transformer.api
 
+import br.com.sf.json2json.core.transformer.model.MappingTrace
 import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.TracedTransformation
+import br.com.sf.json2json.core.transformer.model.TracedWrite
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.components.services.LookupService
 import br.com.sf.json2json.transformer.api.components.services.PathManipulationService
@@ -30,13 +33,34 @@ class JsonPathTransformationProvider(
         source: String,
         spec: JsonPathTransformationSpec,
         configuration: Configuration,
+    ): Map<String, Any?> = run(source, spec, configuration, trace = null)
+
+    /**
+     * Transforms like [transform], and also returns, for each mapping, the input paths it read and
+     * the output paths it wrote.
+     */
+    fun transformWithTrace(
+        source: String,
+        spec: JsonPathTransformationSpec,
+        configuration: Configuration,
+    ): TracedTransformation {
+        val trace = mutableListOf<MappingTrace>()
+        val output = run(source, spec, configuration, trace)
+        return TracedTransformation(output, trace)
+    }
+
+    private fun run(
+        source: String,
+        spec: JsonPathTransformationSpec,
+        configuration: Configuration,
+        trace: MutableList<MappingTrace>?,
     ): Map<String, Any?> {
         val configuredContext = configureJsonPath(configuration)
         val inputObject = JsonPath.parse("{}", configuredContext)
         val jsonContext = JsonPath.parse(source, configuredContext)
         val model = spec.get()
 
-        return processPathMappings(model, inputObject, jsonContext, configuredContext)
+        return processPathMappings(model, inputObject, jsonContext, configuredContext, trace)
     }
 
     private fun configureJsonPath(configuration: Configuration): Configuration {
@@ -48,28 +72,35 @@ class JsonPathTransformationProvider(
         inputObject: com.jayway.jsonpath.DocumentContext,
         jsonContext: com.jayway.jsonpath.DocumentContext,
         configuration: Configuration,
+        trace: MutableList<MappingTrace>?,
     ): Map<String, Any?> {
 
         val transformed: Map<String, Any?> =
             model.pathMappings
-                .map {
-                    if (isArrayWildcardMapping(it)) {
-                        processArrayWildcardMapping(
-                            it,
-                            inputObject,
-                            jsonContext,
-                            configuration,
-                            model,
-                        )
-                    } else {
-                        transformationExecutor.executeTransformation(
-                            it,
-                            inputObject,
-                            configuration,
-                            jsonContext,
-                            model,
-                        )
-                    }
+                .mapIndexed { index, mapping ->
+                    val writes = trace?.let { mutableListOf<TracedWrite>() }
+                    val result =
+                        if (isArrayWildcardMapping(mapping)) {
+                            processArrayWildcardMapping(
+                                mapping,
+                                inputObject,
+                                jsonContext,
+                                configuration,
+                                model,
+                                writes,
+                            )
+                        } else {
+                            transformationExecutor.executeTransformation(
+                                mapping,
+                                inputObject,
+                                configuration,
+                                jsonContext,
+                                model,
+                                writes,
+                            )
+                        }
+                    writes?.let { trace.add(MappingTrace(index, it)) }
+                    result
                 }
                 .flatMap { it.entries }
                 .associate { it.key to it.value }
@@ -96,6 +127,7 @@ class JsonPathTransformationProvider(
         jsonContext: com.jayway.jsonpath.DocumentContext,
         configuration: Configuration,
         model: TransformationModel,
+        writes: MutableList<TracedWrite>?,
     ): Map<String, Any?> {
         val transformed: Map<String, Any?> =
             pathManipulationService
@@ -107,6 +139,7 @@ class JsonPathTransformationProvider(
                         configuration,
                         jsonContext,
                         model,
+                        writes,
                     )
                 }
                 .flatMap { it.entries }
