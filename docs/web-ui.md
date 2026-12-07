@@ -1,0 +1,58 @@
+# Web UI
+
+**Spec Studio** is a React client for writing, versioning and debugging specs. `sf-app` serves it
+at `http://localhost:8080` (see [Running and debugging](running.md)). Every run goes through the
+real engine, so what works there works in the library.
+
+The theme follows the system or the switch at the bottom of the sidebar, which can also be
+collapsed.
+
+## Specs
+
+![Specs list](images/specs.png)
+
+Saved specs, newest version of each, with their mapping and lookup counts.
+
+- **Search** filters by name.
+- **New spec** opens an empty spec in the Editor.
+- **Debug** opens the spec in the Debugger; **Edit** opens it in the Editor.
+- The **⋯** menu duplicates or deletes a spec (deleting removes every version and asks first).
+
+## Editor
+
+![Editor](images/editor.png)
+
+- The JSON editor highlights syntax, folds blocks and marks parse errors inline; **Format** and
+  **Copy** sit in the pane header.
+- **Details** holds the name (fixed once saved) and the description, with the mapping and lookup
+  counts.
+- **Save version** (`⌘S` / `Ctrl+S`) validates the spec and saves it as a new version, which
+  becomes the active one. An invalid spec is refused with the list of problems.
+- **Versions** lists every version, newest first; click one to load it.
+- **Debug** opens the spec being edited in the Debugger.
+
+## Debugger
+
+![Debugger](images/debugger.png)
+
+Input, spec and output side by side, in resizable panes. Nothing is saved: it is a place to try
+a draft.
+
+- **Start from a saved spec** with the selector, or load the **Example** (the one in the README).
+- **Run** (`⌘↵` / `Ctrl+Enter`), or turn on **Auto-run** to run as you type. The output header
+  shows the status and the time; a failure shows the error title and detail instead of the
+  output.
+- **Highlight** shows what a mapping touched: in **Hover** mode, point at a mapping in the spec;
+  in **Click** mode, click it to pin it. The values it read are marked in the input (operands with
+  a dashed border), the values it wrote are marked in the output, and the badge in the spec header
+  sums it up (`#5 2 values + 2 operands → 2 positions`). The screenshot shows the `MUL` mapping:
+  each price times its quantity.
+
+![Debugger, dark theme](images/debugger-dark.png)
+
+## Documentation
+
+![Documentation](images/documentation.png)
+
+A short reference of the spec format inside the app, by topic: path mappings, arrays, lookups
+and constants, operations and debugging.

@@ -2,15 +2,23 @@
 
 [![CI](https://github.com/samuelfreitasdev/sf-json-2-json/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/samuelfreitasdev/sf-json-2-json/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+![JDK](https://img.shields.io/badge/JDK-21%2B-orange)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.3-7f52ff)
 
 A Kotlin library that turns one JSON document into another from a declarative specification:
 each mapping reads a **JSONPath** from the source and writes it to a JSONPath in the target,
-optionally through a lookup table or an operation.
+optionally through a lookup table or an operation. Each new format needs only a JSON spec, not new code.
 
 - Paths at any depth, including nested wildcards that keep or flatten array indexes
 - Constants, lookup tables, filters (`[?(@.x > 1)]`), deep scan (`..`) and functions (`$.sum(...)`)
-- Operations: text concatenation, arithmetic, boolean logic and date conversion
-- Validation of the whole spec before anything runs
+- [Operations](docs/operations.md): text concatenation, arithmetic, boolean logic and date conversion
+- Validation of the whole spec before anything runs, with every problem reported at once
+- A trace of what each mapping read and wrote, for debugging
+
+Around the library, a Spring Boot service stores versioned specs in PostgreSQL, and a web UI lets
+you write them and watch them run:
+
+![The Debugger: input, spec and output, with the MUL mapping highlighted](docs/images/debugger.png)
 
 ## Example
 
@@ -71,40 +79,12 @@ Output:
 }
 ```
 
-In Kotlin:
+## Quick start
 
-```kotlin
-import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
-import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
+### The library
 
-val configuration = DefaultJsonPathConfiguration.configurationDefault()
-val provider = JsonPathTransformationProvider()
-
-val spec = provider.spec(specJson, configuration) // parses and validates
-val output: Map<String, Any?> = provider.transform(inputJson, spec, configuration)
-```
-
-The [library reference](sf-json-transformer/README.md) covers the whole spec format. More
-complete specs, with every operation and the error cases, live in
-[`sf-json-transformer/src/test/resources/transforms/scenarios`](sf-json-transformer/src/test/resources/transforms/scenarios).
-
-## Operations
-
-| Kind    | Operators                                                           |
-|---------|---------------------------------------------------------------------|
-| Text    | `LHS_STRING_CONCAT`, `RHS_STRING_CONCAT`                            |
-| Numbers | `ADD`, `MUL`, `LHS_SUB`, `RHS_SUB`, `LHS_DIV`, `RHS_DIV`            |
-| Boolean | `AND`, `OR`, `XOR`, `NOT`                                           |
-| Dates   | `TO_EPOCHMILLIS` (ISO-8601 text → epoch ms), `TO_ISO8601`           |
-
-`RHS_` puts the operand on the right of the source value (`source - operand`), `LHS_` on the
-left (`operand - source`). The operand is a constant (`constantSourceValue`) or another path
-(`sourcePath`); a path with wildcards is read at the indexes of each source element.
-
-## Installation
-
-The library is ready for Maven Central but not published yet: it will be once it is stable. Until
-then, build it with JDK 21+ and install it in your local Maven repository:
+Not on Maven Central yet: it will be published once it is stable. Until then, install it in your
+local Maven repository (JDK 21+):
 
 ```bash
 git clone https://github.com/samuelfreitasdev/sf-json-2-json.git
@@ -117,20 +97,47 @@ repositories { mavenLocal() }
 dependencies { implementation("io.github.samuelfreitasdev:sf-json-transformer:1.0.0-SNAPSHOT") }
 ```
 
-The spec format, the Kotlin API and the errors are described in
-[`sf-json-transformer/README.md`](sf-json-transformer/README.md).
+```kotlin
+val configuration = DefaultJsonPathConfiguration.configurationDefault()
+val provider = JsonPathTransformationProvider()
 
-## Trying specs in the browser
+val spec = provider.spec(specJson, configuration) // parses and validates
+val output: Map<String, Any?> = provider.transform(inputJson, spec, configuration)
+```
 
-The repository also has a service that stores versioned specs in PostgreSQL and a web client with
-a **Debugger**: input, spec and output side by side, run by the real engine as you type, with an
-option to highlight what each mapping reads and writes. With Docker running:
+### The app and the web UI
+
+With Docker running:
 
 ```bash
 ./gradlew :sf-app:bootRun
 ```
 
-Then open `http://localhost:8080`.
+Then open `http://localhost:8080`. PostgreSQL starts by itself from `compose.yaml`.
+
+## Operations
+
+| Kind    | Operators                                                       |
+|---------|-----------------------------------------------------------------|
+| Text    | `LHS_STRING_CONCAT`, `RHS_STRING_CONCAT`                        |
+| Numbers | `ADD`, `MUL`, `LHS_SUB`, `RHS_SUB`, `LHS_DIV`, `RHS_DIV`        |
+| Boolean | `AND`, `OR`, `XOR`, `NOT`                                       |
+| Dates   | `TO_EPOCHMILLIS`, `TO_ISO8601`                                  |
+
+`RHS_` puts the operand on the right of the source value (`source - operand`), `LHS_` on the left
+(`operand - source`). [Operations](docs/operations.md) has an example of each.
+
+## Documentation
+
+| Page                                          | What it covers                                            |
+|-----------------------------------------------|-----------------------------------------------------------|
+| [Spec reference](docs/spec-reference.md)      | Mappings, paths, wildcards, constants, lookups, `null`, validation |
+| [Operations](docs/operations.md)              | Every operator, its operand order, types and an example   |
+| [Kotlin library](docs/library.md)             | Installation, API, options, tracing and errors            |
+| [Web UI](docs/web-ui.md)                      | Specs, Editor, Debugger and the in-app documentation      |
+| [REST API](docs/rest-api.md)                  | Transform and spec endpoints, errors                      |
+| [Running and debugging](docs/running.md)      | Running the app, configuration, debugging, tests          |
+| [How it works](docs/how-it-works.md)          | The engine's pipeline, with diagrams                      |
 
 ## Project layout
 
@@ -140,14 +147,14 @@ Then open `http://localhost:8080`.
 | `sf-core`             | Framework-free model of specs and mappings (part of the library).  |
 | `sf-domain`           | The service's domain: versioned specs and their storage port.     |
 | `sf-repository`       | PostgreSQL storage of versioned specs (R2DBC + Flyway).            |
-| `sf-app`              | Spring Boot WebFlux service to manage specs.                       |
-| `sf-webcli`           | React UI to edit and try specs.                                    |
+| `sf-app`              | Spring Boot WebFlux service: REST API, serves the web UI.          |
+| `sf-webcli`           | React UI to write, version and debug specs.                        |
 
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and
 conventions, and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, see
-[SECURITY.md](SECURITY.md).
+[SECURITY.md](SECURITY.md). Changes are listed in the [changelog](CHANGELOG.md).
 
 ## License
 
