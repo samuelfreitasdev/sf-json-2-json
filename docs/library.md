@@ -81,7 +81,7 @@ web UI's [Debugger](web-ui.md#debugger) uses the trace to highlight what a mappi
 | Exception                               | When                                                                 |
 |-----------------------------------------|----------------------------------------------------------------------|
 | `TransformationSpecValidationException` | The spec is invalid (see [Validation](spec-reference.md#validation)). Thrown before anything runs; the message lists every problem. |
-| `TransformationException`               | The spec is valid but cannot be applied to this input: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read. |
+| `TransformationException`               | The spec is valid but cannot be applied to this input: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read, a target that would replace what an earlier mapping wrote (a key below a value, an index into an object). |
 
 Both are unchecked. Messages come from `jsonpath_transformer_resource_bundle.properties`.
 

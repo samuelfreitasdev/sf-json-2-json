@@ -38,7 +38,7 @@ internal class JsonPathUtils {
             var prevPath: String
 
             // traverse the JSON path and create parent if it doesn't already exist
-            for (segment in parts) {
+            for ((position, segment) in parts.withIndex()) {
                 val quotedKey = segment.groups[1]?.value
                 val isNodeArray = quotedKey == null
                 val node = if (isNodeArray) segment.groupValues[2] else unescape(quotedKey!!)
@@ -64,8 +64,11 @@ internal class JsonPathUtils {
                         arrayNode = prevNodeValue as MutableList<Any?>?
                         // re-adjust expand size to account for existing size
                         expandSize = max(expandSize - arrayNode!!.size, 0)
-                    } else {
+                    } else if (prevNodeValue == null) {
                         arrayNode = mutableListOf()
+                    } else {
+                        // an index into an object or a value would replace what is there
+                        throw notWritable(currentPath, null)
                     }
 
                     // expand the array: gaps in a list of values stay null, gaps in a list of
@@ -79,15 +82,14 @@ internal class JsonPathUtils {
                     json.set(prevPath, arrayNode)
                 } else if (nodeValue == null) {
                     try {
-                        json.put(prevPath, node, hashMapOf<String, Any?>())
+                        // a list when the next segment is an index, so it is extended above
+                        val isListNext = parts.getOrNull(position + 1)?.groups?.get(1) == null
+                        val created: Any =
+                            if (isListNext && position < parts.lastIndex) mutableListOf<Any?>()
+                            else linkedMapOf<String, Any?>()
+                        json.put(prevPath, node, created)
                     } catch (ex: InvalidModificationException) {
-                        throw TransformationException(
-                            JsonPathTransformerValidationError.getStringFromBundle(
-                                JsonPathTransformerValidationError.TARGET_NOT_WRITABLE,
-                                currentPath,
-                            ),
-                            ex,
-                        )
+                        throw notWritable(currentPath, ex)
                     }
                 }
             }
@@ -97,6 +99,15 @@ internal class JsonPathUtils {
 
             return json.json()
         }
+
+        private fun notWritable(path: String, cause: Exception?) =
+            TransformationException(
+                JsonPathTransformerValidationError.getStringFromBundle(
+                    JsonPathTransformerValidationError.TARGET_NOT_WRITABLE,
+                    path,
+                ),
+                cause,
+            )
 
         /** `['quoted key']` (group 1, still escaped) or `[index]` (group 2). */
         private val SEGMENT = Regex("""\['((?:[^'\\]|\\.)*)'\]|\[(\d+)\]""")
