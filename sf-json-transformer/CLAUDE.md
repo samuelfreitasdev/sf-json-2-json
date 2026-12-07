@@ -1,0 +1,54 @@
+# sf-json-transformer
+
+The JSONPath transformation engine. Root conventions in [`../CLAUDE.md`](../CLAUDE.md) apply.
+
+## Internals
+
+Package root: `br.com.sf.json2json.transformer.api`
+
+- `JsonEntityTransformer` – public facade (`Map` in → `Map` out), implements `EntityTransformerApi`.
+- `JsonPathTransformationProvider` – orchestrates: parse/validate spec → iterate `pathMappings`.
+- `components/services/` – `SpecificationParser` (parse + validate), `SourceValueExtractor`,
+  `TransformationExecutor` (applies one `PathMapping`), `LookupService`, `PathManipulationService`.
+- `components/transformation/` – operations created via `OperationFactory`.
+  `components/transformation/service/TransformationExecutor` is a *different* class from
+  `components/services/TransformationExecutor` (operation-level vs mapping-level).
+- `components/validation/` – spec validation rules (`spec/*Validator`), operator/scalar checks.
+- `utils/JsonPathUtils.deeplySet` – writes a value at a definite path, creating missing
+  parents/arrays.
+- Error messages live in `src/main/resources/jsonpath_transformer_resource_bundle.properties`;
+  every message key used in code must exist there, or the error surfaces as a
+  `MissingResourceException` instead of the intended one.
+
+Supported operators are the `SourceTransform.AllowedOperation` enum in `sf-core`. To add one,
+follow the `create-operation` skill (`.claude/skills/create-operation/`).
+
+## Wildcards
+
+- Mappings with wildcards on both sides (`$[*].a.ids[*]` → `$.a[*].codes[*]`) are expanded by
+  `PathManipulationService.expandArrayPaths` into definite mappings using `Option.AS_PATH_LIST`.
+  Same wildcard count keeps every index; fewer target wildcards flatten the innermost levels.
+- Single-wildcard sources are not expanded: `TransformationExecutor.setArrayValues` writes them as
+  a whole array.
+
+## JsonPath gotchas
+
+- Build `Configuration` via `DefaultJsonPathConfiguration.configurationDefault()` (or with a
+  Kotlin-module-aware `ObjectMapper`): a plain `JacksonMappingProvider()` cannot deserialize the
+  Kotlin data classes of the spec model.
+- Functions on a path with `[*]` apply **per element** (`$.a[*].n.sum()` fails with "empty
+  array"). Aggregate with the function at the root instead: `$.sum($.a[*].n)`.
+- With `Option.SUPPRESS_EXCEPTIONS`, a missing path and an explicit `null` both read as `null`.
+  Telling them apart needs a second read with a strict `Configuration` (no options).
+- Keys with spaces, dots or quotes only work in bracket notation (`$['a b']['c.d']`); keep
+  `deeplySet` and any path building on bracket segments, never on `split('.')`.
+
+## Tests and fixtures
+
+- Deep-nesting tests live in `src/test/kotlin/.../transformer/deep/`, one class per behaviour
+  area, with shared helpers in `deep/support/` (`DeepBankFixture`, `DeepTransformationTest`).
+- `src/test/resources/transforms/data/deep_bank.json` is **generated**: don't edit it by hand.
+  Change `scripts/generate_deep_bank.py` (fixed seed, pinned edge cases documented in the script)
+  and run `python3 scripts/generate_deep_bank.py` from this module.
+- Assert against values derived from the fixture (via JsonPath), not hard-coded lists.
+- Long-running tests are tagged `@Tag("slow")`.
