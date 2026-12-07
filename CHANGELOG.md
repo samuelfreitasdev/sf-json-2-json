@@ -127,6 +127,10 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- The wrong-type error of a unary operator named its internal kind as the expected type: `NOT` on a
+  number said "expected 'unary_boolean'"; it now says "expected 'boolean'", and the date
+  conversions say "expected 'string or numeric'"
+  ([#50](https://github.com/samuelfreitasdev/sf-json-2-json/pull/50)).
 - Writing a target below a value that is not an object (e.g. `$.customer.ids` when `customer` is a
   text) raised the internal `JsonPathTargetException`; it is now a `TransformationException`
   ([#45](https://github.com/samuelfreitasdev/sf-json-2-json/pull/45)).
