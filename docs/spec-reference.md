@@ -75,7 +75,9 @@ wherever the constant sits in the spec: these mappings run after all the others.
 ```
 
 Every line of every item gets `"unit": "UN"`; an item without `lines` gets nothing, and nothing is
-written when the output has no `items`. A constant without wildcards runs in its place, so a later
+written when the output has no `items`. A fixed index next to a wildcard works the same way, in
+either order: `$.invoice.items[*].lines[0].unit` writes in the first line of each item that has
+one, and `$.invoice.items[2].lines[*].unit` in every line of the third item, if there is one. A constant without wildcards runs in its place, so a later
 mapping writing the same target replaces it.
 
 ## Lookup tables
