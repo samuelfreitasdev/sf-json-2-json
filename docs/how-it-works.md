@@ -71,8 +71,7 @@ flowchart TD
     LK --> OP{"operator?"}
     OP -- "no" --> T
     OP -- "yes" --> OPD["read the operand:<br/>constantSourceValue or sourcePath"]
-    OPD --> CHK["OperatorValidator<br/>check the types"]
-    CHK --> F["OperationFactory → Operation.execute<br/>(LHS_ operators swap the operands)"]
+    OPD --> F["OperatorRegistry → Operator.apply<br/>check the types, then operate<br/>(per element for a list)"]
     F --> T["write at target<br/>JsonPathUtils.deeplySet creates missing parents"]
     C --> T
     T --> TR["record a TracedWrite<br/>(only when tracing)"]
@@ -122,36 +121,33 @@ flowchart LR
 ```mermaid
 classDiagram
     direction LR
-    class Operation {
-        <<interface>>
-        +execute(first, second)
+    class Operator {
+        +name
+        +type: ValueType
+        +unary
+        +apply(source, operand)
+        +swapped(name) Operator
     }
-    class UnaryOperation {
-        <<interface>>
-        +execute(value)
+    class ValueType {
+        <<enumeration>>
+        NUMBER
+        WHOLE_NUMBER
+        TEXT
+        BOOLEAN
     }
-    class BinaryOperation {
-        <<interface>>
+    class OperatorRegistry {
+        +get(name) Operator
     }
-    Operation <|-- UnaryOperation
-    Operation <|-- BinaryOperation
-    UnaryOperation <|.. NotOperation
-    UnaryOperation <|.. ToEpochMillisOperation
-    UnaryOperation <|.. ToIso8601Operation
-    BinaryOperation <|.. ConcatenateOperation
-    BinaryOperation <|.. AddOperation
-    BinaryOperation <|.. SubtractOperation
-    BinaryOperation <|.. MultiplyOperation
-    BinaryOperation <|.. DivideOperation
-    BinaryOperation <|.. AndOperation
-    BinaryOperation <|.. OrOperation
-    BinaryOperation <|.. XorOperation
-    OperationFactory ..> Operation : creates by operator
+    OperatorRegistry o-- Operator : built-in operators
+    Operator --> ValueType : source and operand must have
+    Operator ..> Arithmetic : numbers
 ```
 
-An operator name (`SourceTransform.AllowedOperation` in `sf-core`) maps to one class through
-`OperationFactory`. The `LHS_` and `RHS_` variants share a class: the executor only swaps the
-arguments. Numeric results keep the widest type of the two operands (`NumberTypeResolver`).
+Each operator is one `Operator` in `OperatorRegistry`: its name, whether it takes an operand, the
+`ValueType` it works on, and the operation. The spec validation looks operator names up in the
+registry, and `Operator.apply` checks the types before operating, so there is one place to read
+or change. `LHS_` operators are their `RHS_` twin with the operands swapped (`swapped()`).
+Numbers go through `Arithmetic`, which keeps results exact and widens them when needed.
 
 ## Tracing
 
@@ -170,6 +166,6 @@ the input and output.
 | Wildcard expansion                   | `PathManipulationService`                                 |
 | Applying one mapping                 | `components/services/TransformationExecutor`              |
 | Lookups                              | `LookupService`                                           |
-| Operations                           | `OperationFactory`, `components/transformation/operations` |
+| Operations                           | `OperatorRegistry`, `components/transformation/operator`   |
 | Writing paths                        | `JsonPathUtils.deeplySet`                                 |
 | Error messages                       | `jsonpath_transformer_resource_bundle.properties`         |

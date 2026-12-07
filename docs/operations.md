@@ -86,7 +86,6 @@ element by element, as a lookup translates it: `$..price` with `ADD` adds to eve
 
 ## Adding an operation
 
-Operations are classes registered in `OperationFactory`, and the operator names are the
-`SourceTransform.AllowedOperation` enum in `sf-core`. The
-[`create-operation`](../.claude/skills/create-operation/SKILL.md) guide lists every step: the
-enum, the class, the registration, the operand order, the type checks and the tests.
+Each operator is one `Operator` entry in `OperatorRegistry`, with its name, its arity, the value
+type it works on and the operation; validation and type checks come from that entry. The
+[`create-operation`](../.claude/skills/create-operation/SKILL.md) guide lists every step.

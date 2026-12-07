@@ -1,18 +1,17 @@
 package br.com.sf.json2json.transformer.api.components.validation.spec
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
+import br.com.sf.json2json.transformer.api.components.transformation.operator.Operator
+import br.com.sf.json2json.transformer.api.components.transformation.operator.OperatorRegistry
 import br.com.sf.json2json.transformer.api.components.validation.ScalarTypeValidator
 import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerValidationError
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 import com.jayway.jsonpath.JsonPath
 
 /** This class is responsible only for validating additional transform operations. */
-internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
-
-    companion object {
-        private const val UNARY_OPERATION_PREFIX = "unary"
-    }
+internal class AdditionalTransformValidator(
+    private val operators: OperatorRegistry = OperatorRegistry.builtIn
+) : SpecValidationRule<PathMapping> {
 
     override fun validate(input: PathMapping): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
@@ -39,7 +38,7 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
         }
 
         // Validate operator
-        val operatorEnum = validateOperator(operator, errors)
+        val resolved = validateOperator(operator, errors)
 
         // Validate constant value
         if (constantSrcValue != null && !ScalarTypeValidator.isScalar(constantSrcValue)) {
@@ -55,7 +54,7 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
             validateOperatorSourceCombinations(
                 source,
                 operator,
-                operatorEnum,
+                resolved,
                 additionalSrc,
                 constantSrcValue,
             )
@@ -67,26 +66,23 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
     private fun validateOperator(
         operator: String?,
         errors: MutableList<ValidationError>,
-    ): SourceTransform.AllowedOperation? {
-        return if (operator != null) {
-            try {
-                SourceTransform.AllowedOperation.valueOf(operator)
-            } catch (_: IllegalArgumentException) {
+    ): Operator? {
+        if (operator == null) return null
+        return operators[operator]
+            ?: null.also {
                 errors.add(
                     JsonPathTransformerValidationError(
                         JsonPathTransformerValidationError.INVALID_OPERATOR,
                         operator,
                     )
                 )
-                null
             }
-        } else null
     }
 
     private fun validateOperatorSourceCombinations(
         source: String?,
         operator: String?,
-        operatorEnum: SourceTransform.AllowedOperation?,
+        resolved: Operator?,
         additionalSrc: String?,
         constantSrcValue: Any?,
     ): List<ValidationError> {
@@ -113,7 +109,7 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
         }
 
         // Validate unary operator rules
-        if (source != null && operatorEnum?.type?.startsWith(UNARY_OPERATION_PREFIX) == true) {
+        if (source != null && resolved?.unary == true) {
             if (additionalSrc != null || constantSrcValue != null) {
                 errors.add(
                     JsonPathTransformerValidationError(
@@ -127,13 +123,7 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
 
         // Validate transform operand requirements
         errors.addAll(
-            validateTransformOperands(
-                additionalSrc,
-                constantSrcValue,
-                operatorEnum,
-                operator,
-                source,
-            )
+            validateTransformOperands(additionalSrc, constantSrcValue, resolved, operator, source)
         )
 
         return errors
@@ -142,7 +132,7 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
     private fun validateTransformOperands(
         additionalSrc: String?,
         constantSrcValue: Any?,
-        operatorEnum: SourceTransform.AllowedOperation?,
+        resolved: Operator?,
         operator: String?,
         source: String?,
     ): List<ValidationError> {
@@ -156,11 +146,7 @@ internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
                     additionalSrc,
                 )
             )
-        } else if (
-            additionalSrc == null &&
-                constantSrcValue == null &&
-                operatorEnum?.type?.startsWith(UNARY_OPERATION_PREFIX) != true
-        ) {
+        } else if (additionalSrc == null && constantSrcValue == null && resolved?.unary != true) {
 
             errors.add(
                 JsonPathTransformerValidationError(

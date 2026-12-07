@@ -1,6 +1,6 @@
 ---
 name: create-operation
-description: Adds a new transformation operator to sf-json-transformer (the `operator` of a mapping's `additionalTransform`, like ADD, LHS_STRING_CONCAT, NOT or TO_EPOCHMILLIS). Use when asked to create, add or support a new operation or operator (math, string, boolean, date…), or to change how an existing one is wired. Covers the enum in sf-core, the Operation class, factory registration, operand order, type validation, tests, CLAUDE.md and CHANGELOG.
+description: Adds a new transformation operator to sf-json-transformer (the `operator` of a mapping's `additionalTransform`, like ADD, LHS_STRING_CONCAT, NOT or TO_EPOCHMILLIS). Use when asked to create, add or support a new operation or operator (math, string, boolean, date…), or to change how an existing one is wired. Covers the Operator entry in OperatorRegistry, operand order, value types, tests, docs and CHANGELOG.
 ---
 
 # Create a transformation operation
@@ -13,137 +13,79 @@ written at `target`:
 { "source": "$.a", "target": "$.sum", "additionalTransform": { "operator": "ADD", "sourcePath": "$.b" } }
 ```
 
-Follow the project's design principles (see `CLAUDE.md`): the smallest change that works, reuse
-what exists (`NumberTypeResolver`, Kotlin stdlib, `java.time`), extend through the existing seams
-instead of adding `when` branches, and ship tests with the change.
+Every operator is one `Operator` value in `OperatorRegistry.builtInOperators()`
+(`sf-json-transformer/.../components/transformation/operator/`). The spec validation, the type
+check, the operand order and the execution all come from that entry: there is no other place to
+change. `reference.md` (next to this file) lists the existing operators and value types.
 
-`reference.md` (next to this file) lists the existing operators, the type categories and how
-each one is validated. Read it before deciding the category.
+Follow the project's design principles (see `CLAUDE.md`): the smallest change that works, reuse
+what exists (`Arithmetic` for numbers, the Kotlin stdlib, `java.time`), and ship tests with it.
 
 ## 1. Define the contract first
-
-Write down, before coding:
 
 - **Name** in `UPPER_SNAKE_CASE`. Prefix `LHS_` / `RHS_` only when operand order matters:
   `RHS_X` computes `source ∘ operand`, `LHS_X` computes `operand ∘ source`.
 - **Arity:** unary (only `source`) or binary (`source` + operand).
-- **Category** (`SourceTransform` constants): `numeric`, `string`, `boolean`, `unary_boolean` or
-  `unary_time`. Unary categories **must** start with `unary`: the validators rely on that prefix.
-- **Input types, result type and failures** (e.g. division by zero, unparsable date).
+- **Value type** (`ValueType`): `NUMBER`, `WHOLE_NUMBER`, `TEXT` or `BOOLEAN`. The source and, for
+  a binary operator, the operand must both have it; anything else fails with
+  `INVALID_OPERATOR_FOR_TYPE` naming the type's `label`.
+- **Result type and failures** (division by zero, unparsable date…).
 
-If no category fits, see step 5 before going on.
+A value type that does not exist yet is a new `ValueType` entry with its `label` and `accepts`.
 
 ## 2. Write the tests (they fail first)
 
-Test through the public API with `JsonPathTransformationProvider`, the way the existing
-operation tests do:
-
-- In the operations test package (`src/test/kotlin/.../transformer/deep/operations/`), extend
-  the class for the category (`ArithmeticOperationTest`, `StringOperationTest`,
-  `BooleanOperationTest`, `DateOperationTest`) or create `<Category>OperationTest` if it is a new
-  category. Use `DeepTransformationTest`, and derive expected values from the fixture.
-- If that package does not exist yet, add the case to `TransformationsTest` +
-  `src/test/resources/transforms/spec/operations_spec.json`.
-- Cover:
-  - the happy path;
-  - operand order, for `LHS_`/`RHS_`;
-  - a wrong input type, which must raise `TransformationException`;
-  - every failure from step 1, which must also raise `TransformationException`;
-  - for binary operations, both `constantSourceValue` and `sourcePath` as operand.
-- Name tests after the behaviour (`subtracts the constant from every balance`). Never use case
-  codes.
-
-Run them and confirm they fail for the right reason:
+- `OperatorRegistryTest`: add the name to the documented list, and test operand order for
+  `LHS_`/`RHS_`.
+- An end-to-end case through the public API (`JsonEntityTransformer`): a scenario file in
+  `src/test/resources/transforms/scenarios/`, or the operation test of its family under
+  `src/test/kotlin/.../transformer/deep/operations/`.
+- `OperandTypeErrorTest`: the message for a value of the wrong type.
+- Every failure from step 1 raises `TransformationException` (`Operation X failed: …`).
 
 ```bash
-./gradlew :sf-json-transformer:test --tests '*OperationTest*'
+./gradlew :sf-json-transformer:test --tests '*OperatorRegistryTest*'
 ```
 
-## 3. Add the enum entry (sf-core)
+## 3. Add the operator
 
-`sf-core/src/main/kotlin/br/com/sf/json2json/core/transformer/model/SourceTransform.kt`: add the
-entry to `AllowedOperation` with its category, next to the operators of the same category:
-
-```kotlin
-MOD(NUMERIC),
-```
-
-That makes it accepted by `AdditionalTransformValidator` (unknown operators are rejected at spec
-time) and gives `isUnary` its answer.
-
-## 4. Implement the operation
-
-In `sf-json-transformer/.../components/transformation/operations/`, add the class to the file of
-its family (`ArithmeticOperations.kt`, `BooleanOperations.kt`, `ConcatenateOperation.kt`,
-`DateTimeOperations.kt`), or to a new `<Family>Operations.kt` for a new family.
-
-- Implement `UnaryOperation` (`execute(value)`) or `BinaryOperation` (`execute(first, second)`).
-  `execute(first, second)` computes `first ∘ second`: the executor passes `(source, operand)`
-  and swaps them for `LHS_` operators (step 5), so one class serves both sides.
-- Guard inputs with `require(...)`, which reads like the contract. The operation-level executor
-  (`components/transformation/service/TransformationExecutor`) wraps those failures in
-  `TransformationException`, so don't catch them in the operation.
-- Numbers: delegate to `NumberTypeResolver.performArithmetic(a, b) { x, y -> … }` so Int/Long/
-  Float/Double combinations keep the same widening rules as the other operations.
-- Keep it stateless: the factory holds one shared instance.
+In `OperatorRegistry.builtInOperators()`, next to the operators of the same family:
 
 ```kotlin
-internal class ModuloOperation : BinaryOperation {
-    override fun execute(firstValue: Any?, secondValue: Any?): Any {
-        require(firstValue is Number && secondValue is Number) {
-            "Both operands must be numbers for modulo"
-        }
-        require(secondValue.toDouble() != 0.0) { "Modulo by zero is not allowed" }
-        return NumberTypeResolver.performArithmetic(firstValue, secondValue) { a, b ->
-            when {
-                a is Int && b is Int -> a % b
-                a is Long && b is Long -> a % b
-                else -> a.toDouble() % b.toDouble()
-            }
-        }
+val modulo =
+    Operator.binary("RHS_MOD", ValueType.NUMBER) { a, b ->
+        require(!Arithmetic.isZero(b as Number)) { "Modulo by zero is not allowed" }
+        Arithmetic.remainder(a as Number, b)
     }
-}
+// ...
+modulo,
+modulo.swapped("LHS_MOD"),
 ```
 
-## 5. Register it
+- `Operator.unary(name, type) { value -> … }` or `Operator.binary(name, type) { source, operand -> … }`.
+- `swapped(name)` gives the `LHS_` variant: same operation, operands swapped.
+- Values reach the lambda already checked against the value type, so a cast is safe.
+- Guard domain rules with `require(...)`: `Operator.apply` turns the failure into a
+  `TransformationException`. Don't catch it in the lambda.
+- Numbers go through `Arithmetic`, so results stay exact and widen like the other operators.
 
-- `components/transformation/factory/OperationFactory.kt`: add `AllowedOperation.X to XOperation()`
-  to the `operations` map. If you forget, the factory throws with the `UNSUPPORTED_OPERATION`
-  key, which has no message in the resource bundle yet, so it fails with `MissingResourceException`.
-- **LHS operators only:** add the entry to `isLeftHandSideOperation` in
-  `components/transformation/service/TransformationExecutor.kt`.
-- **New category only:** `components/validation/OperatorValidator.kt` decides which source and
-  operand types each category accepts (`isValidNumericOperator`, `isValidStringOperator`,
-  `isValidBooleanOperator`, and the operand checks). Add the new category to the right check;
-  otherwise valid inputs are rejected with `INVALID_OPERATOR_FOR_TYPE`. Add a constant in
-  `SourceTransform` next to the others. Prefer reusing an existing category whenever the
-  accepted types are the same.
-
-## 6. Verify
+## 4. Verify
 
 ```bash
 ./gradlew spotlessApply
-./gradlew :sf-json-transformer:test
 ./gradlew build
 ```
 
-All new tests pass, no existing test changed behaviour.
+## 5. Document
 
-## 7. Document
-
-- `CLAUDE.md`, "Transformer internals": add the operator to the list of supported operators.
-- `CHANGELOG.md`: one line under `## [Unreleased]` → `### Added`, for library users, with an
-  example and the PR link.
-- PR description: name the category, the operand order and the failure cases.
+- `docs/operations.md`: a row in the table of its family, with an example.
+- `CHANGELOG.md`: update the operations line under `## [Unreleased]`, with the PR link.
+- PR description: the value type, the operand order and the failure cases.
 
 ## Checklist
 
-- [ ] Contract written: name, arity, category, types, failures
-- [ ] Tests first, through `JsonPathTransformationProvider`, failing for the right reason
-- [ ] `AllowedOperation` entry with the right category
-- [ ] Operation class with `require` guards (and `NumberTypeResolver` for numbers)
-- [ ] Registered in `OperationFactory`
-- [ ] `LHS_` → added to `isLeftHandSideOperation`
-- [ ] New category → `OperatorValidator` updated and constant added
+- [ ] Contract: name, arity, value type, failures
+- [ ] Tests first, failing for the right reason
+- [ ] One `Operator` entry in `OperatorRegistry` (and `swapped` for `LHS_`)
 - [ ] `spotlessApply` + `build` green
-- [ ] `CLAUDE.md` operator list and `CHANGELOG.md` updated
+- [ ] `docs/operations.md` and `CHANGELOG.md` updated

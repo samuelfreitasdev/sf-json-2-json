@@ -84,8 +84,8 @@ Say in the PR when one of these is knowingly bent.
   stdlib for data handling, Spring/R2DBC in the app, kotlin-logging, JUnit 5. A new dependency
   needs a reason in the PR.
 - **Extend through the existing seams (SOLID).**
-  - New operation → a new `UnaryOperation`/`BinaryOperation` registered in `OperationFactory`
-    (follow the `create-operation` skill in `.claude/skills/`). Don't grow a `when` in an executor.
+  - New operation → a new `Operator` in `OperatorRegistry` (follow the `create-operation` skill
+    in `.claude/skills/`). Don't grow a `when` in an executor.
   - New spec rule → a new `SpecValidationRule`.
   - Parsing, validation, extraction and writing stay in their own services.
   - Collaborators are injected through constructors with defaults. When they are internal

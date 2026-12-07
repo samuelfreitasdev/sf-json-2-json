@@ -75,9 +75,9 @@ class OperandTypeErrorTest {
     }
 
     @Test
-    fun `says a date text or epoch millis was expected when a boolean is converted to a date`() {
+    fun `says a whole number was expected when a boolean is converted to a date`() {
         assertEquals(
-            "Invalid operator 'TO_ISO8601', expected 'string or numeric' but found 'boolean'.",
+            "Invalid operator 'TO_ISO8601', expected 'whole number' but found 'boolean'.",
             errorOf(mapOf("value" to true), "TO_ISO8601"),
         )
     }
@@ -85,9 +85,24 @@ class OperandTypeErrorTest {
     @Test
     fun `says a whole number was expected when a decimal epoch is converted to a date`() {
         assertEquals(
-            "Operation TO_ISO8601 failed: Value must be a whole number (epoch milliseconds) for " +
-                "ISO8601 conversion",
+            "Invalid operator 'TO_ISO8601', expected 'whole number' but found 'numeric'.",
             errorOf(mapOf("value" to 1.5), "TO_ISO8601"),
+        )
+    }
+
+    @Test
+    fun `says a whole number was expected when a text is converted to a date`() {
+        assertEquals(
+            "Invalid operator 'TO_ISO8601', expected 'whole number' but found 'string'.",
+            errorOf(mapOf("value" to "x"), "TO_ISO8601"),
+        )
+    }
+
+    @Test
+    fun `says a text was expected when a number is converted to epoch milliseconds`() {
+        assertEquals(
+            "Invalid operator 'TO_EPOCHMILLIS', expected 'string' but found 'numeric'.",
+            errorOf(mapOf("value" to 10), "TO_EPOCHMILLIS"),
         )
     }
 }

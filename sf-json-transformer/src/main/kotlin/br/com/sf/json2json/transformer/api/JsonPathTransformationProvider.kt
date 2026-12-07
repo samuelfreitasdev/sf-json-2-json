@@ -9,7 +9,6 @@ import br.com.sf.json2json.transformer.api.components.services.PathManipulationS
 import br.com.sf.json2json.transformer.api.components.services.SourceValueExtractor
 import br.com.sf.json2json.transformer.api.components.services.SpecificationParser
 import br.com.sf.json2json.transformer.api.components.services.TransformationExecutor
-import br.com.sf.json2json.transformer.api.components.validation.OperatorValidator
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
@@ -127,13 +126,11 @@ internal constructor(
             nullValuePolicy: NullValuePolicy
         ): TransformationExecutor {
             val sourceValueExtractor = SourceValueExtractor()
-            val operatorValidator = OperatorValidator()
             val lookupService = LookupService()
             val pathManipulationService = PathManipulationService()
 
             return TransformationExecutor(
                 sourceValueExtractor,
-                operatorValidator,
                 lookupService,
                 pathManipulationService,
                 nullValuePolicy,

@@ -1,13 +1,11 @@
 package br.com.sf.json2json.transformer.api.components.services
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TracedWrite
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.NullValuePolicy
-import br.com.sf.json2json.transformer.api.components.transformation.TransformationsProvider
+import br.com.sf.json2json.transformer.api.components.transformation.operator.OperatorRegistry
 import br.com.sf.json2json.transformer.api.components.validation.JsonPathWildcardUtil.isArrayWildCard
-import br.com.sf.json2json.transformer.api.components.validation.OperatorValidator
 import br.com.sf.json2json.transformer.api.utils.JsonPathUtils.Companion.deeplySet
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
@@ -16,11 +14,11 @@ import com.jayway.jsonpath.JsonPath
 /** Orchestrates the transformation process by coordinating various services. */
 internal class TransformationExecutor(
     private val sourceValueExtractor: SourceValueExtractor,
-    private val operatorValidator: OperatorValidator,
     private val lookupService: LookupService,
     private val pathManipulationService: PathManipulationService,
     private val nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE,
     private val sourcePathTracer: SourcePathTracer = SourcePathTracer(),
+    private val operators: OperatorRegistry = OperatorRegistry.builtIn,
 ) {
 
     fun executeTransformation(
@@ -109,21 +107,14 @@ internal class TransformationExecutor(
                 jsonContext,
             )
 
-        val operator = pathMapping.additionalTransform?.operator
-        val operatorEnum = operator?.let { SourceTransform.AllowedOperation.valueOf(it) }
-
-        if (operatorEnum == null) return srcValue
-        if (
-            additionalSourceValue == null && !SourceTransform.AllowedOperation.isUnary(operatorEnum)
-        )
-            return MISSING_OPERAND
+        // The spec validation already rejected unknown operators.
+        val operator = pathMapping.additionalTransform?.operator?.let { operators[it] }
+        if (operator == null) return srcValue
+        if (additionalSourceValue == null && !operator.unary) return MISSING_OPERAND
 
         // A list (from a deep scan, a filter or a list value) is operated on element by element,
         // as a lookup translates it.
-        fun apply(value: Any?): Any? {
-            operatorValidator.validateOperatorAndTypes(value, additionalSourceValue, operatorEnum)
-            return TransformationsProvider.apply(value, additionalSourceValue, operatorEnum)
-        }
+        fun apply(value: Any?) = operator.apply(value, additionalSourceValue)
         return if (srcValue is List<*>) srcValue.map(::apply) else apply(srcValue)
     }
 

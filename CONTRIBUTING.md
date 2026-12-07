@@ -56,7 +56,7 @@ base a pull request on another open one: wait for it to be merged, then branch a
 - **Formatting** with `./gradlew spotlessApply`; the build fails otherwise.
 - **The simplest solution that works.** Reuse what the project already depends on (JsonPath,
   Jackson, the Kotlin stdlib) before adding code or dependencies, and extend through the
-  existing seams: a new operation is a new class registered in `OperationFactory`, a new spec
+  existing seams: a new operation is a new `Operator` in `OperatorRegistry`, a new spec
   rule is a new `SpecValidationRule`.
 
 New spec scenarios are especially welcome: add a JSON file with `description`, `input`, `spec`
