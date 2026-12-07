@@ -150,6 +150,13 @@ export function WikiPage() {
                 runs saved specs, and nothing is saved. Load a saved spec or the example, change the
                 spec or the input, and run again.
               </p>
+              <p>
+                To see what a mapping does, turn on <strong>Highlight</strong> in the toolbar:
+                with <strong>Hover</strong>, point at a mapping in the spec; with{' '}
+                <strong>Click</strong>, click one to keep it highlighted (Esc clears it). The input
+                values it read are marked in amber (dashed for the operand of an operation) and the
+                output values it wrote in green.
+              </p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>
                   <strong>Invalid specification</strong>: the spec itself is wrong (unknown
