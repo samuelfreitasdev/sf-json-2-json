@@ -94,8 +94,7 @@ Say in the PR when one of these is knowingly bent.
 - **Public API is deliberate.** In the published modules (`sf-core`, `sf-json-transformer`) only
   the entry points, the model and the exceptions are public; everything else is `internal`. The
   public API is recorded in `<module>/api/<module>.api`, and `./gradlew build` fails when it
-  changes: if the change is intended, run `./gradlew updateLegacyAbi` and commit the dump (a
-  removal or signature change is breaking, so mark it in the changelog).
+  changes: if the change is intended, run `./gradlew updateLegacyAbi` and commit the dump.
 - **Errors** are the library's own exceptions, with messages from the resource bundle.
 - **Tested by default.** Every behaviour change ships with tests; a bug fix starts with a test
   that fails before the fix. Prefer the public API (`JsonPathTransformationProvider` /
@@ -120,14 +119,16 @@ Say in the PR when one of these is knowingly bent.
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-- Every PR that changes behaviour, the public API, the build or the tests adds one line per
-  change under `## [Unreleased]` (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`,
-  `Security`).
-- Write for library users: what changed and why it matters. Mark breaking or default-behaviour
-  changes with **Breaking:** and say how to keep the old behaviour.
-- End each line with the PR link, e.g. `([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15))`.
-  Entries written before the repository was recreated have no links: their PRs no longer exist.
-- On release, rename `[Unreleased]` to the version and date and start a new empty one.
+- **Until 1.0.0 is released**, `## [Unreleased]` describes what the project does today, under
+  `### Added`, for library users. A PR that adds a feature adds a line; one that changes or
+  removes a feature rewrites or deletes its line. Nothing was released, so there are no
+  `Changed`/`Removed`/`Fixed` entries and no **Breaking:** marks.
+- A PR that only refactors, fixes behaviour the changelog already describes, or touches tests or
+  the build without changing what users get adds nothing.
+- End a line added by a PR with its link, e.g.
+  `([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15))`.
+- On release, rename `[Unreleased]` to the version and date and start a new empty one. From then
+  on, record each change in the usual sections and mark breaking ones with **Breaking:**.
 
 ## Pull requests
 
@@ -174,8 +175,7 @@ Say in the PR when one of these is knowingly bent.
 ## Definition of done
 
 1. Tests for the change exist and pass: `./gradlew build` is green (it includes `spotlessCheck`).
-2. A line under `[Unreleased]` in `CHANGELOG.md`, when the PR changes behaviour, API, build or
-   tests.
+2. `CHANGELOG.md` describes the change, when users get something new or different.
 3. `CLAUDE.md` (root or module) updated if a convention, command or gotcha changed.
 4. The user docs in `docs/` (and the README) updated when the change is visible to users: the spec
    format, an operation, the API, the web UI or how to run the project.

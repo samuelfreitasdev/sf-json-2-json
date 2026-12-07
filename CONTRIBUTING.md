@@ -50,9 +50,9 @@ base a pull request on another open one: wait for it to be merged, then branch a
 - **Tests.** Every behaviour change ships with tests; a bug fix starts with a test that fails
   before the fix. Name tests after the case they check, e.g.
   `` `keeps sibling indexes when an account has no balance` ``.
-- **A changelog line** under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) when the change
-  affects behaviour, the public API, the build or the tests. Mark breaking changes with
-  **Breaking:**.
+- **The changelog** in [CHANGELOG.md](CHANGELOG.md): until 1.0.0, `## [Unreleased]` describes
+  what the project does today, so add a line for a new feature and rewrite or delete the line of
+  a feature you change or remove.
 - **Formatting** with `./gradlew spotlessApply`; the build fails otherwise.
 - **The simplest solution that works.** Reuse what the project already depends on (JsonPath,
   Jackson, the Kotlin stdlib) before adding code or dependencies, and extend through the

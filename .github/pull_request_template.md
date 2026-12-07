@@ -8,10 +8,10 @@
 <!-- The main changes, and the tests that prove them. -->
 
 ## Impact
-<!-- Behaviour or API changes for users; mark breaking changes. -->
+<!-- Behaviour or API changes for users. -->
 
 ## Points to review
 <!-- Trade-offs, follow-ups, what the reviewer should look at. -->
 
 - [ ] Tests cover the change (a bug fix starts with a failing test)
-- [ ] `CHANGELOG.md` has a line under `[Unreleased]`, if behaviour, API, build or tests changed
+- [ ] `CHANGELOG.md` describes the feature, if users get something new or different
