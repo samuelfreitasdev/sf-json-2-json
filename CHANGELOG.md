@@ -8,6 +8,10 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Transform endpoints in the API: `POST /api/transform` runs a draft spec (`specification` +
+  `input`) without saving it, and `POST /api/specification/{name}/transform` runs the active
+  version of a saved spec on the request body. An invalid spec or a mapping that fails answers 400
+  with the library's message ([#35](https://github.com/samuelfreitasdev/sf-json-2-json/pull/35)).
 - Git flow (`main`, `develop`, work, `release/` and `hotfix/` branches) and two PR checks:
   **CI** runs `./gradlew build` on JDK 21, **PR rules** checks the branch flow and the
   Conventional Commits title ([#30](https://github.com/samuelfreitasdev/sf-json-2-json/pull/30)).

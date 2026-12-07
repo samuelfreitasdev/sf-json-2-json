@@ -26,7 +26,8 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 | `sf-webcli`           | Vite + React + TypeScript UI (not included in the Gradle build; see `settings.gradle.kts`).           |
 
 Dependency direction: `sf-app` → `sf-repository` → `sf-core` ← `sf-json-transformer`.
-`sf-app` does **not** depend on `sf-json-transformer` yet (no transform endpoint exists).
+`sf-app` plugs `sf-json-transformer` into the `EntityTransformerApi` port (`TransformerConfig`) and
+exposes it at `POST /api/transform` (draft spec + input) and `POST /api/specification/{name}/transform`.
 Known gaps and planned work are tracked as GitHub issues, not in this file.
 
 ## Build & run

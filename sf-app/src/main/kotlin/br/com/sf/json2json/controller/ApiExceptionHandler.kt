@@ -2,6 +2,8 @@ package br.com.sf.json2json.controller
 
 import br.com.sf.json2json.core.domain.exception.SpecificationAlreadyExistsException
 import br.com.sf.json2json.core.domain.exception.SpecificationNotFoundException
+import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
+import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -18,4 +20,17 @@ class ApiExceptionHandler {
     @ExceptionHandler(SpecificationAlreadyExistsException::class)
     fun conflict(ex: SpecificationAlreadyExistsException): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.message)
+
+    @ExceptionHandler(TransformationSpecValidationException::class)
+    fun invalidSpecification(ex: TransformationSpecValidationException): ProblemDetail =
+        badRequest("Invalid specification", ex)
+
+    @ExceptionHandler(TransformationException::class, IllegalArgumentException::class)
+    fun transformationFailed(ex: RuntimeException): ProblemDetail =
+        badRequest("Transformation failed", ex)
+
+    private fun badRequest(title: String, ex: Exception): ProblemDetail =
+        ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.message).apply {
+            this.title = title
+        }
 }
