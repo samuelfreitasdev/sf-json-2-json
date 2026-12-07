@@ -31,6 +31,7 @@ Dependency direction: `sf-app` → `sf-repository` → `sf-domain` → `sf-core`
 exposes it at `POST /api/transform` (draft spec + input), `POST /api/transform/trace` (the same plus
 what each mapping read and wrote) and `POST /api/specification/{name}/transform`.
 Known gaps and planned work are tracked as GitHub issues, not in this file.
+User documentation lives in [`docs/`](docs/); the README is the overview that links to it.
 
 ## Build & run
 
@@ -175,3 +176,5 @@ Say in the PR when one of these is knowingly bent.
 2. A line under `[Unreleased]` in `CHANGELOG.md`, when the PR changes behaviour, API, build or
    tests.
 3. `CLAUDE.md` (root or module) updated if a convention, command or gotcha changed.
+4. The user docs in `docs/` (and the README) updated when the change is visible to users: the spec
+   format, an operation, the API, the web UI or how to run the project.

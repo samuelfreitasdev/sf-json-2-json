@@ -8,6 +8,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- User documentation in `docs/`: the spec reference, every operation with an example, the Kotlin
+  API, the web UI with screenshots, the REST API, how to run and debug the project, and how the
+  engine works, with diagrams. The README is now an overview that links to it.
 - Tests for the `sf-repository` adapter against PostgreSQL: versioning on update, the active
   version, search by name and paging, deletion, duplicate and missing names, and the spec model
   stored in the JSON column.

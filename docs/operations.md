@@ -1,0 +1,89 @@
+# Operations
+
+An operation combines the value read at `source` with an operand, then writes the result to
+`target`. The operand is a constant (`constantSourceValue`) or the value at another path
+(`sourcePath`). Unary operations take no operand.
+
+```json
+{
+  "source": "$.order.items[*].price",
+  "target": "$.invoice.lines[*].total",
+  "additionalTransform": { "operator": "MUL", "sourcePath": "$.order.items[*].qty" }
+}
+```
+
+An operand path with wildcards is read at the indexes of each source element, so it can point at
+the same element (`$.order.items[*].qty`) or at one of its parents (`$.orders[*].rate` for
+`$.orders[*].items[*].price`).
+
+## Reference
+
+The examples below run on this input:
+
+```json
+{
+  "name": "Ana", "price": 30, "qty": 4, "discount": 2.5,
+  "paid": true, "shipped": false,
+  "createdAt": "2026-01-15T10:30:00Z", "epoch": 1768473000000
+}
+```
+
+### Text
+
+| Operator            | Result               | Example                                               | Output       |
+|---------------------|----------------------|-------------------------------------------------------|--------------|
+| `LHS_STRING_CONCAT` | operand + source     | `$.name` with `constantSourceValue: "Dear "`          | `"Dear Ana"` |
+| `RHS_STRING_CONCAT` | source + operand     | `$.name` with `constantSourceValue: "!"`              | `"Ana!"`     |
+
+### Numbers
+
+| Operator  | Result             | Example                                 | Output |
+|-----------|--------------------|-----------------------------------------|--------|
+| `ADD`     | source + operand   | `$.price` with `constantSourceValue: 5` | `35`   |
+| `MUL`     | source × operand   | `$.price` with `sourcePath: "$.qty"`    | `120`  |
+| `RHS_SUB` | source − operand   | `$.price` with `sourcePath: "$.discount"` | `27.5` |
+| `LHS_SUB` | operand − source   | `$.price` with `constantSourceValue: 100` | `70`   |
+| `RHS_DIV` | source ÷ operand   | `$.price` with `sourcePath: "$.qty"`    | `7.5`  |
+| `LHS_DIV` | operand ÷ source   | `$.qty` with `constantSourceValue: 100` | `25`   |
+
+- Whole numbers stay whole when the result is exact; otherwise the result is a decimal
+  (`30 / 4` is `7.5`, not `7`).
+- Mixing an integer and a decimal gives a decimal.
+- Dividing by zero fails the transformation.
+
+### Boolean
+
+| Operator | Result                  | Example                                       | Output  |
+|----------|-------------------------|-----------------------------------------------|---------|
+| `AND`    | source and operand      | `$.paid` with `sourcePath: "$.shipped"`       | `false` |
+| `OR`     | source or operand       | `$.paid` with `sourcePath: "$.shipped"`       | `true`  |
+| `XOR`    | exactly one is true     | `$.paid` with `constantSourceValue: true`     | `false` |
+| `NOT`    | negation (unary)        | `$.paid`                                      | `false` |
+
+### Dates
+
+| Operator         | Input                                   | Example         | Output                      |
+|------------------|-----------------------------------------|-----------------|-----------------------------|
+| `TO_EPOCHMILLIS` | ISO-8601 instant text (unary)           | `$.createdAt`   | `1768473000000`             |
+| `TO_ISO8601`     | epoch milliseconds (unary)              | `$.epoch`       | `"2026-01-15 07:30:00 BRT"` |
+
+`TO_ISO8601` writes `yyyy-MM-dd HH:mm:ss z` in the JVM's default time zone (`BRT` above), not
+an ISO-8601 instant: keep that in mind when the output is read by another system.
+
+## Types
+
+Each operator works on one type, and the source and the operand must both have it: `ADD` on a
+text value, or `LHS_STRING_CONCAT` on a number, fails with
+`Invalid operator 'ADD', expected 'numeric' but found 'string'.`. A number that should be
+concatenated needs a lookup table or a source that is already text.
+
+Operations work on single values. A source read as a list (a filter or a deep scan) fails, for
+example `Operation ADD failed: Both operands must be numbers for addition`; use a wildcard path,
+which is expanded element by element.
+
+## Adding an operation
+
+Operations are classes registered in `OperationFactory`, and the operator names are the
+`SourceTransform.AllowedOperation` enum in `sf-core`. The
+[`create-operation`](../.claude/skills/create-operation/SKILL.md) guide lists every step: the
+enum, the class, the registration, the operand order, the type checks and the tests.
