@@ -62,13 +62,13 @@ The examples below run on this input:
 
 ### Dates
 
-| Operator         | Input                                   | Example         | Output                      |
-|------------------|-----------------------------------------|-----------------|-----------------------------|
-| `TO_EPOCHMILLIS` | ISO-8601 instant text (unary)           | `$.createdAt`   | `1768473000000`             |
-| `TO_ISO8601`     | epoch milliseconds (unary)              | `$.epoch`       | `"2026-01-15 07:30:00 BRT"` |
+| Operator         | Input                                      | Example       | Output                   |
+|------------------|--------------------------------------------|---------------|--------------------------|
+| `TO_EPOCHMILLIS` | ISO-8601 instant text (unary)              | `$.createdAt` | `1768473000000`          |
+| `TO_ISO8601`     | whole number of epoch milliseconds (unary) | `$.epoch`     | `"2026-01-15T10:30:00Z"` |
 
-`TO_ISO8601` writes `yyyy-MM-dd HH:mm:ss z` in the JVM's default time zone (`BRT` above), not
-an ISO-8601 instant: keep that in mind when the output is read by another system.
+`TO_ISO8601` writes a UTC instant, so it is the inverse of `TO_EPOCHMILLIS` and gives the same
+output on any machine.
 
 ## Types
 
