@@ -277,3 +277,6 @@ replay_pid*
 
 # Keep the Gradle wrapper jar (must come after the *.jar rule above)
 !gradle/wrapper/gradle-wrapper.jar
+
+# Claude Code: share skills, keep personal settings local
+.claude/settings.local.json
