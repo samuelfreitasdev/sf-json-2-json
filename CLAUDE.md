@@ -77,6 +77,42 @@ DB settings live in `gradle.properties` (`db.*`, `flyway.*`) and are injected in
 - Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there.
 - Commit messages follow Conventional Commits (`feat:`, `refactor:`, `fix:` …).
 
+## Design principles
+
+Apply these to every change, and say in the PR when one of them is knowingly bent.
+
+- **KISS / less code.** Pick the simplest solution that covers the actual need. Don't add
+  options, abstractions or extension points "for later" (YAGNI). A smaller diff that solves the
+  problem beats a general one.
+- **Reuse before writing.** Before writing a helper, check what the project already ships and use
+  it:
+  - JsonPath (filters, functions, `Option.AS_PATH_LIST`, `DocumentContext.set/put`) for anything
+    about reading or writing paths;
+  - Jackson (`ObjectMapper`, modules) for (de)serialization;
+  - the Kotlin stdlib (collections, `runCatching`, `buildList`…) for plain data handling;
+  - Spring / R2DBC / coroutines in `sf-app` and `sf-repository`;
+  - kotlin-logging for logs and JUnit 5 for tests.
+
+  Add a new dependency only when nothing in `gradle/libs.versions.toml` covers the need, and
+  explain why in the PR.
+- **Clean Code.** Intention-revealing names, small functions that do one thing, no dead or
+  commented-out code, no magic values (name them), errors raised as the library's own exceptions
+  with messages from the resource bundle. Comments explain *why*, not *what*.
+- **SOLID.**
+  - *Single responsibility:* a class has one reason to change. Parsing, validation, extraction
+    and writing already live in separate services; keep it that way.
+  - *Open/closed:* extend through the existing seams, e.g. a new operation is a new `Operation`
+    registered in `OperationFactory`, and a new spec rule is a new `SpecValidationRule`. Don't
+    grow a `when` in the executor.
+  - *Liskov / interface segregation:* keep interfaces small (`UnaryOperation`,
+    `BinaryOperation`); implementations must honour the contract, not throw for "unsupported".
+  - *Dependency inversion:* depend on `sf-core` ports and interfaces; inject collaborators
+    through constructors with defaults, as `JsonPathTransformationProvider` does.
+- **Tested by default.** Every behaviour change ships with tests that prove it works. A bug fix
+  starts with a test that fails before the fix. Prefer testing through the public API
+  (`JsonPathTransformationProvider` / `JsonEntityTransformer`), and add focused unit tests only
+  for tricky internals (e.g. `PathManipulationService`).
+
 ## Code organization
 
 - Keep files and functions small enough to read in one go. As a rule of thumb, rethink a
