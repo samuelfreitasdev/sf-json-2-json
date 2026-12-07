@@ -142,7 +142,8 @@ classDiagram
     Operator ..> Arithmetic : numbers
 ```
 
-Each operator is one `Operator` in `OperatorRegistry`: its name, whether it takes an operand, the
+Each operator is one `Operator` in `OperatorRegistry` (the built-in ones plus those added with
+`JsonTransformer.builder().operator(...)`): its name, whether it takes an operand, the
 `ValueType` it works on, and the operation. The spec validation looks operator names up in the
 registry, and `Operator.apply` checks the types before operating, so there is one place to read
 or change. `LHS_` operators are their `RHS_` twin with the operands swapped (`swapped()`).
@@ -165,6 +166,6 @@ the input and output.
 | Wildcard expansion                   | `PathManipulationService`                                 |
 | Applying one mapping                 | `components/services/TransformationExecutor`              |
 | Lookups                              | `LookupService`                                           |
-| Operations                           | `OperatorRegistry`, `components/transformation/operator`   |
+| Operations                           | `Operator`, `ValueType`, `OperatorRegistry`               |
 | Writing paths                        | `JsonPathUtils.deeplySet`                                 |
 | Error messages                       | `jsonpath_transformer_resource_bundle.properties`         |

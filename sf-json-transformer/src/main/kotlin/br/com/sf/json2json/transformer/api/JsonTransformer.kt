@@ -8,7 +8,8 @@ import br.com.sf.json2json.transformer.api.components.services.PathManipulationS
 import br.com.sf.json2json.transformer.api.components.services.SourceValueExtractor
 import br.com.sf.json2json.transformer.api.components.services.SpecRunner
 import br.com.sf.json2json.transformer.api.components.services.TransformationExecutor
-import br.com.sf.json2json.transformer.api.components.validation.spec.SpecRule
+import br.com.sf.json2json.transformer.api.components.transformation.operator.OperatorRegistry
+import br.com.sf.json2json.transformer.api.components.validation.spec.builtInRules
 import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
 import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
@@ -32,7 +33,8 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
     constructor() : this(Builder())
 
     private val configuration: Configuration = builder.configuration
-    private val rules: List<SpecRule> = SpecRule.builtIn
+    private val operators = OperatorRegistry.builtIn + builder.operators
+    private val rules: List<SpecRule> = builtInRules(operators) + builder.rules
     private val runner =
         SpecRunner(
             configuration,
@@ -41,6 +43,7 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
                 LookupService(),
                 PathManipulationService(),
                 builder.nullValuePolicy,
+                operators = operators,
             ),
         )
 
@@ -91,6 +94,8 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
         internal var configuration: Configuration =
             DefaultJsonPathConfiguration.configurationDefault()
         internal var nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE
+        internal val operators = mutableListOf<Operator>()
+        internal val rules = mutableListOf<SpecRule>()
 
         /**
          * The JsonPath configuration used to read inputs and specs; start from
@@ -104,6 +109,15 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
          * What to do with a source that is an explicit `null`; [NullValuePolicy.WRITE] by default.
          */
         fun nullValuePolicy(policy: NullValuePolicy) = apply { nullValuePolicy = policy }
+
+        /**
+         * Adds [operator] to the built-in ones, for specs to name. Its name must differ from every
+         * other operator's, or [build] throws `IllegalArgumentException`.
+         */
+        fun operator(operator: Operator) = apply { operators += operator }
+
+        /** Adds [rule] to the built-in rules; it runs after them on every `compile`. */
+        fun rule(rule: SpecRule) = apply { rules += rule }
 
         fun build(): JsonTransformer = JsonTransformer(this)
     }

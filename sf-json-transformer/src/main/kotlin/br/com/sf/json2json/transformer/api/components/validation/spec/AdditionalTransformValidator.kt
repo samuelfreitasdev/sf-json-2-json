@@ -11,9 +11,7 @@ import com.jayway.jsonpath.JsonPath
  * Checks a mapping's `additionalTransform`: a known operator, the operand it needs (one, or none
  * for a unary operator), a valid operand path and a scalar constant. One error per problem.
  */
-internal class AdditionalTransformValidator(
-    private val operators: OperatorRegistry = OperatorRegistry.builtIn
-) : MappingRule {
+internal class AdditionalTransformValidator(private val operators: OperatorRegistry) : MappingRule {
 
     override fun validate(mapping: PathMapping): List<ValidationError> {
         val transform = mapping.additionalTransform ?: return emptyList()

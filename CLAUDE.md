@@ -86,13 +86,14 @@ Say in the PR when one of these is knowingly bent.
 - **Extend through the existing seams (SOLID).**
   - New operation → a new `Operator` in `OperatorRegistry` (follow the `create-operation` skill
     in `.claude/skills/`). Don't grow a `when` in an executor.
-  - New spec rule → a new `SpecRule` (or `MappingRule`) in `SpecRule.builtIn`.
+  - New spec rule → a new `SpecRule` (or `MappingRule`) in `builtInRules`.
   - Parsing, validation, extraction and writing stay in their own services.
   - Collaborators are injected through constructors with defaults. When they are internal
     types, they are built inside the public entry point from its public options, as
     `JsonTransformer` does with its `Builder`.
 - **Public API is deliberate.** In the published modules (`sf-core`, `sf-json-transformer`) only
-  the entry points, the model and the exceptions are public; everything else is `internal`. The
+  the entry points, the model, the exceptions and the extension types (`Operator`, `ValueType`,
+  `SpecRule`) are public; everything else is `internal`. The
   public API is recorded in `<module>/api/<module>.api`, and `./gradlew build` fails when it
   changes: if the change is intended, run `./gradlew updateLegacyAbi` and commit the dump.
 - **Errors** are the library's own exceptions, with messages from the resource bundle.

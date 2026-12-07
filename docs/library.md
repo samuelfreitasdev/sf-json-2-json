@@ -75,6 +75,34 @@ traced.trace  // [MappingTrace(index=5, writes=[TracedWrite(sources=[$['order'][
 Paths are normalized (`$['order']['items'][0]`). A mapping that matched nothing has no writes. The
 web UI's [Debugger](web-ui.md#debugger) uses the trace to highlight what a mapping touched.
 
+## Extending
+
+Add operators and validation rules through the builder; they apply to that transformer only.
+
+```kotlin
+val transformer =
+    JsonTransformer.builder()
+        .operator(Operator.unary("UPPER", ValueType.TEXT) { (it as String).uppercase() })
+        .operator(Operator.binary("MAX", ValueType.NUMBER) { a, b -> maxOf((a as Number).toDouble(), (b as Number).toDouble()) })
+        .rule { spec ->
+            if (spec.lookupTables.isEmpty()) emptyList()
+            else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookup tables are not allowed"))
+        }
+        .build()
+```
+
+- **Operators** (`Operator.unary` / `Operator.binary`) are named in a spec like the built-in
+  ones, and validated the same way: an unknown name, a missing operand or an operand on a unary
+  operator is a validation error. The source and the operand must have the `ValueType` the
+  operator declares (`NUMBER`, `WHOLE_NUMBER`, `TEXT`, `BOOLEAN`), or the mapping fails with
+  `WRONG_VALUE_TYPE`; reject other inputs with `require(...)`, which fails with
+  `OPERATION_FAILED` and your message. `swapped("NAME")` gives the same operation with source and
+  operand swapped, as `LHS_SUB` is to `RHS_SUB`. A name already taken makes `build()` throw
+  `IllegalArgumentException`.
+- **Rules** (`SpecRule`) check the whole `TransformationModel` on each `compile` and return its
+  problems, usually with the `RULE_FAILED` code and your own description. They run after the
+  built-in rules, and all errors are reported together.
+
 ## Errors
 
 | Exception                               | When                                                                 |

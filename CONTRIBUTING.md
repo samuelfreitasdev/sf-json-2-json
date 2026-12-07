@@ -57,7 +57,7 @@ base a pull request on another open one: wait for it to be merged, then branch a
 - **The simplest solution that works.** Reuse what the project already depends on (JsonPath,
   Jackson, the Kotlin stdlib) before adding code or dependencies, and extend through the
   existing seams: a new operation is a new `Operator` in `OperatorRegistry`, a new spec
-  rule is a new `SpecRule` (or `MappingRule`) in `SpecRule.builtIn`.
+  rule is a new `SpecRule` (or `MappingRule`) in `builtInRules`.
 
 New spec scenarios are especially welcome: add a JSON file with `description`, `input`, `spec`
 and `expected` (or `expectedError`) to

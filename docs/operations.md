@@ -89,3 +89,6 @@ element by element, as a lookup translates it: `$..price` with `ADD` adds to eve
 Each operator is one `Operator` entry in `OperatorRegistry`, with its name, its arity, the value
 type it works on and the operation; validation and type checks come from that entry. The
 [`create-operation`](../.claude/skills/create-operation/SKILL.md) guide lists every step.
+
+To add an operator in your own application instead, without changing the library, register it
+with `JsonTransformer.builder().operator(...)`: see [Extending](library.md#extending).

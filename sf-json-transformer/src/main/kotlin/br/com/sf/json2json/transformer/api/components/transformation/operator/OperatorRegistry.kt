@@ -1,5 +1,7 @@
 package br.com.sf.json2json.transformer.api.components.transformation.operator
 
+import br.com.sf.json2json.transformer.api.Operator
+import br.com.sf.json2json.transformer.api.ValueType
 import br.com.sf.json2json.transformer.api.components.transformation.type.Arithmetic
 import java.time.Instant
 
@@ -8,8 +10,16 @@ internal class OperatorRegistry(operators: List<Operator>) {
 
     private val byName = operators.associateBy { it.name }
 
+    init {
+        val repeated = operators.groupBy { it.name }.filterValues { it.size > 1 }.keys
+        require(repeated.isEmpty()) { "Operator names must be unique, repeated: $repeated" }
+    }
+
     /** The operator called [name], or `null` when there is none. */
     operator fun get(name: String): Operator? = byName[name]
+
+    /** These operators followed by [more]. */
+    operator fun plus(more: List<Operator>) = OperatorRegistry(byName.values + more)
 
     companion object {
         /** The operators the library ships with. */
