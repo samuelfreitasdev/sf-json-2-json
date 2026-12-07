@@ -15,7 +15,7 @@
 | `AND` / `OR` / `XOR` | `boolean` | binary | `AndOperation` / `OrOperation` / `XorOperation` | boolean logic |
 | `NOT` | `unary_boolean` | unary | `NotOperation` | `!source` |
 | `TO_EPOCHMILLIS` | `unary_time` | unary | `ToEpochMillisOperation` | ISO-8601 string → epoch millis (`Long`) |
-| `TO_ISO8601` | `unary_time` | unary | `ToIso8601Operation` | epoch millis (`Long`) → formatted date string |
+| `TO_ISO8601` | `unary_time` | unary | `ToIso8601Operation` | epoch millis (whole number) → UTC ISO-8601 instant |
 
 `LHS_` operators reuse the `RHS_` class: the executor swaps the operands
 (`TransformationExecutor.isLeftHandSideOperation`, operation-level executor).

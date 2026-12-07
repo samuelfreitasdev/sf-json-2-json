@@ -27,4 +27,25 @@ class DateOperationTest : DeepTransformationTest() {
             source.list("$ACCOUNTS.openedAt").map { Instant.parse(it as String).toEpochMilli() }
         assertEquals(expected, result.list("$.epochs").map { (it as Number).toLong() })
     }
+
+    @Test
+    fun `converts every openedAt epoch back to the same ISO-8601 instant`() {
+        val epochs =
+            transform(
+                PathMapping(
+                    "$ACCOUNTS.openedAt",
+                    "$.epochs[*]",
+                    additionalTransform = op("TO_EPOCHMILLIS"),
+                )
+            )
+        val result =
+            transform(
+                PathMapping("$.epochs[*]", "$.dates[*]", additionalTransform = op("TO_ISO8601")),
+                input = epochs.jsonString(),
+            )
+
+        val expected =
+            source.list("$ACCOUNTS.openedAt").map { Instant.parse(it as String).toString() }
+        assertEquals(expected, result.list("$.dates"))
+    }
 }
