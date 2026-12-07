@@ -16,14 +16,26 @@ import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
 
-/** Main transformation provider that orchestrates the transformation process. */
-class JsonPathTransformationProvider(
-    private val specificationParser: SpecificationParser = SpecificationParser(),
-    nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE,
-    private val transformationExecutor: TransformationExecutor =
-        createDefaultTransformationExecutor(nullValuePolicy),
-    private val pathManipulationService: PathManipulationService = PathManipulationService(),
+/**
+ * Transforms JSON text with a spec: [spec] parses and validates it, [transform] applies it.
+ *
+ * @param nullValuePolicy what to do with a source that is an explicit `null` in the input.
+ */
+class JsonPathTransformationProvider
+internal constructor(
+    private val specificationParser: SpecificationParser,
+    private val transformationExecutor: TransformationExecutor,
+    private val pathManipulationService: PathManipulationService,
 ) : TransformationProvider<JsonPathTransformationSpec> {
+
+    @JvmOverloads
+    constructor(
+        nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE
+    ) : this(
+        SpecificationParser(),
+        createDefaultTransformationExecutor(nullValuePolicy),
+        PathManipulationService(),
+    )
 
     override fun spec(input: String, configuration: Configuration): JsonPathTransformationSpec {
         return specificationParser.parseAndValidate(input, configuration)
@@ -148,7 +160,7 @@ class JsonPathTransformationProvider(
         return transformed
     }
 
-    companion object {
+    private companion object {
         private fun createDefaultTransformationExecutor(
             nullValuePolicy: NullValuePolicy
         ): TransformationExecutor {

@@ -5,7 +5,7 @@ import java.time.Instant
 import java.util.*
 
 /** Date and time conversion operations */
-class ToIso8601Operation : UnaryOperation {
+internal class ToIso8601Operation : UnaryOperation {
     override fun execute(value: Any?): Any {
         require(value is Long) {
             "Value must be a Long (epoch milliseconds) for ISO8601 conversion"
@@ -21,7 +21,7 @@ class ToIso8601Operation : UnaryOperation {
     }
 }
 
-class ToEpochMillisOperation : UnaryOperation {
+internal class ToEpochMillisOperation : UnaryOperation {
     override fun execute(value: Any?): Any {
         require(value is String) {
             "Value must be a String (ISO8601 format) for epoch milliseconds conversion"

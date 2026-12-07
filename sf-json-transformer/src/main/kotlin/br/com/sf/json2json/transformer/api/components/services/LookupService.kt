@@ -6,7 +6,7 @@ import br.com.sf.json2json.transformer.api.domain.exception.TransformationExcept
 import com.jayway.jsonpath.Configuration
 
 /** Handles lookup operations for transformation values. */
-class LookupService {
+internal class LookupService {
 
     fun performLookup(
         srcValue: Any?,

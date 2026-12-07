@@ -4,7 +4,7 @@ import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.transformer.api.components.transformation.service.TransformationExecutor
 
 /** Main provider class for transformations operations. */
-object TransformationsProvider {
+internal object TransformationsProvider {
 
     private val transformationExecutor = TransformationExecutor()
 

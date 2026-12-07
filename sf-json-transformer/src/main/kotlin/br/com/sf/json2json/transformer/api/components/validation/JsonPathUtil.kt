@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer.api.components.validation
 import com.jayway.jsonpath.JsonPath
 
 /** Utility class for JsonPath operations. */
-object JsonPathUtil {
+internal object JsonPathUtil {
 
     private const val FUNCTION_PATH_PATTERN = "\\(\\)"
 

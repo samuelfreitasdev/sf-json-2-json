@@ -17,7 +17,7 @@ import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerV
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 
 /** Factory class for creating transformation operations based on the operation type */
-object OperationFactory {
+internal object OperationFactory {
 
     private val operations =
         mapOf(

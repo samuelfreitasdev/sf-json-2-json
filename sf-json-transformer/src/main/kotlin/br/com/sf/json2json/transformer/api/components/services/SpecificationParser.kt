@@ -7,7 +7,7 @@ import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 import com.jayway.jsonpath.Configuration
 
 /** Handles parsing and validation of transformation specifications. */
-class SpecificationParser {
+internal class SpecificationParser {
 
     fun parseAndValidate(input: String, configuration: Configuration): JsonPathTransformationSpec {
         val spec = parseSpecification(input, configuration)

@@ -16,7 +16,8 @@ import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
  * - Additional transformations with operations
  * - Array wildcard mappings
  */
-class JsonPathTransformationSpec(
+class JsonPathTransformationSpec
+internal constructor(
     private val spec: TransformationModel,
     private val pathMappingValidator: PathMappingValidator = PathMappingValidator(),
     private val lookupTableValidator: LookupTableValidator = LookupTableValidator(),

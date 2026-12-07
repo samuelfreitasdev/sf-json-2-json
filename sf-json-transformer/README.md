@@ -46,9 +46,9 @@ val output = transformer.transform(mapOf("order" to mapOf("id" to "ORD-1")), spe
 // {invoice={number=ORD-1}}
 ```
 
-The input is a `Map` (a JSON object) or a `List` (a JSON array). Both classes take their
-collaborators as constructor parameters with defaults; `JsonPathTransformationProvider` also takes
-a `NullValuePolicy` (below).
+The input is a `Map` (a JSON object) or a `List` (a JSON array). `JsonEntityTransformer` takes an
+`ObjectMapper`, a provider and a JsonPath `Configuration`, all optional; `JsonPathTransformationProvider`
+takes a `NullValuePolicy` (below). Everything else in the library is internal.
 
 ### Tracing
 

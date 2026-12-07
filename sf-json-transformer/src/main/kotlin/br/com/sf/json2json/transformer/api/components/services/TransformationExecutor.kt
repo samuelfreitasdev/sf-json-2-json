@@ -14,7 +14,7 @@ import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
 
 /** Orchestrates the transformation process by coordinating various services. */
-class TransformationExecutor(
+internal class TransformationExecutor(
     private val sourceValueExtractor: SourceValueExtractor,
     private val operatorValidator: OperatorValidator,
     private val lookupService: LookupService,

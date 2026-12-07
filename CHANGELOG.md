@@ -76,6 +76,12 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Changed
 
+- **Breaking:** the library's internals (`components/` and `utils/`: services, operations,
+  validators) are now `internal`, so only the entry points, the model and the exceptions are
+  public; `JsonPathTransformationProvider`'s public constructor takes only a `NullValuePolicy`, and
+  `JsonPathTransformationSpec` comes from `provider.spec(...)`. Both public constructors work from
+  Java (`@JvmOverloads`). The public API is recorded in `api/*.api` and checked by the build
+  ([#45](https://github.com/samuelfreitasdev/sf-json-2-json/pull/45)).
 - The Maven group is now `io.github.samuelfreitasdev` (was `com.sf`), and `sf-json-transformer`
   exposes `sf-core` as an `api` dependency, so the spec model comes with the library. **Breaking**
   for builds that used `com.sf` from `mavenLocal`: switch to the new group. The unused Gradle
@@ -99,8 +105,17 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 - Transformation tests rewritten against bank-account fixtures
   ([#7](https://github.com/samuelfreitasdev/sf-json-2-json/pull/7)).
 
+### Removed
+
+- **Breaking:** `UnsupportedWildcardPathException` (never thrown), `JsonPathTargetException`
+  (see Fixed), and the empty `ConfigurationsDefault` and `BroadcastPort`
+  ([#45](https://github.com/samuelfreitasdev/sf-json-2-json/pull/45)).
+
 ### Fixed
 
+- Writing a target below a value that is not an object (e.g. `$.customer.ids` when `customer` is a
+  text) raised the internal `JsonPathTargetException`; it is now a `TransformationException`
+  ([#45](https://github.com/samuelfreitasdev/sf-json-2-json/pull/45)).
 - The error for an operator applied to a value of the wrong type had the two types swapped
   ("expected 'string' but found 'numeric'" for `MUL` on a text); it now names the type the
   operator expects, then the type it got ([#44](https://github.com/samuelfreitasdev/sf-json-2-json/pull/44)).

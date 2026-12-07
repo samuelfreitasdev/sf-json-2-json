@@ -5,7 +5,7 @@ import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
 
 /** Tells which concrete paths of the input a source path reads, normalized as `$['a'][0]`. */
-class SourcePathTracer {
+internal class SourcePathTracer {
 
     /**
      * The paths [path] matches in [jsonContext]: one for a definite path, one per match for a

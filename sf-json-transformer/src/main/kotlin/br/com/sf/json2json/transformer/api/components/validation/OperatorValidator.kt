@@ -5,7 +5,7 @@ import br.com.sf.json2json.transformer.api.domain.exception.JsonPathTransformerV
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 
 /** Validates data types and operators for transformations. */
-class OperatorValidator {
+internal class OperatorValidator {
 
     fun validateOperatorAndTypes(
         srcValue: Any?,

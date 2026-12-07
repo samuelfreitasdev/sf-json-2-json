@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer.api.components.transformation.operations
 import br.com.sf.json2json.transformer.api.components.transformation.type.NumberTypeResolver
 
 /** Arithmetic operations for numeric values */
-class AddOperation : BinaryOperation {
+internal class AddOperation : BinaryOperation {
     override fun execute(firstValue: Any?, secondValue: Any?): Any {
         require(firstValue is Number && secondValue is Number) {
             "Both operands must be numbers for addition"
@@ -20,7 +20,7 @@ class AddOperation : BinaryOperation {
     }
 }
 
-class SubtractOperation : BinaryOperation {
+internal class SubtractOperation : BinaryOperation {
     override fun execute(firstValue: Any?, secondValue: Any?): Any {
         require(firstValue is Number && secondValue is Number) {
             "Both operands must be numbers for subtraction"
@@ -37,7 +37,7 @@ class SubtractOperation : BinaryOperation {
     }
 }
 
-class MultiplyOperation : BinaryOperation {
+internal class MultiplyOperation : BinaryOperation {
     override fun execute(firstValue: Any?, secondValue: Any?): Any {
         require(firstValue is Number && secondValue is Number) {
             "Both operands must be numbers for multiplication"
@@ -54,7 +54,7 @@ class MultiplyOperation : BinaryOperation {
     }
 }
 
-class DivideOperation : BinaryOperation {
+internal class DivideOperation : BinaryOperation {
     override fun execute(firstValue: Any?, secondValue: Any?): Any {
         require(firstValue is Number && secondValue is Number) {
             "Both operands must be numbers for division"

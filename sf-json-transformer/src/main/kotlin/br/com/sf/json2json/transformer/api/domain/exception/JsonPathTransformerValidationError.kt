@@ -12,7 +12,6 @@ class JsonPathTransformerValidationError : ValidationError {
         const val BUNDLE: String = "jsonpath_transformer_resource_bundle"
         const val INVALID_LOOKUP_TABLE_REF: String = "INVALID_LOOKUP_TABLE_REF"
 
-        //        const val UNSUPPORTED_WILDCARD_PATH: String = "UNSUPPORTED_WILDCARD_PATH"
         const val NULL_QUERY_RESULT: String = "NULL_QUERY_RESULT"
         const val INTERNAL_ERROR: String = "INTERNAL_ERROR"
         const val NULL_PARAMETER: String = "NULL_PARAMETER"
@@ -36,6 +35,7 @@ class JsonPathTransformerValidationError : ValidationError {
         const val INVALID_BINARY_OPERATOR: String = "INVALID_BINARY_OPERATOR"
         const val INVALID_OPERATOR_FOR_TYPE: String = "INVALID_OPERATOR_FOR_TYPE"
         const val NULL_SOURCE: String = "NULL_SOURCE"
+        const val TARGET_NOT_WRITABLE: String = "TARGET_NOT_WRITABLE"
         const val NULL_TARGET: String = "NULL_TARGET"
         const val INVALID_OPERATOR: String = "INVALID_OPERATOR"
         const val INVALID_CONSTANT_NOT_SCALAR: String = "INVALID_CONSTANT_NOT_SCALAR"

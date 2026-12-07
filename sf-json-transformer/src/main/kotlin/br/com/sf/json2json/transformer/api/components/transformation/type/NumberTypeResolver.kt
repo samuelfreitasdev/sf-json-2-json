@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.api.components.transformation.type
 
 /** Handles type inference and conversion for numeric operations */
-object NumberTypeResolver {
+internal object NumberTypeResolver {
 
     private enum class NumericType(val code: String) {
         INTEGER("I"),

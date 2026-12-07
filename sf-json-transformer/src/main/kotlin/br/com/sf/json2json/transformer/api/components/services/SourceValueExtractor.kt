@@ -12,7 +12,7 @@ import com.jayway.jsonpath.JsonPathException
 import com.jayway.jsonpath.PathNotFoundException
 
 /** Handles extraction and processing of source values from JSON documents. */
-class SourceValueExtractor {
+internal class SourceValueExtractor {
 
     fun extractSourceValue(
         pathMapping: PathMapping,

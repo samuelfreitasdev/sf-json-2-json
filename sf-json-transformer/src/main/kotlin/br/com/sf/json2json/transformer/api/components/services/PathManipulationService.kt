@@ -7,7 +7,7 @@ import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
 
 /** Handles path manipulation operations like wildcard expansion. */
-class PathManipulationService {
+internal class PathManipulationService {
 
     /**
      * Expands a wildcard mapping into definite mappings, one per element matched in [source].

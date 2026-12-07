@@ -9,7 +9,7 @@ import com.jayway.jsonpath.InvalidPathException
 import com.jayway.jsonpath.JsonPath
 
 /** This class is responsible only for validating additional transform operations. */
-class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
+internal class AdditionalTransformValidator : SpecValidationRule<PathMapping> {
 
     companion object {
         private const val UNARY_OPERATION_PREFIX = "unary"
