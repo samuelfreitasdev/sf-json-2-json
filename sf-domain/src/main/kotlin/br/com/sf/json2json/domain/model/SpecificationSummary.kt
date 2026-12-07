@@ -1,4 +1,4 @@
-package br.com.sf.json2json.core.domain.model
+package br.com.sf.json2json.domain.model
 
 /** Every version of one specification, newest first. */
 data class SpecificationSummary(

@@ -1,7 +1,7 @@
 package br.com.sf.json2json.controller
 
-import br.com.sf.json2json.core.domain.model.Specification
-import br.com.sf.json2json.core.domain.model.SpecificationSummary
+import br.com.sf.json2json.domain.model.Specification
+import br.com.sf.json2json.domain.model.SpecificationSummary
 import br.com.sf.json2json.services.SpecificationService
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl

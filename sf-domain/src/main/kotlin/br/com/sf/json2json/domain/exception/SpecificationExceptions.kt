@@ -1,4 +1,4 @@
-package br.com.sf.json2json.core.domain.exception
+package br.com.sf.json2json.domain.exception
 
 class SpecificationNotFoundException(name: String) :
     RuntimeException("Specification '$name' not found")

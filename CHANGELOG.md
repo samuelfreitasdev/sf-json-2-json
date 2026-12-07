@@ -76,6 +76,12 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Changed
 
+- **Breaking:** `sf-core` holds only the library's model and the `EntityTransformerApi` port.
+  The app's domain (`Specification`, `SpecificationSummary`, `SpecificationPort` and the
+  specification exceptions) moved to a new, unpublished `sf-domain` module, in package
+  `br.com.sf.json2json.domain`. The unused `*SpecCommand`/`TransformCommand` messages and
+  `ResourcesUtil` were removed, and `sf-core` no longer brings `kotlinx-coroutines-core` and
+  `jcl-over-slf4j` ([#46](https://github.com/samuelfreitasdev/sf-json-2-json/pull/46)).
 - **Breaking:** the library's internals (`components/` and `utils/`: services, operations,
   validators) are now `internal`, so only the entry points, the model and the exceptions are
   public; `JsonPathTransformationProvider`'s public constructor takes only a `NullValuePolicy`, and

@@ -1,10 +1,10 @@
 package br.com.sf.json2json.services
 
-import br.com.sf.json2json.core.domain.exception.SpecificationNotFoundException
-import br.com.sf.json2json.core.domain.model.Specification
-import br.com.sf.json2json.core.domain.model.SpecificationSummary
-import br.com.sf.json2json.core.domain.ports.repo.SpecificationPort
 import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
+import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
+import br.com.sf.json2json.domain.model.Specification
+import br.com.sf.json2json.domain.model.SpecificationSummary
+import br.com.sf.json2json.domain.ports.SpecificationPort
 import org.springframework.stereotype.Service
 
 @Service

@@ -13,7 +13,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":sf-core"))
+    implementation(project(":sf-domain"))
 
     implementation(libs.bundles.spring)
     implementation(libs.bundles.flyway)

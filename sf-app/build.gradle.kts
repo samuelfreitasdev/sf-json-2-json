@@ -12,7 +12,7 @@ plugins {
 
 dependencies {
 
-    implementation(project(":sf-core"))
+    implementation(project(":sf-domain"))
     implementation(project(":sf-repository"))
     implementation(project(":sf-json-transformer"))
 

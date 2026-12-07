@@ -1,7 +1,7 @@
 package br.com.sf.json2json.adapters.specification
 
-import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.domain.model.Specification
 import java.time.LocalDateTime
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id

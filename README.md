@@ -137,7 +137,8 @@ Then open `http://localhost:8080`.
 | Module                | Role                                                               |
 |-----------------------|--------------------------------------------------------------------|
 | `sf-json-transformer` | The transformation engine (the library).                           |
-| `sf-core`             | Framework-free model of specs and mappings.                        |
+| `sf-core`             | Framework-free model of specs and mappings (part of the library).  |
+| `sf-domain`           | The service's domain: versioned specs and their storage port.     |
 | `sf-repository`       | PostgreSQL storage of versioned specs (R2DBC + Flyway).            |
 | `sf-app`              | Spring Boot WebFlux service to manage specs.                       |
 | `sf-webcli`           | React UI to edit and try specs.                                    |

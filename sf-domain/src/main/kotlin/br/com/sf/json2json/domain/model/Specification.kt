@@ -1,4 +1,4 @@
-package br.com.sf.json2json.core.domain.model
+package br.com.sf.json2json.domain.model
 
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import java.time.LocalDateTime

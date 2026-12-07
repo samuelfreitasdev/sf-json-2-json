@@ -1,10 +1,10 @@
 package br.com.sf.json2json.adapters.specification
 
-import br.com.sf.json2json.core.domain.exception.SpecificationAlreadyExistsException
-import br.com.sf.json2json.core.domain.exception.SpecificationNotFoundException
-import br.com.sf.json2json.core.domain.model.Specification
-import br.com.sf.json2json.core.domain.model.SpecificationSummary
-import br.com.sf.json2json.core.domain.ports.repo.SpecificationPort
+import br.com.sf.json2json.domain.exception.SpecificationAlreadyExistsException
+import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
+import br.com.sf.json2json.domain.model.Specification
+import br.com.sf.json2json.domain.model.SpecificationSummary
+import br.com.sf.json2json.domain.ports.SpecificationPort
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.springframework.dao.DuplicateKeyException
