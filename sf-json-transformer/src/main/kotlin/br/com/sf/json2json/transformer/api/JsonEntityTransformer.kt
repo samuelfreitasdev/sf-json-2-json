@@ -9,6 +9,16 @@ import com.jayway.jsonpath.Configuration
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.measureTimedValue
 
+/**
+ * The library's entry point for values already in memory: takes a `Map` or a `List` and a
+ * [TransformationModel], and returns the transformed object as a `Map`.
+ *
+ * @param mapper serializes the input and the spec; see
+ *   [DefaultJsonPathConfiguration.objectMapperDefault].
+ * @param transformationProvider runs the spec; pass one built with a [NullValuePolicy] to change
+ *   how explicit `null`s are handled.
+ * @param configuration the JsonPath configuration used to read the input.
+ */
 class JsonEntityTransformer
 @JvmOverloads
 constructor(
@@ -68,8 +78,13 @@ constructor(
     private fun parse(spec: TransformationModel) =
         transformationProvider.spec(mapper.writeValueAsString(spec), configuration)
 
+    /** Defaults shared by every instance. */
     companion object {
 
+        /**
+         * The JsonPath configuration used when none is given:
+         * [DefaultJsonPathConfiguration.configurationDefault].
+         */
         val defaultConfiguration: Configuration =
             DefaultJsonPathConfiguration.configurationDefault()
     }

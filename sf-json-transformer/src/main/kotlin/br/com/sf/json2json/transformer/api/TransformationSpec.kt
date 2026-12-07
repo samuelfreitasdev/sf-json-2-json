@@ -2,17 +2,11 @@ package br.com.sf.json2json.transformer.api
 
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 
-/**
- * A Tagging interface used to designate the Transformation Specification. The details of the Spec
- * are a Property of the Provider.
- */
+/** A parsed spec. Its structure belongs to the [TransformationProvider] that made it. */
 interface TransformationSpec {
-    /**
-     * @return the Transformation Spec Object. The exact structure of the spec is a choice of the
-     *   Provider.
-     */
+    /** The spec's model, as the provider defines it. */
     fun get(): Any?
 
-    /** @return a list of Validation Errors in the TransformationSpec */
+    /** Every problem found in the spec; empty when it is valid. */
     fun validate(): List<ValidationError>
 }

@@ -7,14 +7,8 @@ import br.com.sf.json2json.transformer.api.components.validation.spec.PathMappin
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 
 /**
- * JsonPath-based transformation specification validator.
- *
- * Validates transformation specifications that define how to transform JSON documents using
- * JsonPath expressions. The transformation spec supports:
- * - Path mappings between source and target
- * - Lookup tables for value transformations
- * - Additional transformations with operations
- * - Array wildcard mappings
+ * A parsed spec, made by [JsonPathTransformationProvider.spec]: the [TransformationModel] and the
+ * checks it has to pass (paths, operators and lookup tables).
  */
 class JsonPathTransformationSpec
 internal constructor(
@@ -25,8 +19,10 @@ internal constructor(
         AdditionalTransformValidator(),
 ) : TransformationSpec {
 
+    /** The parsed model. */
     override fun get(): TransformationModel = spec
 
+    /** Every problem found in the spec; empty when it is valid. */
     override fun validate(): List<ValidationError> {
         val errors = mutableListOf<ValidationError>()
 
