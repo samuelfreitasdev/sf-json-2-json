@@ -8,6 +8,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Scenario tests that run whole specs combining many mappings and operations against an
+  expected output or error; a new case is a new JSON file under
+  `src/test/resources/transforms/scenarios` ([#29](https://github.com/samuelfreitasdev/sf-json-2-json/pull/29)).
 - An operand path with wildcards in `additionalTransform.sourcePath` is read at the indexes of
   each source element: `$.a[*].b[*].price` times `$.a[*].b[*].qty` multiplies the fields of the
   same item, and `$.a[*].rate` uses the rate of the item's parent. Before, the operand was read
@@ -47,6 +50,8 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- A mapping that references a lookup table is rejected at validation when the spec declares
+  no lookup tables at all, instead of failing during the transformation ([#29](https://github.com/samuelfreitasdev/sf-json-2-json/pull/29)).
 - A single-wildcard mapping (`$.a[*].n` → `$.r[*].n`) keeps each element at its source index
   when some elements lack the field, instead of shifting the next ones; operations and lookups
   apply to each element. Gaps in a list of values are `null` instead of `{}`

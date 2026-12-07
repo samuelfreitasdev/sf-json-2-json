@@ -57,3 +57,6 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
   and run `python3 scripts/generate_deep_bank.py` from this module.
 - Assert against values derived from the fixture (via JsonPath), not hard-coded lists.
 - Long-running tests are tagged `@Tag("slow")`.
+- Whole-spec scenarios live in `src/test/resources/transforms/scenarios/`, one JSON file each
+  (`description`, `input`, `spec`, and `expected` or `expectedError`), run by `SpecScenarioTest`.
+  Add a file to add a case.
