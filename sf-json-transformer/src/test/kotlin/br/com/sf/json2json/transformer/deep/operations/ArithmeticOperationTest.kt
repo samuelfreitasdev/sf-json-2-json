@@ -4,6 +4,8 @@ import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
+import br.com.sf.json2json.transformer.deep.support.concretePaths
+import br.com.sf.json2json.transformer.deep.support.indexesOf
 import br.com.sf.json2json.transformer.deep.support.numbers
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -55,6 +57,26 @@ class ArithmeticOperationTest : DeepTransformationTest() {
             )
 
         assertEquals(balances.map { it + fee }, result.numbers("$.withFee"))
+    }
+
+    @Test
+    fun `multiplies every balance by the fee rate of its own region`() {
+        val result =
+            transform(
+                PathMapping(
+                    balancePath,
+                    "$.r[*].c[*].ci[*].b[*].a[*].v",
+                    additionalTransform = op("MUL", sourcePath = "$.bank.regions[*].feeRate"),
+                )
+            )
+
+        source.concretePaths(balancePath).forEach { path ->
+            val (r, c, ci, b, a) = indexesOf(path)
+            val fee = source.read<Number>("$.bank.regions[$r].feeRate").toDouble()
+            val expected = source.read<Number>(path).toDouble() * fee
+            val actual = result.read<Number>("$.r[$r].c[$c].ci[$ci].b[$b].a[$a].v").toDouble()
+            assertEquals(expected, actual, path)
+        }
     }
 
     @Test

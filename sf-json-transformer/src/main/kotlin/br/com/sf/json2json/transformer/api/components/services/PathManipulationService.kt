@@ -1,6 +1,7 @@
 package br.com.sf.json2json.transformer.api.components.services
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.SourceTransform
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
@@ -27,10 +28,21 @@ class PathManipulationService {
         srcPath: String,
         dstPath: String,
         source: DocumentContext,
-    ): List<PathMapping> {
+    ): List<PathMapping> = expandArrayPaths(PathMapping(source = srcPath, target = dstPath), source)
+
+    /**
+     * Expands [mapping] like [expandArrayPaths] and carries its lookup table and additional
+     * transform to every expanded mapping. The `[*]` of an operand path (`additionalTransform.
+     * sourcePath`) take the leading source indexes, so `$[*].items[*].price` times
+     * `$[*].items[*].qty` multiplies the fields of the same item, and `$[*].rate` reads the rate of
+     * the item's parent.
+     */
+    fun expandArrayPaths(mapping: PathMapping, source: DocumentContext): List<PathMapping> {
+        val srcPath = mapping.source ?: return listOf(mapping)
+        val dstPath = mapping.target
         val srcPathTrimmed = srcPath.replace(WHITESPACE, "")
         val dstPathTrimmed = dstPath.replace(WHITESPACE, "")
-        val unchanged = listOf(PathMapping(source = srcPathTrimmed, target = dstPathTrimmed))
+        val unchanged = listOf(mapping.copy(source = srcPathTrimmed, target = dstPathTrimmed))
 
         val srcWildcards = countWildcards(srcPathTrimmed)
         val dstWildcards = countWildcards(dstPathTrimmed)
@@ -60,11 +72,19 @@ class PathManipulationService {
                     val position = counters.merge(prefix, 1, Int::plus)!! - 1
                     prefix + position
                 }
-            PathMapping(
+            mapping.copy(
                 source = concretePath,
                 target = replaceWildcards(dstPathTrimmed, targetIndexes),
+                additionalTransform = mapping.additionalTransform?.withOperandAt(indexes),
             )
         }
+    }
+
+    private fun SourceTransform.withOperandAt(indexes: List<Int>): SourceTransform {
+        val operand = sourcePath ?: return this
+        val wildcards = countWildcards(operand)
+        if (wildcards == 0 || wildcards > indexes.size) return this
+        return copy(sourcePath = replaceWildcards(operand, indexes.take(wildcards)))
     }
 
     fun replaceWildCardWith(target: String, index: Int): String {
