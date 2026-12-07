@@ -4,7 +4,6 @@ import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.MappingTrace
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
-import br.com.sf.json2json.core.transformer.model.TableData
 import br.com.sf.json2json.core.transformer.model.TracedWrite
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.JsonEntityTransformer
@@ -124,7 +123,7 @@ class TransformationTraceTest {
 
     @Test
     fun `traces a lookup and an explicit null like any other value`() {
-        val statuses = LookupTable(TableData().apply { put("P", "PAID") }, "statuses")
+        val statuses = LookupTable(tableName = "statuses", tableData = mapOf("P" to "PAID"))
         val traced =
             trace(
                 PathMapping("$.order.status", "$.status", "statuses"),

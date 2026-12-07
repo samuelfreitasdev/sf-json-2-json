@@ -109,8 +109,10 @@ With `[*]` on both sides, each element is written at the same index:
 { "target": "$.invoice.currency", "additionalTransform": { "constantSourceValue": "BRL" } }
 ```
 
-A value that is not in the lookup table is written unchanged. A mapping that names a table that
-does not exist is rejected when the spec is validated.
+Table keys are text; a number or boolean source is looked up by its text (`1` matches `"1"`).
+The values can be any JSON value: text, a number, a boolean, an object or a list. A value that is
+not in the table is written unchanged. A mapping that names a table that does not exist is rejected
+when the spec is validated.
 
 ### Operations
 

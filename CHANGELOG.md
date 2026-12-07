@@ -8,6 +8,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- Lookup tables translate into any JSON value (a number, a boolean, an object or a list), not just
+  text, and match number and boolean sources by their text (`1` matches the key `"1"`); before, a
+  numeric source was never translated ([#47](https://github.com/samuelfreitasdev/sf-json-2-json/pull/47)).
 - The library is ready for Maven Central: `sf-core` and `sf-json-transformer` build sources and
   javadoc jars, signed artifacts and a complete POM, and a `Publish` workflow releases them on a
   `vx.y.z` tag once the repository is public. The version is `1.0.0-SNAPSHOT`
@@ -76,6 +79,11 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Changed
 
+- **Breaking:** the spec model in `sf-core` is read-only and simpler: `LookupTable` is
+  `LookupTable(tableName, tableData: Map<String, Any?>)` (was `LookupTable(TableData, tableName)`;
+  `TableData` is removed), `PathMapping.additionalTransform` is a `val`,
+  `AllowedOperation.type` is non-null and the unused `AllowedOperation.allowedOperations` is
+  removed. The JSON format of a spec does not change ([#47](https://github.com/samuelfreitasdev/sf-json-2-json/pull/47)).
 - **Breaking:** `sf-core` holds only the library's model and the `EntityTransformerApi` port.
   The app's domain (`Specification`, `SpecificationSummary`, `SpecificationPort` and the
   specification exceptions) moved to a new, unpublished `sf-domain` module, in package

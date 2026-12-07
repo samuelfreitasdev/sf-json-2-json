@@ -1,18 +1,20 @@
 package br.com.sf.json2json.core.transformer.model
 
 /**
- * Captures a single additional Path OR Constant along with Operation to be performed on the Source
- * Value read from the Json Document.
+ * A constant or a second path, and the [operator] that combines it with the source value.
  *
- * If a Constant Value is specified without Operator and the srcPath at the parent level is null
- * then effectively the constant is set as the value of the target path in the transformed document.
+ * With no [operator] and no source in the mapping, [constantSourceValue] is written as it is. With
+ * an [operator], the operand is [constantSourceValue] or the value at [sourcePath]; unary operators
+ * take no operand. [operator] is the name of an [AllowedOperation]; an unknown name fails the
+ * spec's validation.
  */
 data class SourceTransform(
     val operator: String? = null,
     val sourcePath: String? = null,
     val constantSourceValue: Any? = null,
 ) {
-    enum class AllowedOperation(type: String) {
+    /** The supported operators, with the [type] of value each one works on. */
+    enum class AllowedOperation(val type: String) {
         LHS_STRING_CONCAT(STRING),
         RHS_STRING_CONCAT(STRING),
         ADD(NUMERIC),
@@ -28,39 +30,10 @@ data class SourceTransform(
         TO_EPOCHMILLIS(UNARY_TIME),
         TO_ISO8601(UNARY_TIME);
 
-        val type: String?
-
-        init {
-            this.type = type
-        }
-
         companion object {
-            val allowedOperations: MutableSet<String?>?
-
-            init {
-                allowedOperations = HashSet<String?>()
-                for (op in AllowedOperation.entries) {
-                    allowedOperations.add(op.name)
-                }
-            }
-
-            fun isUnary(op: AllowedOperation?): Boolean {
-                if (op == null) {
-                    return false
-                }
-                return op.type!!.startsWith(UNARY_PREFIX)
-            }
+            /** Whether [op] takes only the source value, without an operand. */
+            fun isUnary(op: AllowedOperation?): Boolean = op?.type?.startsWith(UNARY_PREFIX) == true
         }
-    }
-
-    override fun toString(): String {
-        return " AdditionalSource [operator = " +
-            operator +
-            ", sourcePath = " +
-            sourcePath +
-            ", constantSourceValue = " +
-            constantSourceValue +
-            "]"
     }
 
     companion object {
