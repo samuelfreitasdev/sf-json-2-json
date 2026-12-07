@@ -14,7 +14,11 @@ class OperandTypeErrorTest {
 
     private val transformer = JsonEntityTransformer()
 
-    private fun errorOf(input: Map<String, Any?>, operator: String, constant: Any): String? {
+    private fun errorOf(
+        input: Map<String, Any?>,
+        operator: String,
+        constant: Any? = null,
+    ): String? {
         val spec =
             TransformationModel(
                 pathMappings =
@@ -59,6 +63,22 @@ class OperandTypeErrorTest {
         assertEquals(
             "Invalid operator 'MUL', expected 'numeric' but found 'string'.",
             errorOf(mapOf("value" to 3), "MUL", "x"),
+        )
+    }
+
+    @Test
+    fun `says a boolean was expected when a number is negated`() {
+        assertEquals(
+            "Invalid operator 'NOT', expected 'boolean' but found 'numeric'.",
+            errorOf(mapOf("value" to 3), "NOT"),
+        )
+    }
+
+    @Test
+    fun `says a date text or epoch millis was expected when a boolean is converted to a date`() {
+        assertEquals(
+            "Invalid operator 'TO_ISO8601', expected 'string or numeric' but found 'boolean'.",
+            errorOf(mapOf("value" to true), "TO_ISO8601"),
         )
     }
 }

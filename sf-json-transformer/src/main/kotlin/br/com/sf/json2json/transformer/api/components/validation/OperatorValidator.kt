@@ -140,11 +140,19 @@ internal class OperatorValidator {
             JsonPathTransformerValidationError.getStringFromBundle(
                 JsonPathTransformerValidationError.INVALID_OPERATOR_FOR_TYPE,
                 operator.name,
-                operator.type,
+                expectedType(operator),
                 foundType,
             )
         )
     }
+
+    /** The value type in the words of the other messages, not the operator's internal kind. */
+    private fun expectedType(operator: SourceTransform.AllowedOperation): String =
+        when (operator.type) {
+            SourceTransform.UNARY_BOOLEAN -> SourceTransform.BOOLEAN
+            SourceTransform.UNARY_TIME -> "${SourceTransform.STRING} or ${SourceTransform.NUMERIC}"
+            else -> operator.type
+        }
 
     private fun anyOperandIsNull(srcValue: Any?, additionalSourceValue: Any?): Boolean {
         return srcValue == null || additionalSourceValue == null
