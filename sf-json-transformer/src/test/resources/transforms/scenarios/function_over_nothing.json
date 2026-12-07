@@ -1,0 +1,15 @@
+{
+  "description": "skips a function that has nothing to work on, as it skips a source that matches nothing",
+  "input": { "order": { "id": "A-1", "items": [], "notes": ["gift"] } },
+  "spec": {
+    "pathMappings": [
+      { "source": "$.order.id", "target": "$.id" },
+      { "source": "$.sum($.order.items[*].price)", "target": "$.total" },
+      { "source": "$.avg($.order.missing[*].qty)", "target": "$.averageQty" },
+      { "source": "$.max($.order.notes[*])", "target": "$.highestNote" },
+      { "source": "$.order.items.first()", "target": "$.firstItem" },
+      { "source": "$.order.notes.length()", "target": "$.noteCount" }
+    ]
+  },
+  "expected": { "id": "A-1", "noteCount": 1 }
+}

@@ -82,6 +82,11 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- A source function with nothing to work on (`$.sum(...)` over an empty or missing list,
+  `first()` of an empty list) is skipped like a source that matches nothing, instead of failing
+  with a raw JsonPath error (an HTTP 500 in the API). Any other JsonPath error while reading a
+  source, such as an unknown function, is a `TransformationException` naming the path
+  ([#39](https://github.com/samuelfreitasdev/sf-json-2-json/pull/39)).
 - The API rejects an invalid specification on create and update with a 400 and the library's
   message, instead of saving it and failing only when it runs; nothing is saved
   ([#37](https://github.com/samuelfreitasdev/sf-json-2-json/pull/37)).

@@ -7,6 +7,7 @@ import br.com.sf.json2json.transformer.api.JsonEntityTransformer
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -76,6 +77,18 @@ class JsonEntityTransformerTest {
             TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, byZero)))
 
         assertThrows<TransformationException> { transformer.transform(mapOf("a" to 1), model) }
+    }
+
+    @Test
+    fun `surfaces an unknown JsonPath function as the library's transformation error`() {
+        val model =
+            TransformationModel(pathMappings = listOf(PathMapping("$.summ($.a[*])", "$.total")))
+
+        val error =
+            assertThrows<TransformationException> {
+                transformer.transform(mapOf("a" to listOf(1, 2)), model)
+            }
+        assertTrue(error.message!!.startsWith("Source JsonPath '$.summ($.a[*])' could not be read"))
     }
 
     @Test

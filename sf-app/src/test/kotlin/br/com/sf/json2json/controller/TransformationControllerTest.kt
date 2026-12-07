@@ -93,6 +93,19 @@ class TransformationControllerTest : ApiTest() {
             .isEqualTo("Transformation failed")
     }
 
+    @Test
+    fun `skips an aggregation over nothing instead of failing the request`() {
+        val spec =
+            """{ "pathMappings": [ { "source": "$.id", "target": "$.id" },
+                 { "source": "$.sum($.items[*].price)", "target": "$.total" } ] }"""
+
+        transform("""{ "specification": $spec, "input": { "id": 7, "items": [] } }""")
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .json("""{ "id": 7 }""", true)
+    }
+
     private fun transform(body: String) =
         client
             .post()

@@ -17,6 +17,7 @@ class JsonPathTransformerValidationError : ValidationError {
         const val INTERNAL_ERROR: String = "INTERNAL_ERROR"
         const val NULL_PARAMETER: String = "NULL_PARAMETER"
         const val SOURCE_NOT_SCALAR: String = "SOURCE_NOT_SCALAR"
+        const val SOURCE_NOT_READABLE: String = "SOURCE_NOT_READABLE"
         const val PATH_NEITHER_DEFINITE_NOR_WILDCARD_ARRAY: String =
             "PATH_NEITHER_DEFINITE_NOR_WILDCARD_ARRAY"
         const val INVALID_JSON_PATH: String = "INVALID_JSON_PATH"
