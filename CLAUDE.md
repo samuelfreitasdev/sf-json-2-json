@@ -68,8 +68,9 @@ Kotlin files, so formatting is not something to remember by hand.
 - Two Jackson major versions coexist on purpose: **2.x** in `sf-json-transformer` (JsonPath),
   **3.x** in `sf-app`. Don't "unify" them without replacing JsonPath's Jackson providers.
 - Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there.
-- Language: code, tests, KDoc, `CLAUDE.md`, `CHANGELOG.md` and commit messages in **English**;
-  PR titles and descriptions in **Portuguese**.
+- Language: everything in the repository and on GitHub is in **English**: code, comments, KDoc,
+  tests, documentation, `CLAUDE.md`, `CHANGELOG.md`, commit messages, and PR titles and
+  descriptions.
 
 ## Design principles
 
@@ -131,8 +132,8 @@ Say in the PR when one of these is knowingly bent.
 
 - **Small PRs**, one concern each. Commit messages and PR titles follow Conventional Commits
   (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `build:`, `ci:`, `chore:`).
-- The description, in Portuguese, has four sections: **Objetivo**, **Como foi feito**,
-  **Impacto**, **Principais pontos de observação**.
+- The description, in English, has four sections: **Goal**, **How it was done**, **Impact**,
+  **Points to review**.
 - **Never stack PRs** on other work branches: a PR merged into a branch that has already been
   merged never reaches `develop`, even though GitHub shows it as merged. When a change needs
   another open PR, wait for it to merge, then branch from the updated base.
