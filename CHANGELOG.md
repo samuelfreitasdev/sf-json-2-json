@@ -8,6 +8,11 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Added
 
+- The library is ready for Maven Central: `sf-core` and `sf-json-transformer` build sources and
+  javadoc jars, signed artifacts and a complete POM, and a `Publish` workflow releases them on a
+  `vx.y.z` tag once the repository is public. The version is `1.0.0-SNAPSHOT`
+  ([#42](https://github.com/samuelfreitasdev/sf-json-2-json/pull/42)).
+
 - Debugger highlighting: an Off / Hover / Click switch (off by default) shows, for the path
   mapping under the mouse or the one clicked, the input values it read, the operands it used and
   the output values it wrote, with a count in the Spec header; Esc clears a pinned mapping. While
@@ -71,6 +76,11 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Changed
 
+- The Maven group is now `io.github.samuelfreitasdev` (was `com.sf`), and `sf-json-transformer`
+  exposes `sf-core` as an `api` dependency, so the spec model comes with the library. **Breaking**
+  for builds that used `com.sf` from `mavenLocal`: switch to the new group. The unused Gradle
+  release plugin, which required a `master` branch, was removed
+  ([#42](https://github.com/samuelfreitasdev/sf-json-2-json/pull/42)).
 - **Breaking:** `EntityTransformerApi` has a `validate(spec)` method to check a spec without an
   input; other implementations of the port need to add it ([#37](https://github.com/samuelfreitasdev/sf-json-2-json/pull/37)).
 - **Breaking:** `EntityTransformerApi.transform` takes the input as `Any` (a `Map` or a `List`),

@@ -142,8 +142,20 @@ Say in the PR when one of these is knowingly bent.
 - Day-to-day work branches from `develop` and opens its PR against `develop`. Never open a work
   branch PR against `main`.
 - **Release:** branch `release/x.y.z` from `develop`; only `fix/*` and `docs/*` PRs go into it
-  (version bump, changelog: rename `[Unreleased]` to `[x.y.z] - date`). Merge it into `main`, tag
-  `vx.y.z` on `main`, then merge `release/x.y.z` back into `develop`.
+  (`version=x.y.z` in `gradle.properties`, changelog: rename `[Unreleased]` to `[x.y.z] - date`).
+  Merge it into `main`, tag `vx.y.z` on `main`, then merge `release/x.y.z` back into `develop` and
+  bump `develop` to the next `-SNAPSHOT`.
+
+## Publishing
+
+- `sf-core` and `sf-json-transformer` apply the `app.publish` convention plugin (vanniktech
+  `maven-publish`: sources and javadoc jars, signing, POM) under group
+  `io.github.samuelfreitasdev`; the app modules are not published.
+- `./gradlew publishToMavenLocal` works for `-SNAPSHOT` versions; a release version needs a
+  signing key, as Maven Central requires.
+- The `Publish` workflow publishes on a `v*.*.*` tag (or by hand) and checks the tag matches
+  `version`. **It is skipped while the repository is private**, which it stays until the library
+  is stable; it also needs the Central and signing secrets listed in the workflow.
 - **Hotfix:** branch `hotfix/x.y.z` from `main`, fix with a test, merge into `main`, tag, then
   merge back into `develop`.
 

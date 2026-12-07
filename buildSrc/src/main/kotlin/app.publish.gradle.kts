@@ -1,0 +1,42 @@
+/**
+ * Makes a library module publishable to Maven Central (Central Portal): sources and javadoc jars,
+ * signing and the POM metadata Central requires. Apply it to the modules a user depends on
+ * (`sf-core`, `sf-json-transformer`); the app modules are not published.
+ *
+ * `./gradlew publishToMavenLocal` works without credentials. Publishing to Central reads the
+ * `mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey` and
+ * `signingInMemoryKeyPassword` Gradle properties (the publish workflow passes them as
+ * `ORG_GRADLE_PROJECT_*` variables).
+ */
+plugins { id("com.vanniktech.maven.publish") }
+
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
+
+    pom {
+        name.set(project.name)
+        description.set(provider { project.description })
+        url.set("https://github.com/samuelfreitasdev/sf-json-2-json")
+        inceptionYear.set("2025")
+        licenses {
+            license {
+                name.set("Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
+            }
+        }
+        developers {
+            developer {
+                id.set("samuelfreitasdev")
+                name.set("Samuel Freitas")
+                url.set("https://github.com/samuelfreitasdev")
+            }
+        }
+        scm {
+            url.set("https://github.com/samuelfreitasdev/sf-json-2-json")
+            connection.set("scm:git:https://github.com/samuelfreitasdev/sf-json-2-json.git")
+            developerConnection.set("scm:git:ssh://git@github.com/samuelfreitasdev/sf-json-2-json.git")
+        }
+    }
+}
