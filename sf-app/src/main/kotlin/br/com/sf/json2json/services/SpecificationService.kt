@@ -4,10 +4,14 @@ import br.com.sf.json2json.core.domain.exception.SpecificationNotFoundException
 import br.com.sf.json2json.core.domain.model.Specification
 import br.com.sf.json2json.core.domain.model.SpecificationSummary
 import br.com.sf.json2json.core.domain.ports.repo.SpecificationPort
+import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
 import org.springframework.stereotype.Service
 
 @Service
-class SpecificationService(private val specificationPort: SpecificationPort) {
+class SpecificationService(
+    private val specificationPort: SpecificationPort,
+    private val transformer: EntityTransformerApi,
+) {
 
     suspend fun findAll(query: String = "", offset: Int = 0, limit: Int = 25): List<Specification> =
         specificationPort.findAll(query, offset, limit)
@@ -17,10 +21,17 @@ class SpecificationService(private val specificationPort: SpecificationPort) {
     suspend fun getByName(name: String): SpecificationSummary =
         specificationPort.findSummaryByName(name) ?: throw SpecificationNotFoundException(name)
 
-    suspend fun create(specification: Specification): Specification =
-        specificationPort.create(specification)
+    /** Saves [specification] as version 1; an invalid spec is rejected before anything is saved. */
+    suspend fun create(specification: Specification): Specification {
+        transformer.validate(specification.specification)
+        return specificationPort.create(specification)
+    }
 
-    suspend fun update(specification: Specification): Int = specificationPort.update(specification)
+    /** Saves [specification] as the next active version, if it is valid. */
+    suspend fun update(specification: Specification): Int {
+        transformer.validate(specification.specification)
+        return specificationPort.update(specification)
+    }
 
     suspend fun deleteByName(name: String) = specificationPort.deleteByName(name)
 }

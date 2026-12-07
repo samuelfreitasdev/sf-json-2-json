@@ -94,33 +94,67 @@ class SpecificationControllerTest : ApiTest() {
         client.get().uri("$API/demo").exchange().expectStatus().isNotFound
     }
 
-    private fun create(name: String, description: String) =
+    @Test
+    fun `rejects an invalid specification on create and saves nothing`() {
+        create("demo", "bad", INVALID_SPEC)
+            .expectStatus()
+            .isBadRequest
+            .expectBody()
+            .jsonPath("$.title")
+            .isEqualTo("Invalid specification")
+            .jsonPath("$.detail")
+            .isEqualTo("INVALID_OPERATOR: Operator 'POW' is not a recognized operator.")
+
+        client.get().uri("$API/demo").exchange().expectStatus().isNotFound
+    }
+
+    @Test
+    fun `rejects an invalid update and keeps the active version`() {
+        create("demo", "v1").expectStatus().isCreated
+
+        update("demo", "bad", INVALID_SPEC).expectStatus().isBadRequest
+
+        client
+            .get()
+            .uri("$API/demo")
+            .exchange()
+            .expectBody()
+            .jsonPath("$.currentVersion")
+            .isEqualTo(1)
+    }
+
+    private fun create(name: String, description: String, spec: String = VALID_SPEC) =
         client
             .post()
             .uri(API)
             .contentType(MediaType.APPLICATION_JSON)
-            .bodyValue(body(name, description))
+            .bodyValue(body(name, description, spec))
             .exchange()
 
-    private fun update(name: String, description: String) =
+    private fun update(name: String, description: String, spec: String = VALID_SPEC) =
         client
             .post()
             .uri("$API/$name/update")
             .contentType(MediaType.APPLICATION_JSON)
-            .bodyValue(body(name, description))
+            .bodyValue(body(name, description, spec))
             .exchange()
 
-    private fun body(name: String, description: String) =
+    private fun body(name: String, description: String, spec: String) =
         """
         {
           "name": "$name",
           "description": "$description",
-          "specification": { "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }
+          "specification": $spec
         }
         """
             .trimIndent()
 
     companion object {
         private const val API = "/api/specification"
+        private const val VALID_SPEC =
+            """{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }"""
+        private const val INVALID_SPEC =
+            """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
+                 "additionalTransform": { "operator": "POW", "constantSourceValue": 2 } } ] }"""
     }
 }

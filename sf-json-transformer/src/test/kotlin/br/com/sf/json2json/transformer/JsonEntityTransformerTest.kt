@@ -60,6 +60,16 @@ class JsonEntityTransformerTest {
     }
 
     @Test
+    fun `validates a spec without an input`() {
+        val unknown = SourceTransform(operator = "FOO", constantSourceValue = 1)
+        val invalid =
+            TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, unknown)))
+
+        transformer.validate(TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b"))))
+        assertThrows<TransformationSpecValidationException> { transformer.validate(invalid) }
+    }
+
+    @Test
     fun `surfaces a failing mapping as the library's transformation error`() {
         val byZero = SourceTransform(operator = "RHS_DIV", constantSourceValue = 0)
         val model =
