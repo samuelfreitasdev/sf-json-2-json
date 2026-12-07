@@ -49,6 +49,9 @@ The examples below run on this input:
 - Whole numbers stay whole when the result is exact; otherwise the result is a decimal
   (`30 / 4` is `7.5`, not `7`).
 - Mixing an integer and a decimal gives a decimal.
+- Results are exact at any size: a whole number that no longer fits its type moves to a wider one
+  (`2000000000 + 2000000000` is `4000000000`, and past 64 bits a big integer), and a decimal
+  beyond `Double` becomes a big decimal. Numbers of any size are read and copied as they are.
 - Dividing by zero fails the transformation.
 
 ### Boolean

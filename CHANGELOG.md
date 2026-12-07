@@ -25,7 +25,8 @@ the project does today: when a feature changes or is removed, its entry is rewri
   one-wildcard target as a flat list. Objects under wildcards are copied whole.
 - Lookup tables translate a value into any JSON value (text, number, boolean, object or list);
   number and boolean sources match keys by their text (`1` matches `"1"`).
-- Operations: text concatenation, arithmetic (a division keeps the fraction unless it is exact),
+- Operations: text concatenation, arithmetic (exact at any size: results that outgrow their type
+  widen, up to big integers and big decimals; a division keeps the fraction unless it is exact),
   boolean logic, and date conversion between ISO-8601 instants and epoch milliseconds
   (`TO_ISO8601` writes UTC, e.g. `2026-01-15T10:30:00Z`)
   ([#2](https://github.com/samuelfreitasdev/sf-json-2-json/pull/2)). An operand path with
