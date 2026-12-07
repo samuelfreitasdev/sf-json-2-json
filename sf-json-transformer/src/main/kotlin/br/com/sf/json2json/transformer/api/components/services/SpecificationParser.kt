@@ -41,9 +41,7 @@ class SpecificationParser {
         }
     }
 
-    private fun stringifyErrors(errors: List<ValidationError>): String {
-        return errors.joinToString(prefix = "\n{\n", separator = "\n", postfix = "}\n") {
-            it.toString()
-        }
-    }
+    /** One line per error, `CODE: description`, so the message reads well in logs and the UI. */
+    private fun stringifyErrors(errors: List<ValidationError>): String =
+        errors.joinToString("\n") { "${it.errorCode}: ${it.description}" }
 }

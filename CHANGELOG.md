@@ -48,6 +48,16 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Changed
 
+- **Breaking:** `EntityTransformerApi.transform` takes the input as `Any` (a `Map` or a `List`),
+  so a document whose root is an array can go through the facade. Kotlin callers passing a `Map`
+  only need to recompile ([#33](https://github.com/samuelfreitasdev/sf-json-2-json/pull/33)).
+- **Breaking:** `JsonEntityTransformer` throws the library's own errors
+  (`TransformationSpecValidationException`, `TransformationException`) instead of wrapping them in
+  a `RuntimeException`, and accepts an empty input. Code that caught `RuntimeException` and read
+  its `cause` should catch those types instead
+  ([#33](https://github.com/samuelfreitasdev/sf-json-2-json/pull/33)).
+- A spec validation error lists one problem per line as `CODE: description`, without the
+  `errorCode=… : description=…` wrapping ([#33](https://github.com/samuelfreitasdev/sf-json-2-json/pull/33)).
 - `sf-json-transformer` is part of the Gradle build again and depends on Jackson 2.x, which
   JsonPath requires ([#3](https://github.com/samuelfreitasdev/sf-json-2-json/pull/3)).
 - Code formatted with Spotless/ktfmt ([#4](https://github.com/samuelfreitasdev/sf-json-2-json/pull/4)).
@@ -56,6 +66,9 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Fixed
 
+- `JsonEntityTransformer` writes an explicit `null` from the input, as the provider already did:
+  the facade dropped it while serializing the input
+  ([#33](https://github.com/samuelfreitasdev/sf-json-2-json/pull/33)).
 - The API stores and versions specifications again: Flyway runs its migrations at startup, an
   update keeps the old version inactive and activates the next one, a missing name answers 404
   and a duplicate name 409, and a specification has an optional `description`. `bootRun` starts
