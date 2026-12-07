@@ -3,7 +3,7 @@ package br.com.sf.json2json.transformer.api.components.services
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.JsonPathTransformationSpec
 import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
+import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import br.com.sf.json2json.transformer.api.domain.exception.ValidationError
 import com.jayway.jsonpath.Configuration
 
@@ -31,15 +31,15 @@ internal class SpecificationParser {
                     )
             JsonPathTransformationSpec(model)
         } catch (ex: Exception) {
-            val error = ValidationError.of(ErrorCode.INVALID_SPEC, ex.message)
-            throw TransformationSpecValidationException(listOf(error), ex)
+            val error = ValidationError.of(ErrorCode.SPEC_NOT_READABLE, ex.message)
+            throw SpecValidationException(listOf(error), ex)
         }
     }
 
     private fun validateSpecification(spec: JsonPathTransformationSpec) {
         val errors = spec.validate()
         if (errors.isNotEmpty()) {
-            throw TransformationSpecValidationException(errors)
+            throw SpecValidationException(errors)
         }
     }
 }

@@ -41,7 +41,7 @@ constructor(
     /**
      * Transforms [input] (a `Map` or a `List`) according to [spec].
      *
-     * Errors are the library's own: `TransformationSpecValidationException` for an invalid spec,
+     * Errors are the library's own: `SpecValidationException` for an invalid spec,
      * `TransformationException` when a mapping cannot be applied to this input.
      */
     override fun transform(input: Any, spec: TransformationModel): Map<String, Any?> =
@@ -70,7 +70,7 @@ constructor(
         return result
     }
 
-    /** Throws `TransformationSpecValidationException` when [spec] is invalid. */
+    /** Throws `SpecValidationException` when [spec] is invalid. */
     override fun validate(spec: TransformationModel) {
         parse(spec)
     }

@@ -4,7 +4,7 @@ import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.JsonEntityTransformer
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
+import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -18,7 +18,7 @@ class InvalidPathTest {
 
     private fun rejects(vararg mappings: PathMapping): String {
         val error =
-            assertThrows<TransformationSpecValidationException> {
+            assertThrows<SpecValidationException> {
                 transformer.transform(
                     mapOf("a" to 1),
                     TransformationModel(pathMappings = mappings.toList()),
@@ -38,7 +38,7 @@ class InvalidPathTest {
     fun `rejects an empty target`() {
         val message = rejects(PathMapping("$.a", ""))
 
-        assertTrue("INVALID_JSON_PATH" in message || "syntactically" in message, message)
+        assertTrue("INVALID_PATH" in message, message)
     }
 
     @Test
@@ -46,7 +46,7 @@ class InvalidPathTest {
         val constant =
             PathMapping(null, "", additionalTransform = SourceTransform(constantSourceValue = 1))
 
-        assertTrue("syntactically" in rejects(constant))
+        assertTrue("INVALID_PATH" in rejects(constant))
     }
 
     @Test
@@ -58,7 +58,7 @@ class InvalidPathTest {
                 additionalTransform = SourceTransform(operator = "ADD", sourcePath = ""),
             )
 
-        assertTrue("syntactically" in rejects(mapping))
+        assertTrue("INVALID_PATH" in rejects(mapping))
     }
 
     @Test

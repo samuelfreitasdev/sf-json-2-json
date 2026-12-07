@@ -4,7 +4,7 @@ import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.JsonEntityTransformer
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
+import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -17,7 +17,7 @@ class IncompleteMappingTest {
     private val transformer = JsonEntityTransformer()
 
     private fun rejection(mapping: PathMapping): String =
-        assertThrows<TransformationSpecValidationException> {
+        assertThrows<SpecValidationException> {
                 transformer.validate(TransformationModel(pathMappings = listOf(mapping)))
             }
             .message
@@ -27,7 +27,7 @@ class IncompleteMappingTest {
     fun `rejects a mapping with neither a source nor a constant`() {
         val message = rejection(PathMapping(null, "$.r"))
 
-        assertTrue("NO_SOURCE_VALUE_FOR_MAPPING" in message, message)
+        assertTrue("MISSING_SOURCE" in message, message)
     }
 
     @Test
@@ -35,6 +35,6 @@ class IncompleteMappingTest {
         val mapping =
             PathMapping("$.a", "$.r", additionalTransform = SourceTransform(sourcePath = "$.b"))
 
-        assertTrue("MISSING_OPERATOR" in rejection(mapping))
+        assertTrue("OPERAND_WITHOUT_OPERATOR" in rejection(mapping))
     }
 }

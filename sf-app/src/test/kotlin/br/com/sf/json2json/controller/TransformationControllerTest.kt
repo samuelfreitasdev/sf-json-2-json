@@ -78,7 +78,7 @@ class TransformationControllerTest : ApiTest() {
             .jsonPath("$.detail")
             .isNotEmpty
             .jsonPath("$.errors[0].code")
-            .isEqualTo("INVALID_OPERATOR")
+            .isEqualTo("UNKNOWN_OPERATOR")
             .jsonPath("$.errors[0].description")
             .isEqualTo("Operator 'FOO' is not a recognized operator.")
     }
@@ -95,6 +95,8 @@ class TransformationControllerTest : ApiTest() {
             .expectBody()
             .jsonPath("$.title")
             .isEqualTo("Transformation failed")
+            .jsonPath("$.code")
+            .isEqualTo("OPERATION_FAILED")
     }
 
     @Test

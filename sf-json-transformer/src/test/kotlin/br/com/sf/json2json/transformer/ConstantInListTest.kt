@@ -4,7 +4,7 @@ import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.api.JsonEntityTransformer
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
+import br.com.sf.json2json.transformer.api.domain.exception.SpecValidationException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -121,8 +121,6 @@ class ConstantInListTest {
 
     @Test
     fun `rejects a constant whose target is not a valid JsonPath`() {
-        assertThrows<TransformationSpecValidationException> {
-            transform(constant("$.out[?(@", "BRL"))
-        }
+        assertThrows<SpecValidationException> { transform(constant("$.out[?(@", "BRL")) }
     }
 }

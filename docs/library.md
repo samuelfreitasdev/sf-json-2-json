@@ -44,7 +44,7 @@ val spec =
         pathMappings = listOf(PathMapping(source = "$.order.id", target = "$.invoice.number"))
     )
 
-transformer.validate(spec) // throws TransformationSpecValidationException when invalid
+transformer.validate(spec) // throws SpecValidationException when invalid
 val output = transformer.transform(mapOf("order" to mapOf("id" to "ORD-1")), spec)
 // {invoice={number=ORD-1}}
 ```
@@ -80,10 +80,11 @@ web UI's [Debugger](web-ui.md#debugger) uses the trace to highlight what a mappi
 
 | Exception                               | When                                                                 |
 |-----------------------------------------|----------------------------------------------------------------------|
-| `TransformationSpecValidationException` | The spec is invalid (see [Validation](spec-reference.md#validation)). Thrown before anything runs; `errors` lists every problem as an `ErrorCode` and a description, and the message has one line per error. |
-| `TransformationException`               | The spec is valid but cannot be applied to this input: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read, a target that would replace what an earlier mapping wrote (a key below a value, an index into an object). |
+| `SpecValidationException` | The spec is invalid (see [Validation](spec-reference.md#validation)). Thrown before anything runs; `errors` lists every problem as an `ErrorCode` and a description, and the message has one line per error. |
+| `TransformationException`               | The spec is valid but cannot be applied to this input, and `code` says why: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read, a target that would replace what an earlier mapping wrote (a key below a value, an index into an object). |
 
-Both are unchecked. Messages come from `jsonpath_transformer_resource_bundle.properties`.
+Both extend `Json2JsonException` and are unchecked; their codes are the `ErrorCode` enum. Messages
+come from `jsonpath_transformer_resource_bundle.properties`.
 
 ## Public API
 

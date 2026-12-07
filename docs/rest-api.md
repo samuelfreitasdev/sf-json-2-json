@@ -60,6 +60,7 @@ Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problems:
   "title": "Transformation failed",
   "status": 400,
   "detail": "Invalid operator 'ADD', expected 'numeric' but found 'string'.",
+  "code": "WRONG_VALUE_TYPE",
   "instance": "/api/transform"
 }
 ```
@@ -70,9 +71,9 @@ An invalid spec also lists every problem, with a stable code:
 {
   "title": "Invalid specification",
   "status": 400,
-  "detail": "INVALID_OPERATOR: Operator 'FOO' is not a recognized operator.",
+  "detail": "UNKNOWN_OPERATOR: Operator 'FOO' is not a recognized operator.",
   "errors": [
-    { "code": "INVALID_OPERATOR", "description": "Operator 'FOO' is not a recognized operator." }
+    { "code": "UNKNOWN_OPERATOR", "description": "Operator 'FOO' is not a recognized operator." }
   ]
 }
 ```

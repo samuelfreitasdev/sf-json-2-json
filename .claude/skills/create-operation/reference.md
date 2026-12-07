@@ -28,5 +28,5 @@
 | Moment | Where | What |
 |---|---|---|
 | Spec validation | `AdditionalTransformValidator` | the name is in the registry; unary ⇒ no operand; binary ⇒ one operand; operand path ⇒ operator |
-| Each value | `Operator.apply` | source and operand have the value type (`INVALID_OPERATOR_FOR_TYPE`) |
+| Each value | `Operator.apply` | source and operand have the value type (`WRONG_VALUE_TYPE`) |
 | Each value | the operator's `require(...)` | domain rules (non-zero divisor, parsable date…), as `Operation X failed: …` |

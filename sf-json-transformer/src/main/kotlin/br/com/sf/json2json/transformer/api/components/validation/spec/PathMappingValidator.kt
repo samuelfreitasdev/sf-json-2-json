@@ -40,9 +40,7 @@ internal class PathMappingValidator : MappingRule {
                 !compiledTgt.isDefinite &&
                 !isTargetArrayWildCard
         ) {
-            errors.add(
-                ValidationError.of(ErrorCode.PATH_NEITHER_DEFINITE_NOR_WILDCARD_ARRAY, target)
-            )
+            errors.add(ValidationError.of(ErrorCode.TARGET_NOT_DEFINITE_OR_WILDCARD, target))
         }
 
         return errors
@@ -76,7 +74,7 @@ internal class PathMappingValidator : MappingRule {
         if (isTargetArrayWildCard && !isSrcArrayWildCard && !isFlatListSource) {
             errors.add(
                 ValidationError.of(
-                    ErrorCode.INVALID_WILDCARD_ARRAY_MAPPING,
+                    ErrorCode.WILDCARD_TARGET_WITHOUT_LIST_SOURCE,
                     source,
                     isSrcArrayWildCard,
                     target,
@@ -91,7 +89,7 @@ internal class PathMappingValidator : MappingRule {
     /** Without a source, the mapping writes its constant; it has nothing to write without one. */
     private fun missingValue(input: PathMapping): List<ValidationError> =
         if (input.additionalTransform?.constantSourceValue != null) emptyList()
-        else listOf(ValidationError.of(ErrorCode.NO_SOURCE_VALUE_FOR_MAPPING, input.target))
+        else listOf(ValidationError.of(ErrorCode.MISSING_SOURCE, input.target))
 
     private fun invalidPath(path: String): List<ValidationError> =
         try {
@@ -99,7 +97,7 @@ internal class PathMappingValidator : MappingRule {
             emptyList()
         } catch (e: RuntimeException) {
             // InvalidPathException, or IllegalArgumentException for an empty path
-            listOf(ValidationError.of(ErrorCode.INVALID_JSON_PATH, path, e.message))
+            listOf(ValidationError.of(ErrorCode.INVALID_PATH, path, e.message))
         }
 
     private fun isIndefinite(path: String): Boolean =

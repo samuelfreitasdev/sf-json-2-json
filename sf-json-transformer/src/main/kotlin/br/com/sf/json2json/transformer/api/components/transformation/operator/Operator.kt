@@ -1,7 +1,6 @@
 package br.com.sf.json2json.transformer.api.components.transformation.operator
 
 import br.com.sf.json2json.transformer.api.domain.exception.ErrorCode
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
 import java.math.BigInteger
 
 /**
@@ -24,7 +23,7 @@ internal class Operator(
         return try {
             operation(source, operand)
         } catch (ex: IllegalArgumentException) {
-            throw TransformationException("Operation $name failed: ${ex.message}", ex)
+            throw ErrorCode.OPERATION_FAILED.failure(name, ex.message, cause = ex)
         }
     }
 
@@ -34,13 +33,7 @@ internal class Operator(
 
     private fun requireType(value: Any?) {
         if (!type.accepts(value)) {
-            throw TransformationException(
-                ErrorCode.INVALID_OPERATOR_FOR_TYPE.message(
-                    name,
-                    type.label,
-                    ValueType.labelOf(value),
-                )
-            )
+            throw ErrorCode.WRONG_VALUE_TYPE.failure(name, type.label, ValueType.labelOf(value))
         }
     }
 

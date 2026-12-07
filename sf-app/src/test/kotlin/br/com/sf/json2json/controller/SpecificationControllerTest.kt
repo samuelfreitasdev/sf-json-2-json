@@ -96,14 +96,14 @@ class SpecificationControllerTest : ApiTest() {
 
     @Test
     fun `rejects an invalid specification on create and saves nothing`() {
-        create("demo", "bad", INVALID_SPEC)
+        create("demo", "bad", SPEC_NOT_READABLE)
             .expectStatus()
             .isBadRequest
             .expectBody()
             .jsonPath("$.title")
             .isEqualTo("Invalid specification")
             .jsonPath("$.detail")
-            .isEqualTo("INVALID_OPERATOR: Operator 'POW' is not a recognized operator.")
+            .isEqualTo("UNKNOWN_OPERATOR: Operator 'POW' is not a recognized operator.")
 
         client.get().uri("$API/demo").exchange().expectStatus().isNotFound
     }
@@ -112,7 +112,7 @@ class SpecificationControllerTest : ApiTest() {
     fun `rejects an invalid update and keeps the active version`() {
         create("demo", "v1").expectStatus().isCreated
 
-        update("demo", "bad", INVALID_SPEC).expectStatus().isBadRequest
+        update("demo", "bad", SPEC_NOT_READABLE).expectStatus().isBadRequest
 
         client
             .get()
@@ -153,7 +153,7 @@ class SpecificationControllerTest : ApiTest() {
         private const val API = "/api/specification"
         private const val VALID_SPEC =
             """{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }"""
-        private const val INVALID_SPEC =
+        private const val SPEC_NOT_READABLE =
             """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
                  "additionalTransform": { "operator": "POW", "constantSourceValue": 2 } } ] }"""
     }
