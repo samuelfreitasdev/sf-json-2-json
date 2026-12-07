@@ -40,8 +40,8 @@ base a pull request on another open one: wait for it to be merged, then branch a
 - **One concern per pull request.** Small PRs are reviewed and merged faster.
 - **Title** in [Conventional Commits](https://www.conventionalcommits.org/) form, e.g.
   `fix: keep indexes on single-wildcard mappings`; commit messages follow the same style.
-- **Description:** fill in the template (goal, how it was done, impact, points of attention).
-  Portuguese or English are both fine.
+- **Language:** code, comments, documentation, commit messages and pull requests are in English.
+- **Description:** fill in the template (goal, how it was done, impact, points to review).
 - **Checks:** every pull request runs **CI** (`./gradlew build`) and **PR rules** (branch flow
   and title format). Keep both green.
 
