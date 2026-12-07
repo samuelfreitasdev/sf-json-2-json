@@ -78,6 +78,8 @@ will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once i
 
 ### Changed
 
+- The web client no longer depends on 22 npm packages that only unused UI components needed
+  (Radix primitives, recharts, vaul, cmdk and others). ([#5](https://github.com/samuelfreitasdev/sf-json-2-json/pull/5))
 - **Breaking:** `TO_ISO8601` writes a UTC ISO-8601 instant (`2026-01-15T10:30:00Z`), the inverse of
   `TO_EPOCHMILLIS`, and accepts any whole number of epoch milliseconds. Before, it wrote
   `2026-01-15 07:30:00 BRT` in the JVM's time zone, so the output changed from machine to machine,
