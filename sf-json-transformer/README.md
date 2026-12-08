@@ -5,11 +5,10 @@ declarative spec of **JSONPath** mappings. It brings `sf-core` (the spec model),
 Jayway JsonPath with it.
 
 ```kotlin
-val configuration = DefaultJsonPathConfiguration.configurationDefault()
-val provider = JsonPathTransformationProvider()
+val transformer = JsonTransformer()
 
-val spec = provider.spec(specJson, configuration) // parses and validates the whole spec
-val output: Map<String, Any?> = provider.transform(inputJson, spec, configuration)
+val spec = transformer.compile(specJson) // parses and validates the whole spec
+val output: Map<String, Any?> = spec.transform(inputJson)
 ```
 
 - [Kotlin library](../docs/library.md): installation, API, options, tracing and errors
