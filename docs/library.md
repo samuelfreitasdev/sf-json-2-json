@@ -16,7 +16,7 @@ Until then, install them in your local Maven repository (JDK 21+):
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("io.github.samuelfreitasdev:sf-json-transformer:1.0.0-SNAPSHOT") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:1.0.0-SNAPSHOT") }
 ```
 
 ## Usage
