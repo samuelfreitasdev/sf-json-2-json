@@ -2,18 +2,40 @@
 
 ## Requirements
 
-- **JDK 21+** on the `PATH`; `.sdkmanrc` names the one used locally. Always use the Gradle
-  wrapper.
-- **Docker**, for PostgreSQL and for the tests that use Testcontainers.
+- **Docker**, for PostgreSQL and for the tests that use Testcontainers. It is all you need to
+  run the app in containers.
+- **JDK 21+** on the `PATH` to build and run from the sources; `.sdkmanrc` names the one used
+  locally. Always use the Gradle wrapper.
 - No Node.js install is needed: the build downloads the version the web client pins.
 
-## Running the app
+The [`Makefile`](../Makefile) has shortcuts for both ways; `make` lists them.
+
+## Running in Docker
 
 ```bash
-./gradlew :sf-app:bootRun
+make up      # build the image and start the app and PostgreSQL
+make logs    # follow the app
+make stop    # stop them; `make up` starts them again with the same data
 ```
 
-This builds the web client, starts PostgreSQL from [`compose.yaml`](../compose.yaml) (through
+The [`Dockerfile`](../Dockerfile) builds the app inside a JDK image (Gradle and Node.js are
+downloaded there), without the tests, and runs the jar on a JRE as a non-root user. The `app`
+service in [`compose.yaml`](../compose.yaml) points it at the `db` service through
+`SPRING_R2DBC_URL` and `SPRING_FLYWAY_URL`, and waits for the database to be ready. It sits in
+the `app` profile, so a plain `docker compose up` and `bootRun` start only PostgreSQL.
+`APP_PORT=8081 make up` publishes it on another port.
+
+## Running from the sources
+
+| Command      | What it does                                                         |
+|--------------|----------------------------------------------------------------------|
+| `make setup` | Checks for Java 21+ and Docker, downloads Gradle, the dependencies and Node.js, and compiles everything |
+| `make build` | `./gradlew build`: compile, tests and formatting check               |
+| `make run`   | `./gradlew :sf-app:bootRun`, described below                         |
+| `make db`    | Starts only PostgreSQL                                               |
+| `make format`| `./gradlew spotlessApply`                                            |
+
+`make run` (or `./gradlew :sf-app:bootRun`) builds the web client, starts PostgreSQL from [`compose.yaml`](../compose.yaml) (through
 `spring-boot-docker-compose`), applies the Flyway migrations and starts the service:
 
 | URL                                      | What                                       |

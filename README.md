@@ -104,13 +104,16 @@ val output: Map<String, Any?> = spec.transform(inputJson) // or a Map / List
 
 ### The app and the web UI
 
-With Docker running:
+With only Docker installed (no JDK or Node.js), from the cloned repository:
 
 ```bash
-./gradlew :sf-app:bootRun
+make up
 ```
 
-Then open `http://localhost:8080`. PostgreSQL starts by itself from `compose.yaml`.
+This builds the app image and starts it with PostgreSQL; open `http://localhost:8080` once it is
+up (`make logs` follows it, `make stop` stops it). With JDK 21+, `make run` runs it from the
+sources instead. `make` lists every target, and
+[Running and debugging](docs/running.md) explains both ways.
 
 ## Operations
 
