@@ -60,7 +60,7 @@ To add one, follow the `create-operation` skill (`.claude/skills/create-operatio
 ## JsonPath gotchas
 
 - Build `Configuration` via `DefaultJsonPathConfiguration.configurationDefault()` (or with a
-  Kotlin-module-aware `ObjectMapper`): a plain `JacksonMappingProvider()` cannot deserialize the
+  Kotlin-module-aware `ObjectMapper`): a plain `Jackson3MappingProvider()` cannot deserialize the
   Kotlin data classes of the spec model.
 - Functions on a path with `[*]` apply **per element**, so `$.a[*].n.sum()` has nothing to sum and
   the mapping is skipped. Aggregate with the function at the root instead: `$.sum($.a[*].n)`.

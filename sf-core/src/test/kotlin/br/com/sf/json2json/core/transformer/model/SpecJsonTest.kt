@@ -1,9 +1,9 @@
 package br.com.sf.json2json.core.transformer.model
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.readValue
 
 /** The spec JSON users write maps to the model and back without losing anything. */
 class SpecJsonTest {

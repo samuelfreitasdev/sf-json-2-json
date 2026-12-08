@@ -5,10 +5,10 @@ import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
-import com.fasterxml.jackson.module.kotlin.readValue
 import com.jayway.jsonpath.JsonPath
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import tools.jackson.module.kotlin.readValue
 
 @DisplayName("JsonTransformer facade with deep paths")
 class EntityTransformerFacadeTest : DeepTransformationTest() {

@@ -2,8 +2,6 @@ package br.com.sf.json2json.transformer.scenarios
 
 import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
 import br.com.sf.json2json.transformer.JsonTransformer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
 import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -11,6 +9,8 @@ import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.api.assertThrows
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
 
 /**
  * Runs every scenario in `src/test/resources/transforms/scenarios`: one JSON file per spec, with
@@ -24,19 +24,19 @@ class SpecScenarioTest {
     private val transformer = JsonTransformer()
 
     // A plain mapper: the library's default one omits nulls, and nulls are part of the output.
-    private val mapper = ObjectMapper()
+    private val mapper = JsonMapper()
 
     @TestFactory
     fun scenarios(): List<DynamicTest> =
         scenarioFiles().map { file ->
             val scenario = mapper.readTree(file)
-            dynamicTest(scenario["description"].asText()) { run(scenario) }
+            dynamicTest(scenario["description"].asString()) { run(scenario) }
         }
 
     private fun run(scenario: JsonNode) {
         val input = scenario["input"].toString()
         val spec = scenario["spec"].toString()
-        val expectedError = scenario["expectedError"]?.asText()
+        val expectedError = scenario["expectedError"]?.asString()
 
         // Tracing must not change the result: every scenario runs with and without it.
         for (transform in listOf(::transform, ::transformWithTrace)) {

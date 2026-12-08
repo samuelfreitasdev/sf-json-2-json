@@ -1,17 +1,17 @@
 package br.com.sf.json2json.transformer
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.databind.util.StdDateFormat
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
-import com.fasterxml.jackson.module.kotlin.KotlinFeature
-import com.fasterxml.jackson.module.kotlin.KotlinModule
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.Option
-import com.jayway.jsonpath.spi.json.JacksonJsonProvider
-import com.jayway.jsonpath.spi.mapper.JacksonMappingProvider
+import com.jayway.jsonpath.spi.json.Jackson3JsonProvider
+import com.jayway.jsonpath.spi.mapper.Jackson3MappingProvider
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.cfg.EnumFeature
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.util.StdDateFormat
+import tools.jackson.module.kotlin.KotlinFeature
+import tools.jackson.module.kotlin.KotlinModule
 
 /**
  * The JsonPath and Jackson setup the library uses when none is given. Start from these when you
@@ -26,26 +26,27 @@ object DefaultJsonPathConfiguration {
     fun configurationDefault(): Configuration =
         Configuration.builder()
             .options(Option.SUPPRESS_EXCEPTIONS)
-            .jsonProvider(JacksonJsonProvider(objectMapperDefault()))
-            .mappingProvider(JacksonMappingProvider(objectMapperDefault()))
+            .jsonProvider(Jackson3JsonProvider(objectMapperDefault()))
+            .mappingProvider(Jackson3MappingProvider(objectMapperDefault()))
             .build()
 
     /**
-     * An [ObjectMapper] with the Kotlin and Java time modules, ISO-8601 dates, `null` properties
-     * left out of the output and unknown properties ignored on input.
+     * A Jackson 3 [ObjectMapper] with the Kotlin module, ISO-8601 dates (Java time types are built
+     * into Jackson 3), `null` properties left out of the output and unknown properties ignored on
+     * input.
      */
     fun objectMapperDefault(): ObjectMapper =
-        ObjectMapper()
-            .registerModules(
+        JsonMapper.builder()
+            .addModule(
                 KotlinModule.Builder()
                     .enable(KotlinFeature.NullIsSameAsDefault)
                     .enable(KotlinFeature.NullToEmptyMap)
                     .enable(KotlinFeature.NullToEmptyCollection)
                     .build(),
             )
-            .registerModule(JavaTimeModule())
-            .setDateFormat(StdDateFormat()) // ISO8601DateFormat is deprecated
-            .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL)
-            .enable(SerializationFeature.WRITE_ENUMS_USING_TO_STRING)
+            .defaultDateFormat(StdDateFormat())
+            .changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) }
+            .enable(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build()
 }

@@ -1,6 +1,6 @@
 # Kotlin library
 
-`sf-json-transformer` is the transformation engine; it brings `sf-core` (the spec model), Jackson 2
+`sf-json-transformer` is the transformation engine; it brings `sf-core` (the spec model), Jackson 3
 and Jayway JsonPath with it. Its public API (the entry points, the options, the extension types and
 the errors) is in package `br.com.sf.json2json.transformer`; everything under
 `…transformer.internal` is `internal`. It works from Kotlin and Java alike.
@@ -77,7 +77,7 @@ val transformer =
 | `configuration`          | `DefaultJsonPathConfiguration.configurationDefault()`               |
 
 Build a custom JsonPath `Configuration` from a mapper with the Kotlin module registered (start
-from `DefaultJsonPathConfiguration.objectMapperDefault()`): a plain `JacksonMappingProvider()`
+from `DefaultJsonPathConfiguration.objectMapperDefault()`): a plain `Jackson3MappingProvider()`
 cannot read the spec model's data classes.
 
 ## Tracing

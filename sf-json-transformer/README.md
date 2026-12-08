@@ -1,7 +1,7 @@
 # sf-json-transformer
 
 The transformation engine of sf-json2json: it turns one JSON document into another from a
-declarative spec of **JSONPath** mappings. It brings `sf-core` (the spec model), Jackson 2 and
+declarative spec of **JSONPath** mappings. It brings `sf-core` (the spec model), Jackson 3 and
 Jayway JsonPath with it.
 
 ```kotlin
