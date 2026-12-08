@@ -20,7 +20,10 @@ Vite + React + TypeScript UI to edit and try specifications. Root conventions in
 - JSON is shown and edited with `components/json/JsonEditor` (CodeMirror 6: highlighting,
   folding, inline parse errors) inside `JsonPane` (title, Format, Copy, status line). Use them
   for any JSON on screen instead of a `<textarea>` or `<pre>`.
-- No tests, no linter and no type check (`vite build` strips types without checking them).
+- No tests, no linter and no type check (`vite build` strips types without checking them). The
+  one exception: the Debugger's examples live in `pages/debuggerExamples.json` with the result
+  each gives (`expected`, or `expectedErrors` codes), and `sf-app`'s `DebuggerExamplesTest` runs
+  them on the engine. A new or changed example needs its result there, or the build fails.
 
 ## Commands
 
