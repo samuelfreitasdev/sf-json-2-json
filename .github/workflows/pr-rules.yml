@@ -1,7 +1,7 @@
 name: PR rules
 
 # Enforces the git flow described in CLAUDE.md:
-# - work branches (feature/, fix/, test/, docs/…) merge into develop;
+# - work branches (feature/, fix/, test/, docs/…) and Dependabot's merge into develop;
 # - only release/ and hotfix/ branches merge into main;
 # - release/ branches only take fix/ and docs/ branches;
 # - PR titles follow Conventional Commits.
@@ -27,7 +27,7 @@ jobs:
             main)
               allowed='^(release|hotfix)/.+' ;;
             develop)
-              allowed="$work|^(release|hotfix)/.+" ;;
+              allowed="$work|^(release|hotfix|dependabot)/.+" ;;
             release/*)
               allowed='^(fix|docs)/.+' ;;
             *)
