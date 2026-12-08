@@ -5,8 +5,7 @@ import br.com.sf.json2json.core.transformer.model.TransformationModel
 
 /**
  * Port of the transformation engine: turns one JSON document into another as a
- * [TransformationModel] describes. `sf-json-transformer` implements it with
- * `JsonTransformer`.
+ * [TransformationModel] describes. `sf-json-transformer` implements it with `JsonTransformer`.
  */
 interface EntityTransformerApi {
     /**
