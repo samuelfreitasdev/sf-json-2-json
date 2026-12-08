@@ -8,6 +8,6 @@ description = "Framework-free model of sf-json2json specifications and the trans
 
 dependencies {
 	// The model must read and write the spec JSON with the Jackson the library uses.
-	testImplementation(platform(libs.jackson2.bom))
-	testImplementation(libs.bundles.jackson2)
+	testImplementation(platform(libs.jackson.bom))
+	testImplementation(libs.jackson.kotlin)
 }
