@@ -52,6 +52,11 @@ a draft.
   sums it up (`#5 2 values + 2 operands → 2 positions`). The screenshot shows the `MUL` mapping:
   each price times its quantity.
 
+In motion: the **Invoice from an order** example, with **Hover** on. Each mapping lights up what
+it read and wrote, and changing a quantity in the input updates its total as you type.
+
+![Debugger in motion: hovering each mapping of the invoice example](images/debugger-demo.gif)
+
 ![Debugger, dark theme](images/debugger-dark.png)
 
 ## Documentation
