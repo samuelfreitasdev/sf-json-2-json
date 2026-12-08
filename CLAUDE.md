@@ -36,7 +36,9 @@ User documentation lives in [`docs/`](docs/); the README is the overview that li
 ## Build & run
 
 Requires JDK 21+ on the PATH (no Gradle toolchain is pinned; `.sdkmanrc` lists the GraalVM used
-locally). Always use the wrapper.
+locally). Whatever JDK runs the build, `app.base` compiles for Java 21 (bytecode and JDK API,
+`-Xjdk-release=21`), so the published library runs on 21; don't raise it without a release note.
+CI builds on 21 and 25, and the Docker image runs on 25. Always use the wrapper.
 
 ```bash
 ./gradlew build                                   # compile + tests + spotlessCheck
@@ -146,7 +148,7 @@ Say in the PR when one of these is knowingly bent.
 - **Never stack PRs** on other work branches: a PR merged into a branch that has already been
   merged never reaches `develop`, even though GitHub shows it as merged. When a change needs
   another open PR, wait for it to merge, then branch from the updated base.
-- Every PR runs two checks (`.github/workflows/`): **CI** (`./gradlew build` on JDK 21) and
+- Every PR runs two checks (`.github/workflows/`): **CI** (`./gradlew build` on JDK 21, the required one, and on JDK 25) and
   **PR rules** (branch flow below and the title format). Both must be green to merge.
 
 ## Git flow

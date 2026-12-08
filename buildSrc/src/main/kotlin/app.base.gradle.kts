@@ -17,6 +17,20 @@ dependencies {
     testImplementation(libs.bundles.junit)
 }
 
+// Bytecode and JDK API for Java 21, whatever JDK runs the build: the published library must keep
+// working on 21 even when it is built (or tested, as CI does) on a newer JDK.
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        freeCompilerArgs.add("-Xjdk-release=21")
+    }
+}
+
 tasks {
 
     withType<Test> {

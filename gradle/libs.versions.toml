@@ -20,7 +20,7 @@ gradle-node = "7.1.0"
 gradle-jib = "3.5.5"
 gradle-git = "4.0.1"
 gradle-maven-publish = "0.37.0"
-dokka = "2.3.0"
+dokka = "2.3.1"
 gradle-properties = "1.6.0"
 graalvm = "1.1.20"
 
