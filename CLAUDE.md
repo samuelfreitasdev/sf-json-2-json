@@ -52,7 +52,10 @@ make up                                           # app + PostgreSQL in Docker, 
 ```
 
 The `Makefile` wraps these commands; keep it in step with them. The `Dockerfile` builds the app
-without tests (Testcontainers needs Docker inside the build). In `compose.yaml` the `app` service
+without tests (Testcontainers needs Docker inside the build), extracts the jar into layers and
+trains the JVM's AOT cache in the runtime stage: the training run has no database, so it turns
+Flyway off, and it runs as the `app` user. Don't put `-XX:+UseZGC` back: on Java 25 the AOT cache
+keeps its objects only with G1, Serial or Parallel. In `compose.yaml` the `app` service
 has the `app` profile, so `bootRun`'s compose support starts only `db`; never put the app in the
 default profile, or `bootRun` starts a second app on :8080.
 

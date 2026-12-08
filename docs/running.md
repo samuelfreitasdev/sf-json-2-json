@@ -20,7 +20,9 @@ make stop    # stop them; `make up` starts them again with the same data
 ```
 
 The [`Dockerfile`](../Dockerfile) builds the app inside a JDK image (Gradle and Node.js are
-downloaded there), without the tests, and runs the jar on a JRE as a non-root user. The `app`
+downloaded there), without the tests, and runs it on a JRE as a non-root user. It follows Spring
+Boot's container image guidance: the jar is extracted into layers (dependencies, then our code), and
+a training run at build time fills the JVM's AOT cache, so the app starts in about 1.3 s. The `app`
 service in [`compose.yaml`](../compose.yaml) points it at the `db` service through
 `SPRING_R2DBC_URL` and `SPRING_FLYWAY_URL`, and waits for the database to be ready. It sits in
 the `app` profile, so a plain `docker compose up` and `bootRun` start only PostgreSQL.
