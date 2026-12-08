@@ -9,6 +9,7 @@
 - No Node.js install is needed: the build downloads the version the web client pins.
 
 The [`Makefile`](../Makefile) has shortcuts for both ways; `make` lists them.
+[Getting started](getting-started.md) is the short version of this page.
 
 ## Running in Docker
 

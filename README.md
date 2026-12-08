@@ -111,9 +111,11 @@ make up
 ```
 
 This builds the app image and starts it with PostgreSQL; open `http://localhost:8080` once it is
-up (`make logs` follows it, `make stop` stops it). With JDK 21+, `make run` runs it from the
-sources instead. `make` lists every target, and
-[Running and debugging](docs/running.md) explains both ways.
+up (`make logs` follows it, `make stop` stops it). With JDK 21+, `make setup` and `make run` run
+it from the sources instead.
+
+**[Getting started](docs/getting-started.md)** walks through both ways step by step, and `make`
+lists every command.
 
 ## Operations
 
@@ -131,6 +133,7 @@ sources instead. `make` lists every target, and
 
 | Page                                          | What it covers                                            |
 |-----------------------------------------------|-----------------------------------------------------------|
+| [Getting started](docs/getting-started.md)    | Run the app with Docker only or from the sources, step by step |
 | [Spec reference](docs/spec-reference.md)      | Mappings, paths, wildcards, constants, lookups, `null`, validation |
 | [Operations](docs/operations.md)              | Every operator, its operand order, types and an example   |
 | [Kotlin library](docs/library.md)             | Installation, API, options, tracing and errors            |
