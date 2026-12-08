@@ -74,7 +74,7 @@ For hot reload, run the Vite dev server next to the API:
 cd sf-webcli && npm install && npm run dev   # UI on :3000, /api proxied to :8080
 ```
 
-`npm` can be a local Node.js 22 or the one the build downloaded in `sf-webcli/.gradle/nodejs`.
+`npm` can be a local Node.js 26 or the one the build downloaded in `sf-webcli/.gradle/nodejs`.
 See [`sf-webcli/CLAUDE.md`](../sf-webcli/CLAUDE.md) for the client's layout.
 
 ## Debugging

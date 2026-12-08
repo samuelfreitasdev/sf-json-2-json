@@ -8,7 +8,7 @@ plugins {
 node {
     // Downloads the official Node.js from nodejs.org, so the build needs no local install.
     download.set(true)
-    version.set("22.21.1")
+    version.set("26.14.0")
     npmInstallCommand.set("ci")
 }
 
