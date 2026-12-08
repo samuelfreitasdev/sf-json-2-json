@@ -18,7 +18,7 @@ optionally through a lookup table or an operation. Each new format needs only a 
 Around the library, a Spring Boot service stores versioned specs in PostgreSQL, and a web UI lets
 you write them and watch them run:
 
-![The Debugger: input, spec and output, with the MUL mapping highlighted](docs/images/debugger.png)
+![The Debugger running the invoice example: pointing at each mapping highlights what it read in the input and wrote in the output, and changing a quantity updates the total](docs/images/debugger-demo.gif)
 
 ## Example
 
