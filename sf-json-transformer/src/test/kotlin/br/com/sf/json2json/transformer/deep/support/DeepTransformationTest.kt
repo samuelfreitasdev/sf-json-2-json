@@ -65,13 +65,12 @@ abstract class DeepTransformationTest {
     ) {
         val matches = source.concretePaths(sourcePath)
         assertTrue(matches.isNotEmpty(), "no matches for $sourcePath")
-        val mismatches =
-            matches.mapNotNull { path ->
-                val targetPath = target(indexesOf(path))
-                val expected = source.read<Any?>(path)
-                val actual = result.find(targetPath)
-                if (expected == actual) null else "$targetPath: expected $expected, got $actual"
-            }
+        val mismatches = matches.mapNotNull { path ->
+            val targetPath = target(indexesOf(path))
+            val expected = source.read<Any?>(path)
+            val actual = result.find(targetPath)
+            if (expected == actual) null else "$targetPath: expected $expected, got $actual"
+        }
         assertTrue(
             mismatches.isEmpty(),
             "${mismatches.size}/${matches.size} mismatches:\n" +

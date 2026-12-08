@@ -7,7 +7,7 @@ data class SpecificationSummary(
     val currentVersion: Int,
 ) {
     constructor(
-        specifications: List<Specification>
+        specifications: List<Specification>,
     ) : this(
         name = specifications.first().name,
         specifications = specifications,

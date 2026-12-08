@@ -26,8 +26,8 @@ class OperandTypeErrorTest {
                             target = "$.result",
                             additionalTransform =
                                 SourceTransform(operator, constantSourceValue = constant),
-                        )
-                    )
+                        ),
+                    ),
             )
         return assertThrows<TransformationException> { transformer.transform(input, spec) }.message
     }

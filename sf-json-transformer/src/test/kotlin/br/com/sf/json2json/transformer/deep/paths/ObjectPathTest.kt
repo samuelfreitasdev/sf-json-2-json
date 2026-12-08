@@ -84,7 +84,7 @@ class ObjectPathTest : DeepTransformationTest() {
                 PathMapping(
                     target = "$.out.a.b.c.d",
                     additionalTransform = SourceTransform(constantSourceValue = "const"),
-                )
+                ),
             )
 
         assertEquals("const", result.find("$.out.a.b.c.d"))

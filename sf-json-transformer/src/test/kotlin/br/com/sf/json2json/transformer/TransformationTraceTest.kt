@@ -28,7 +28,7 @@ class TransformationTraceTest {
                             mapOf("price" to 5, "qty" to 1),
                             mapOf("sku" to "z", "price" to 1, "qty" to 4),
                         ),
-                )
+                ),
         )
 
     private fun trace(vararg mappings: PathMapping, lookups: List<LookupTable> = emptyList()) =
@@ -43,7 +43,7 @@ class TransformationTraceTest {
                 MappingTrace(
                     0,
                     listOf(TracedWrite(listOf("$['order']['id']"), "$['invoice']['number']")),
-                )
+                ),
             ),
             traced.trace,
         )
@@ -130,7 +130,7 @@ class TransformationTraceTest {
                         "$['order']['items'][2]['price']",
                     ),
                     "$['total']",
-                )
+                ),
             ),
             traced.trace.single().writes,
         )

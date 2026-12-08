@@ -33,8 +33,8 @@ class ExtensionTest {
                         target = "$.r",
                         additionalTransform =
                             SourceTransform(operator = operator, constantSourceValue = constant),
-                    )
-                )
+                    ),
+                ),
         )
 
     @Test
@@ -117,7 +117,7 @@ class ExtensionTest {
                             target = "$.c",
                             additionalTransform = SourceTransform(constantSourceValue = 1),
                         ),
-                    )
+                    ),
             )
 
         val error = assertThrows<SpecValidationException> { strict.compile(spec) }

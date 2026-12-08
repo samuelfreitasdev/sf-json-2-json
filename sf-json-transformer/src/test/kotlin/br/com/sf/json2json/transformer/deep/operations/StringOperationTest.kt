@@ -45,8 +45,9 @@ class StringOperationTest : DeepTransformationTest() {
                 PathMapping(
                     "$ACCOUNTS.id",
                     "$.r[*].c[*].ci[*].b[*].a[*].label",
-                    additionalTransform = op("RHS_STRING_CONCAT", sourcePath = "$ACCOUNTS.currency"),
-                )
+                    additionalTransform =
+                        op("RHS_STRING_CONCAT", sourcePath = "$ACCOUNTS.currency"),
+                ),
             )
 
         source.concretePaths("$ACCOUNTS.id").forEach { path ->

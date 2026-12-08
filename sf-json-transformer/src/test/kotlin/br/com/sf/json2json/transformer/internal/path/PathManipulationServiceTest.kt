@@ -20,7 +20,7 @@ class PathManipulationServiceTest {
                 { "sections": [ { "items": ["a", "b"] }, { "items": ["c"] } ] },
                 { "sections": [ { "items": ["d"] } ] }
             ] }
-            """
+            """,
         )
 
     @Test

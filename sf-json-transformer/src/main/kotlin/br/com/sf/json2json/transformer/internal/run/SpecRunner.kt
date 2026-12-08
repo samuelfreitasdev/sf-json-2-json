@@ -30,35 +30,34 @@ internal class SpecRunner(
         val input = JsonPath.parse(document, configuration)
         val output = JsonPath.parse(linkedMapOf<String, Any?>(), configuration)
 
-        val traces =
-            runOrder.map { compiled ->
-                val writes = trace?.let { mutableListOf<TracedWrite>() }
-                val mapping = compiled.mapping
-                when (compiled.kind) {
-                    Kind.LIST_FILL -> executor.fillList(mapping, output, writes)
-                    Kind.WILDCARD_EXPANSION ->
-                        paths.expandArrayPaths(mapping, input).forEach {
-                            executor.executeTransformation(
-                                it,
-                                output,
-                                configuration,
-                                input,
-                                model,
-                                writes,
-                            )
-                        }
-                    Kind.SINGLE ->
+        val traces = runOrder.map { compiled ->
+            val writes = trace?.let { mutableListOf<TracedWrite>() }
+            val mapping = compiled.mapping
+            when (compiled.kind) {
+                Kind.LIST_FILL -> executor.fillList(mapping, output, writes)
+                Kind.WILDCARD_EXPANSION ->
+                    paths.expandArrayPaths(mapping, input).forEach {
                         executor.executeTransformation(
-                            mapping,
+                            it,
                             output,
                             configuration,
                             input,
                             model,
                             writes,
                         )
-                }
-                MappingTrace(compiled.index, writes.orEmpty())
+                    }
+                Kind.SINGLE ->
+                    executor.executeTransformation(
+                        mapping,
+                        output,
+                        configuration,
+                        input,
+                        model,
+                        writes,
+                    )
             }
+            MappingTrace(compiled.index, writes.orEmpty())
+        }
 
         trace?.addAll(traces.sortedBy { it.index })
         return output.json()
