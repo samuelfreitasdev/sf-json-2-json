@@ -76,7 +76,10 @@ Kotlin files, so formatting is not something to remember by hand.
 - App layer uses coroutines (`suspend` controller/service/port methods).
 - One Jackson major version, **3.x** (`tools.jackson`), in the library and the app. Only
   `jackson-annotations` keeps the `com.fasterxml.jackson.annotation` package, as Jackson 3 does.
-- Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there.
+- Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there. In
+  `sf-app`, Spring Boot's dependency management sets the versions it knows (Jackson included), so
+  a version in the catalog does not win there; the published modules use the catalog's. The
+  Flyway Gradle plugin follows the Flyway that Boot manages.
 - Language: everything in the repository and on GitHub is in **English**: code, comments, KDoc,
   tests, documentation, `CLAUDE.md`, `CHANGELOG.md`, commit messages, and PR titles and
   descriptions.

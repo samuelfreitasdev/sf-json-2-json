@@ -2,14 +2,13 @@ package br.com.sf.json2json.transformer.internal.path
 
 import com.jayway.jsonpath.Configuration.defaultConfiguration
 import com.jayway.jsonpath.JsonPath
-import org.hamcrest.CoreMatchers
-import org.hamcrest.MatcherAssert
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class JsonPathExtensionsTest {
 
     @Test
-    fun deeplySet() {
+    fun `creates missing parents and keeps siblings when a value is updated`() {
 
         val json = JsonPath.parse("{}", defaultConfiguration())
 
@@ -18,20 +17,17 @@ class JsonPathExtensionsTest {
         JsonPathUtils.deeplySet(json, JsonPath.compile("$.a.b.e.f.g"), 1)
         JsonPathUtils.deeplySet(json, JsonPath.compile("$.a.b.e.f.h"), "asdasdas")
 
-        MatcherAssert.assertThat(json.read("$.a.b.c", Int::class.java), CoreMatchers.`is`(1))
-        MatcherAssert.assertThat(json.read("$.a.b.d", Int::class.java), CoreMatchers.`is`(1))
-        MatcherAssert.assertThat(json.read("$.a.b.e.f.g", Int::class.java), CoreMatchers.`is`(1))
+        assertEquals(1, json.read("$.a.b.c", Int::class.java))
+        assertEquals(1, json.read("$.a.b.d", Int::class.java))
+        assertEquals(1, json.read("$.a.b.e.f.g", Int::class.java))
 
         // update existing value
         JsonPathUtils.deeplySet(json, JsonPath.compile("$.a.b.c"), 11)
-        MatcherAssert.assertThat(json.read("$.a.b.c", Int::class.java), CoreMatchers.`is`(11))
+        assertEquals(11, json.read("$.a.b.c", Int::class.java))
 
         // check if existing values are not modified or cleared out
-        MatcherAssert.assertThat(json.read("$.a.b.d", Int::class.java), CoreMatchers.`is`(1))
-        MatcherAssert.assertThat(json.read("$.a.b.e.f.g", Int::class.java), CoreMatchers.`is`(1))
-        MatcherAssert.assertThat(
-            json.read("$.a.b.e.f.h", String()::class.java),
-            CoreMatchers.`is`("asdasdas"),
-        )
+        assertEquals(1, json.read("$.a.b.d", Int::class.java))
+        assertEquals(1, json.read("$.a.b.e.f.g", Int::class.java))
+        assertEquals("asdasdas", json.read("$.a.b.e.f.h", String::class.java))
     }
 }
