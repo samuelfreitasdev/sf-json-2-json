@@ -48,6 +48,9 @@ the project does today: when a feature changes or is removed, its entry is rewri
   ([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15)).
 - A trace of what each mapping read and wrote (`trace`), with paths normalized as
   `$['a'][0]['b']`.
+- Java usage: the model classes (`TransformationModel`, `PathMapping`, `SourceTransform`,
+  `LookupTable`) have overloaded constructors without their optional fields, and operators and
+  rules are plain lambdas ([#21](https://github.com/samuelfreitasdev/sf-json-2-json/pull/21)).
 - Kotlin API: `JsonTransformer` (options through `JsonTransformer.builder()`) compiles a spec
   once into a thread-safe `CompiledSpec`, which transforms a `Map`, a `List` or JSON text; it
   also implements the `EntityTransformerApi` port (`transform`, `trace`, `validate`), usable from

@@ -7,7 +7,9 @@ package br.com.sf.json2json.core.transformer.model
  * a table of the spec that translates the value; [additionalTransform] combines it with a constant
  * or another path.
  */
-data class PathMapping(
+data class PathMapping
+@JvmOverloads
+constructor(
     val source: String? = null,
     val target: String,
     val lookupTable: String? = null,
