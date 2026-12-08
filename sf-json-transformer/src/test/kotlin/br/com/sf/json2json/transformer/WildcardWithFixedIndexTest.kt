@@ -22,7 +22,7 @@ class WildcardWithFixedIndexTest {
                     mapOf("name" to "south", "agencies" to agencies("S0", "S1", "S2", "S3")),
                     mapOf("name" to "north", "agencies" to agencies("N0", "N1")),
                     mapOf("name" to "east", "agencies" to emptyList<Any>()),
-                )
+                ),
         )
 
     private val names = PathMapping("$.regions[*].name", "$.out[*].name")

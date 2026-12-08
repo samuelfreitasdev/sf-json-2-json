@@ -95,7 +95,7 @@ Say in the PR when one of these is knowingly bent.
   the entry points, the model, the exceptions and the extension types (`Operator`, `ValueType`,
   `SpecRule`) are public; everything else is `internal`. The
   public API is recorded in `<module>/api/<module>.api`, and `./gradlew build` fails when it
-  changes: if the change is intended, run `./gradlew updateLegacyAbi` and commit the dump.
+  changes: if the change is intended, run `./gradlew updateKotlinAbi` and commit the dump.
 - **Errors** are the library's own exceptions, with messages from the resource bundle.
 - **Tested by default.** Every behaviour change ships with tests; a bug fix starts with a test
   that fails before the fix. Prefer the public API (`JsonTransformer` /

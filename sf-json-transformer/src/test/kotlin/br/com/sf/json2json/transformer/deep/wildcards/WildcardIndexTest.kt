@@ -69,7 +69,11 @@ class WildcardIndexTest : DeepTransformationTest() {
 
         val result =
             transform(
-                PathMapping("$accounts[*].balance", "$.a[*].b", additionalTransform = op("ADD", 10))
+                PathMapping(
+                    "$accounts[*].balance",
+                    "$.a[*].b",
+                    additionalTransform = op("ADD", 10),
+                ),
             )
 
         source.concretePaths("$accounts[*].balance").forEach { path ->

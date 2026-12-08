@@ -128,5 +128,5 @@ Testcontainers.
 |-------------------------------------------------|-----------------------------------------------------------------------|
 | `bootRun` fails to start the database           | Docker is not running, or port 5432 is taken by another PostgreSQL.   |
 | `build` fails on `spotlessKotlinCheck`          | Formatting: run `./gradlew spotlessApply`.                            |
-| `build` fails on `checkLegacyAbi`               | The public API changed: if intended, run `./gradlew updateLegacyAbi` and commit the dump. |
+| `build` fails on `checkKotlinAbi`               | The public API changed: if intended, run `./gradlew updateKotlinAbi` and commit the dump. |
 | The UI shows a blank page at `:8080`            | The client was not bundled: run `./gradlew :sf-webcli:bundle` and restart. |

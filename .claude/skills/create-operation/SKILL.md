@@ -37,7 +37,7 @@ what exists (`Arithmetic` for numbers, the Kotlin stdlib, `java.time`), and ship
 - **Result type and failures** (division by zero, unparsable date…).
 
 A value type that does not exist yet is a new `ValueType` entry with its `label` and predicate;
-`ValueType` is public, so that changes the API dump (`./gradlew updateLegacyAbi`).
+`ValueType` is public, so that changes the API dump (`./gradlew updateKotlinAbi`).
 
 ## 2. Write the tests (they fail first)
 

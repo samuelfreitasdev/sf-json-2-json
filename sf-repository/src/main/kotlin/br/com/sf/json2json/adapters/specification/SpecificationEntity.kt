@@ -19,7 +19,7 @@ data class SpecificationEntity(
     @Column("is_active") val isActive: Boolean = true,
 ) {
     constructor(
-        specification: Specification
+        specification: Specification,
     ) : this(
         name = specification.name,
         specification = specification.specification,

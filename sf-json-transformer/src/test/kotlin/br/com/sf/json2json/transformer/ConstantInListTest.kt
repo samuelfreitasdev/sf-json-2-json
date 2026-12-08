@@ -37,7 +37,7 @@ class ConstantInListTest {
                         "agencies" to listOf(mapOf("code" to "B1", "accounts" to emptyList<Any>())),
                     ),
                     mapOf("name" to "east", "agencies" to emptyList<Any>()),
-                )
+                ),
         )
 
     private val names = PathMapping("$.regions[*].name", "$.out[*].name")

@@ -18,7 +18,8 @@ class EntityTransformerFacadeTest : DeepTransformationTest() {
         val input: Map<String, Any?> = mapper.readValue(deepBank)
         val model =
             TransformationModel(
-                pathMappings = listOf(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].b[*].a[*].id"))
+                pathMappings =
+                    listOf(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].b[*].a[*].id")),
             )
 
         val output = JsonTransformer().transform(input, model)

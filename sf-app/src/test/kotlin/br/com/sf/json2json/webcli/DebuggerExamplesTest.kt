@@ -23,8 +23,8 @@ class DebuggerExamplesTest {
 
     @TestFactory
     fun `every Debugger example gives the result written next to it`(): List<DynamicTest> =
-        mapper.readTree(EXAMPLES).flatMap { group ->
-            group["examples"].map { example ->
+        mapper.readTree(EXAMPLES).toList().flatMap { group ->
+            group["examples"].toList().map { example ->
                 dynamicTest("${group["name"].asString()}: ${example["title"].asString()}") {
                     assertEquals(expectedOf(example), resultOf(example))
                 }
@@ -32,7 +32,7 @@ class DebuggerExamplesTest {
         }
 
     private fun expectedOf(example: JsonNode): Any =
-        example["expected"] ?: example["expectedErrors"].map { it.asString() }
+        example["expected"] ?: example["expectedErrors"].toList().map { it.asString() }
 
     private fun resultOf(example: JsonNode): Any =
         try {

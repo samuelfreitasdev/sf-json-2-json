@@ -74,7 +74,7 @@ internal class LookupTableValidator : SpecRule {
         // Validate table name length
         if (tableName.length > MAX_TABLE_NAME_LENGTH) {
             yield(
-                ValidationError.of(ErrorCode.TABLE_NAME_TOO_LONG, tableName, MAX_TABLE_NAME_LENGTH)
+                ValidationError.of(ErrorCode.TABLE_NAME_TOO_LONG, tableName, MAX_TABLE_NAME_LENGTH),
             )
         }
     }
