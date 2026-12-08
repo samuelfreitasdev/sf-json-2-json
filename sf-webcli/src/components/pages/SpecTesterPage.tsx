@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CircleAlert, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
+import { ChevronDown, CircleAlert, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { MappingTrace, Spec, TransformationModel } from '../../lib/types';
 import { api, ApiError } from '../../lib/api';
@@ -13,7 +13,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '../ui/resizable';
 import { JsonPane } from '../json/JsonPane';
 import { PageHeader } from '../PageHeader';
-import { EXAMPLE_INPUT, EXAMPLE_SPEC } from './debuggerExample';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
+import { DebuggerExample, EXAMPLE_GROUPS } from './debuggerExamples';
 import type { PathHighlight } from '../json/highlight';
 import {
   HighlightMode,
@@ -80,10 +89,10 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
       .catch((error) => toast.error(error.message));
   };
 
-  const loadExample = () => {
+  const loadExample = (example: DebuggerExample) => {
     setSelected('');
-    setSpecJson(pretty(EXAMPLE_SPEC));
-    setInputJson(pretty(EXAMPLE_INPUT));
+    setSpecJson(pretty(example.spec));
+    setInputJson(pretty(example.input));
   };
 
   const run = useCallback(async () => {
@@ -157,10 +166,34 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
             ))}
           </SelectContent>
         </Select>
-        <Button variant="outline" size="sm" onClick={loadExample}>
-          <Sparkles />
-          Example
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm">
+              <Sparkles />
+              Examples
+              <ChevronDown className="opacity-60" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {EXAMPLE_GROUPS.map((group) => (
+              <DropdownMenuSub key={group.name}>
+                <DropdownMenuSubTrigger>{group.name}</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-72">
+                  {group.examples.map((example) => (
+                    <DropdownMenuItem
+                      key={example.title}
+                      className="flex-col items-start gap-0.5"
+                      onSelect={() => loadExample(example)}
+                    >
+                      <span>{example.title}</span>
+                      <span className="text-xs text-muted-foreground">{example.description}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <HighlightModeToggle mode={mode} onChange={setMode} />
         <div className="flex items-center gap-2 px-1">
           <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
@@ -297,7 +330,7 @@ function EmptyOutput({ ready }: { ready: boolean }) {
         <p className="max-w-60 text-xs text-muted-foreground">
           {ready
             ? `Press Run or ${isMac ? '⌘' : 'Ctrl'} + Enter to transform the input.`
-            : 'Write an input and a spec, or load the example.'}
+            : 'Write an input and a spec, or pick one of the examples.'}
         </p>
       </div>
     </div>

@@ -38,7 +38,11 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 Input, spec and output side by side, in resizable panes. Nothing is saved: it is a place to try
 a draft.
 
-- **Start from a saved spec** with the selector, or load the **Example** (the one in the README).
+- **Start from a saved spec** with the selector, or from one of the **Examples**: one or two
+  ready-made input and spec pairs per topic (getting started, paths, arrays and wildcards,
+  constants, lookup tables, missing values and `null`, text, numbers, boolean, dates, and
+  errors), each a working case of what the [spec reference](spec-reference.md) and
+  [operations](operations.md) describe.
 - **Run** (`⌘↵` / `Ctrl+Enter`), or turn on **Auto-run** to run as you type. The output header
   shows the status and the time; a failure shows the error title and detail instead of the
   output.

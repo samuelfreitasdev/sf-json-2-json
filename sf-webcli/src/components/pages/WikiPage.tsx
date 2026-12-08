@@ -151,8 +151,10 @@ export function WikiPage() {
             <CardContent className="space-y-4">
               <p>
                 The Debugger runs the spec in its editor on the server, with the same engine that
-                runs saved specs, and nothing is saved. Load a saved spec or the example, change the
-                spec or the input, and run again.
+                runs saved specs, and nothing is saved. Load a saved spec or one of the{' '}
+                <strong>Examples</strong> (one or two per topic: paths, wildcards, constants, lookups,
+                missing values, each family of operations and errors), change the spec or the input,
+                and run again.
               </p>
               <p>
                 To see what a mapping does, turn on <strong>Highlight</strong> in the toolbar:

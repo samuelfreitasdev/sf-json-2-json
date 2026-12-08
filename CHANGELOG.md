@@ -81,6 +81,9 @@ the project does today: when a feature changes or is removed, its entry is rewri
   output side by side: a JSON editor with highlighting, folding and inline errors, runs on
   Cmd/Ctrl+Enter or while typing, and highlights what the mapping under the mouse read and wrote.
   Light and dark themes. Built by Gradle and served by `sf-app` at `http://localhost:8080`.
+- Debugger examples: one or two ready-made input and spec pairs per topic (paths, wildcards,
+  constants, lookup tables, missing values, text, numbers, boolean, dates and errors), loaded
+  from the **Examples** menu ([#20](https://github.com/samuelfreitasdev/sf-json-2-json/pull/20)).
 
 **Project**
 
