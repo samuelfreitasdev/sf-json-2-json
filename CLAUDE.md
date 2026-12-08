@@ -168,8 +168,9 @@ Say in the PR when one of these is knowingly bent.
 - `./gradlew publishToMavenLocal` works for `-SNAPSHOT` versions; a release version needs a
   signing key, as Maven Central requires.
 - The `Publish` workflow publishes on a `v*.*.*` tag (or by hand) and checks the tag matches
-  `version`. **It is skipped while the repository is private**, which it stays until the library
-  is stable; it also needs the Central and signing secrets listed in the workflow.
+  `version`. It needs the Central and signing secrets listed in the workflow, and the group must
+  be a namespace verified in the Central Portal account those secrets belong to. The repository
+  is public; the job is skipped only if it is made private again.
 - **Hotfix:** branch `hotfix/x.y.z` from `main`, fix with a test, merge into `main`, tag, then
   merge back into `develop`.
 

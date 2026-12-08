@@ -1,12 +1,13 @@
 # Kotlin library
 
 `sf-json-transformer` is the transformation engine; it brings `sf-core` (the spec model), Jackson 2
-and Jayway JsonPath with it. Everything outside the entry points, the model and the exceptions is
-`internal`.
+and Jayway JsonPath with it. Its public API (the entry points, the options, the extension types and
+the errors) is in package `br.com.sf.json2json.transformer`; everything under
+`…transformer.internal` is `internal`. It works from Kotlin and Java alike.
 
 ## Installation
 
-The artifacts are ready for Maven Central but will only be published once the library is stable.
+The artifacts are ready for Maven Central and will be published with the first release, 1.0.0.
 Until then, install them in your local Maven repository (JDK 21+):
 
 ```bash
@@ -40,6 +41,25 @@ spec.transform("""{ "order": { "id": "ORD-2" } }""")     // {invoice={number=ORD
 `JsonTransformer` also implements the `EntityTransformerApi` port from `sf-core`
 (`transform(input, model)`, `trace`, `validate`), which compiles the spec on each call. Both
 classes are thread-safe.
+
+### From Java
+
+```java
+CompiledSpec spec = new JsonTransformer().compile(specJson);
+Map<String, Object> output = spec.transform(inputJson);
+
+JsonTransformer custom =
+        JsonTransformer.builder()
+                .nullValuePolicy(NullValuePolicy.OMIT)
+                .operator(Operator.unary("UPPER", ValueType.TEXT, v -> ((String) v).toUpperCase()))
+                .build();
+TransformationModel model =
+        new TransformationModel(List.of(), List.of(new PathMapping("$.order.id", "$.invoice.number")));
+```
+
+The model classes have constructors without their optional fields (`new PathMapping(source,
+target)`, `new SourceTransform("NOT")`), and Kotlin properties read as getters
+(`error.getErrors()`, `error.getCode()`).
 
 ## Options
 

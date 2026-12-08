@@ -5,6 +5,7 @@ public abstract interface class br/com/sf/json2json/core/transformer/api/EntityT
 }
 
 public final class br/com/sf/json2json/core/transformer/model/LookupTable {
+	public fun <init> (Ljava/lang/String;)V
 	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -32,6 +33,9 @@ public final class br/com/sf/json2json/core/transformer/model/MappingTrace {
 }
 
 public final class br/com/sf/json2json/core/transformer/model/PathMapping {
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lbr/com/sf/json2json/core/transformer/model/SourceTransform;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lbr/com/sf/json2json/core/transformer/model/SourceTransform;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -51,6 +55,8 @@ public final class br/com/sf/json2json/core/transformer/model/PathMapping {
 
 public final class br/com/sf/json2json/core/transformer/model/SourceTransform {
 	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -97,6 +103,7 @@ public final class br/com/sf/json2json/core/transformer/model/TracedWrite {
 
 public final class br/com/sf/json2json/core/transformer/model/TransformationModel {
 	public fun <init> ()V
+	public fun <init> (Ljava/util/List;)V
 	public fun <init> (Ljava/util/List;Ljava/util/List;)V
 	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/List;

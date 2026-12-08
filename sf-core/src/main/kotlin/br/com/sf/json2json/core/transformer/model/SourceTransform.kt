@@ -8,7 +8,9 @@ package br.com.sf.json2json.core.transformer.model
  * take no operand. [operator] is the name of an operator the transformer knows, such as `ADD` or
  * `TO_ISO8601`; an unknown name fails the spec's validation.
  */
-data class SourceTransform(
+data class SourceTransform
+@JvmOverloads
+constructor(
     val operator: String? = null,
     val sourcePath: String? = null,
     val constantSourceValue: Any? = null,

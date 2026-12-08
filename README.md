@@ -83,8 +83,8 @@ Output:
 
 ### The library
 
-Not on Maven Central yet: it will be published once it is stable. Until then, install it in your
-local Maven repository (JDK 21+):
+Not on Maven Central yet: the first release, 1.0.0, is being prepared. Until then, install it in
+your local Maven repository (JDK 21+):
 
 ```bash
 git clone https://github.com/samuelfreitasdev/sf-json-2-json.git
