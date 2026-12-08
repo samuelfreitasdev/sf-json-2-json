@@ -17,7 +17,13 @@ concurrency:
 
 jobs:
   build:
-    name: Build and test
+    # JDK 21 is the minimum the library supports (and the required check keeps its name);
+    # JDK 25, the current LTS, is what the Docker image runs.
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ["21", "25"]
+    name: ${{ matrix.java == '21' && 'Build and test' || format('Build and test (JDK {0})', matrix.java) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -29,7 +35,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: ${{ matrix.java }}
 
       - uses: gradle/actions/setup-gradle@v6
 
@@ -40,6 +46,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-reports
+          name: test-reports-jdk${{ matrix.java }}
           path: "**/build/reports/tests/"
           retention-days: 7

@@ -64,6 +64,7 @@ the project does today: when a feature changes or is removed, its entry is rewri
   type-checked like the built-in ones, and `.rule(...)` adds `SpecRule`s that run after the
   built-in rules, reporting with `RULE_FAILED`
   ([#17](https://github.com/samuelfreitasdev/sf-json-2-json/pull/17)).
+- Runs on Java 21 or newer: compiled for Java 21 and tested on 21 and 25.
 - Packaged for Maven Central under `br.com.samuelfreitas.json2json`, version `1.0.0-SNAPSHOT`: sources
   and javadoc jars (KDoc rendered by Dokka), signed artifacts and a POM that lists only the
   Kotlin stdlib, Jackson 2, JsonPath and kotlin-logging. A `Publish` workflow releases on a
@@ -98,4 +99,4 @@ the project does today: when a feature changes or is removed, its entry is rewri
 - `make up` builds the app in Docker and runs it with PostgreSQL, with nothing else installed;
   the `Makefile` also sets up, builds and runs the project from the sources.
 - Apache License 2.0, contributing guide, code of conduct, security policy, issue and pull
-  request templates; git flow with **CI** (`./gradlew build` on JDK 21) and **PR rules** checks.
+  request templates; git flow with **CI** (`./gradlew build` on JDK 21 and 25) and **PR rules** checks.
