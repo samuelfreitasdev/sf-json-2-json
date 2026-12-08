@@ -150,6 +150,7 @@ Say in the PR when one of these is knowingly bent.
 | `main` – released code, one tag per release   | —            | —                    |
 | `develop` – integration of the next release   | `main`       | —                    |
 | `feature/*`, `fix/*`, `test/*`, `docs/*`, `refactor/*`, `build/*`, `ci/*`, `chore/*`, `perf/*`, `style/*` | `develop` | `develop` |
+| `dependabot/*` – weekly dependency updates (`.github/dependabot.yml`) | `develop` | `develop` |
 | `release/x.y.z`                               | `develop`    | `main`, then `develop` |
 | `hotfix/x.y.z`                                | `main`       | `main`, then `develop` |
 
