@@ -7,6 +7,10 @@
 # Node.js for the web client. Tests are left out: they start PostgreSQL with Testcontainers, which
 # needs Docker inside the build (`make test` runs them on the host).
 FROM eclipse-temurin:25-jdk AS build
+# Node.js 26 needs libatomic, which the JDK image leaves out.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libatomic1 \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
 COPY . .
 RUN --mount=type=cache,target=/root/.gradle \
