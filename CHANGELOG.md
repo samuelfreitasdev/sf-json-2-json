@@ -95,5 +95,7 @@ the project does today: when a feature changes or is removed, its entry is rewri
   ([#1](https://github.com/samuelfreitasdev/sf-json-2-json/pull/1)).
 - Tests: whole-spec scenarios, transformations over five or more levels of nesting, the
   `sf-core` model, the API and the repository adapter against PostgreSQL (Testcontainers).
+- `make up` builds the app in Docker and runs it with PostgreSQL, with nothing else installed;
+  the `Makefile` also sets up, builds and runs the project from the sources.
 - Apache License 2.0, contributing guide, code of conduct, security policy, issue and pull
   request templates; git flow with **CI** (`./gradlew build` on JDK 21) and **PR rules** checks.

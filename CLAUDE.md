@@ -46,7 +46,13 @@ locally). Always use the wrapper.
 ./gradlew spotlessApply                           # format (ktfmt kotlinlang style)
 docker compose up -d                              # PostgreSQL on :5432 (db sf-json-2-json)
 ./gradlew :sf-app:bootRun                         # run the API (also starts compose via spring-boot-docker-compose)
+make up                                           # app + PostgreSQL in Docker, no JDK needed (`make` lists targets)
 ```
+
+The `Makefile` wraps these commands; keep it in step with them. The `Dockerfile` builds the app
+without tests (Testcontainers needs Docker inside the build). In `compose.yaml` the `app` service
+has the `app` profile, so `bootRun`'s compose support starts only `db`; never put the app in the
+default profile, or `bootRun` starts a second app on :8080.
 
 DB settings live in `gradle.properties` (`db.*`, `flyway.*`) and are injected into
 `sf-app/src/main/resources/application.yml` via `@token@` replacement in `processResources`.
