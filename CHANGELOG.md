@@ -64,7 +64,7 @@ the project does today: when a feature changes or is removed, its entry is rewri
   type-checked like the built-in ones, and `.rule(...)` adds `SpecRule`s that run after the
   built-in rules, reporting with `RULE_FAILED`
   ([#17](https://github.com/samuelfreitasdev/sf-json-2-json/pull/17)).
-- Packaged for Maven Central under `io.github.samuelfreitasdev`, version `1.0.0-SNAPSHOT`: sources
+- Packaged for Maven Central under `br.com.samuelfreitas.json2json`, version `1.0.0-SNAPSHOT`: sources
   and javadoc jars (KDoc rendered by Dokka), signed artifacts and a POM that lists only the
   Kotlin stdlib, Jackson 2, JsonPath and kotlin-logging. A `Publish` workflow releases on a
   `vx.y.z` tag once the repository is public.

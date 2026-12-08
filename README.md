@@ -94,7 +94,7 @@ cd sf-json-2-json
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("io.github.samuelfreitasdev:sf-json-transformer:1.0.0-SNAPSHOT") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:1.0.0-SNAPSHOT") }
 ```
 
 ```kotlin
