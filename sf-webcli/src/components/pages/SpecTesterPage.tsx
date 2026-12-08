@@ -10,6 +10,7 @@ import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { useDefaultLayout } from 'react-resizable-panels';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '../ui/resizable';
 import { JsonPane } from '../json/JsonPane';
 import { PageHeader } from '../PageHeader';
@@ -57,6 +58,8 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
   const [ranWith, setRanWith] = useState('');
   const [running, setRunning] = useState(false);
   const wide = useMediaQuery('(min-width: 1024px)');
+  // Pane sizes are kept per orientation, across visits.
+  const layout = useDefaultLayout({ id: wide ? 'debugger.row' : 'debugger.column' });
 
   const spec = specJson.trim() ? parseJson(specJson) : null;
   const input = inputJson.trim() ? parseJson(inputJson) : null;
@@ -213,11 +216,11 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
       <div className="min-h-0 flex-1 p-3 pt-0">
         <ResizablePanelGroup
           key={wide ? 'row' : 'column'}
-          direction={wide ? 'horizontal' : 'vertical'}
-          autoSaveId={wide ? 'debugger.row' : 'debugger.column'}
+          orientation={wide ? 'horizontal' : 'vertical'}
+          {...layout}
           className="overflow-hidden rounded-xl border bg-card shadow-sm"
         >
-          <ResizablePanel defaultSize={30} minSize={15}>
+          <ResizablePanel defaultSize="30%" id="input" minSize="15%">
             <JsonPane
               badge={<Step n={1} />}
               title="Input"
@@ -229,7 +232,7 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
             />
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={36} minSize={15}>
+          <ResizablePanel defaultSize="36%" id="spec" minSize="15%">
             <JsonPane
               badge={<Step n={2} />}
               title="Spec"
@@ -243,7 +246,7 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
             />
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={34} minSize={15}>
+          <ResizablePanel defaultSize="34%" id="output" minSize="15%">
             <OutputPane
               result={result}
               running={running}

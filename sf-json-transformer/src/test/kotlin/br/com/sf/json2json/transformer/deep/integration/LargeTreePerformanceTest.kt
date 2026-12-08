@@ -45,13 +45,13 @@ class LargeTreePerformanceTest : DeepTransformationTest() {
                                                         "accounts" to
                                                             level(accounts) {
                                                                 mapOf("id" to "acc-${n++}")
-                                                            }
+                                                            },
                                                     )
-                                                }
+                                                },
                                         )
-                                    }
+                                    },
                             )
-                        }
+                        },
                 )
             }
         return mapOf("bank" to mapOf("regions" to tree))

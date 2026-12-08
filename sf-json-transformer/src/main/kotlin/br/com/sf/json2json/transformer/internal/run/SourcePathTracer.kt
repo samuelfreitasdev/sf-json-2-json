@@ -25,7 +25,7 @@ internal class SourcePathTracer {
         JsonPath.using(
                 jsonContext
                     .configuration()
-                    .addOptions(Option.AS_PATH_LIST, Option.SUPPRESS_EXCEPTIONS)
+                    .addOptions(Option.AS_PATH_LIST, Option.SUPPRESS_EXCEPTIONS),
             )
             .parse(jsonContext.json<Any>())
 

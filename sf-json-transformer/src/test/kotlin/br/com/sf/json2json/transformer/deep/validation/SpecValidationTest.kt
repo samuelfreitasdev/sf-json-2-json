@@ -33,7 +33,7 @@ class SpecValidationTest : DeepTransformationTest() {
                     "$ACCOUNTS.balance",
                     "$.x[*]",
                     additionalTransform = op("ADD", constant = 1, sourcePath = feePath),
-                )
+                ),
             )
         }
     }
@@ -46,7 +46,7 @@ class SpecValidationTest : DeepTransformationTest() {
                     "$ACCOUNTS.balance",
                     "$.x[*]",
                     additionalTransform = SourceTransform(sourcePath = feePath),
-                )
+                ),
             )
         }
     }

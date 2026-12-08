@@ -59,7 +59,7 @@ base a pull request on another open one: wait for it to be merged, then branch a
   existing seams (see [Extending the engine](#extending-the-engine)).
 - **A deliberate public API.** In `sf-json-transformer`, only the types in
   `br.com.sf.json2json.transformer` are public; everything under `…transformer.internal` is
-  `internal`. When you change the public API on purpose, run `./gradlew updateLegacyAbi` and
+  `internal`. When you change the public API on purpose, run `./gradlew updateKotlinAbi` and
   commit the updated `api/*.api` dump.
 
 New spec scenarios are especially welcome: add a JSON file with `description`, `input`, `spec`

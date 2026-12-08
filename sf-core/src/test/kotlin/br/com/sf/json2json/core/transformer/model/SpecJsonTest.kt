@@ -40,7 +40,7 @@ class SpecJsonTest {
                             tableName = "codes",
                             tableData =
                                 mapOf("A" to 10, "B" to true, "C" to mapOf("label" to "gold")),
-                        )
+                        ),
                     ),
                 pathMappings =
                     listOf(
@@ -86,7 +86,7 @@ class SpecJsonTest {
                             "$.state",
                             "statuses",
                             SourceTransform("RHS_STRING_CONCAT", constantSourceValue = "!"),
-                        )
+                        ),
                     ),
             )
 

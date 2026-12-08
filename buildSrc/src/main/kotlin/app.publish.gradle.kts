@@ -17,13 +17,12 @@ plugins {
     id("com.vanniktech.maven.publish")
 }
 
-// The public API is recorded in api/<module>.api; `check` fails when it changes without an update.
+// The public API is recorded in api/<module>.api; `check` runs `checkKotlinAbi`, which fails when
+// it changes without an update.
 kotlin {
     @OptIn(ExperimentalAbiValidation::class)
-    abiValidation { enabled.set(true) }
+    abiValidation()
 }
-
-tasks.named("check") { dependsOn("checkLegacyAbi") }
 
 mavenPublishing {
     publishToMavenCentral()

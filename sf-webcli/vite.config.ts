@@ -2,7 +2,7 @@
   import { defineConfig } from 'vite';
   import react from '@vitejs/plugin-react-swc';
   import tailwindcss from '@tailwindcss/vite';
-  import path from 'path';
+  import { fileURLToPath } from 'node:url';
 
   export default defineConfig({
     plugins: [react(), tailwindcss()],
@@ -10,7 +10,6 @@
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
       alias: {
         'sonner@2.0.3': 'sonner',
-        'react-resizable-panels@2.1.7': 'react-resizable-panels',
         'next-themes@0.4.6': 'next-themes',
         'lucide-react@0.487.0': 'lucide-react',
         'class-variance-authority@0.7.1': 'class-variance-authority',
@@ -25,7 +24,7 @@
         '@radix-ui/react-dropdown-menu@2.1.6': '@radix-ui/react-dropdown-menu',
         '@radix-ui/react-dialog@1.1.6': '@radix-ui/react-dialog',
         '@radix-ui/react-alert-dialog@1.1.6': '@radix-ui/react-alert-dialog',
-        '@': path.resolve(__dirname, './src'),
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
     build: {

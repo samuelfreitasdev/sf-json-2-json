@@ -42,7 +42,7 @@ internal class PathMappingValidator : MappingRule {
                     targetWildcards,
                     source,
                     srcWildcards,
-                )
+                ),
             )
         }
 
@@ -58,7 +58,7 @@ internal class PathMappingValidator : MappingRule {
                     isSrcArrayWildCard,
                     target,
                     isTargetArrayWildCard,
-                )
+                ),
             )
         }
 
@@ -79,8 +79,10 @@ internal class PathMappingValidator : MappingRule {
             listOf(ValidationError.of(ErrorCode.INVALID_PATH, path, e.message))
         }
 
-    private fun isIndefinite(path: String): Boolean =
-        runCatching { !JsonPath.compile(path).isDefinite }.getOrDefault(false)
+    private fun isIndefinite(path: String): Boolean = runCatching {
+        !JsonPath.compile(path).isDefinite
+    }
+        .getOrDefault(false)
 
     private fun countWildcards(path: String): Int =
         WILDCARD.findAll(path.replace("\\s".toRegex(), "")).count()

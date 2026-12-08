@@ -75,7 +75,7 @@ class WildcardFlatteningTest : DeepTransformationTest() {
     fun `leaves no empty objects behind for empty arrays in the middle of the tree`() {
         // pinned by scripts/generate_deep_bank.py
         assertTrue(
-            source.list("$.bank.regions[0].countries[1].cities[0].branches[0].accounts").isEmpty()
+            source.list("$.bank.regions[0].countries[1].cities[0].branches[0].accounts").isEmpty(),
         )
         assertTrue(source.list("$.bank.regions[1].countries[0].cities[0].branches").isEmpty())
 

@@ -26,13 +26,12 @@ class DepthSweepTest {
         PathMapping(null, target, additionalTransform = SourceTransform(constantSourceValue = "X"))
 
     @TestFactory
-    fun `copies every element of every level to the same place`() =
-        depths.map { depth ->
-            dynamicTest("depth $depth") {
-                val data = NestedLists.full(depth)
-                assertEquals(mapOf("out" to data), transform(data, NestedLists.copyIds(depth)))
-            }
+    fun `copies every element of every level to the same place`() = depths.map { depth ->
+        dynamicTest("depth $depth") {
+            val data = NestedLists.full(depth)
+            assertEquals(mapOf("out" to data), transform(data, NestedLists.copyIds(depth)))
         }
+    }
 
     @TestFactory
     fun `fills every leaf with a constant, before or after the mappings that build the tree`() =

@@ -94,7 +94,7 @@ class JsonTransformerTest {
                     listOf(
                         PathMapping("$.name", "$.customer"),
                         PathMapping("$.id", "$.customer.ids.first"),
-                    )
+                    ),
             )
 
         assertThrows<TransformationException> {
@@ -134,7 +134,7 @@ class JsonTransformerTest {
                             "$.out[*].flag",
                             additionalTransform = SourceTransform(constantSourceValue = true),
                         ),
-                    )
+                    ),
             )
 
         val output = transformer.transform(input, model)
@@ -147,7 +147,7 @@ class JsonTransformerTest {
     fun `runs a compiled spec on several inputs`() {
         val spec =
             transformer.compile(
-                TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b")))
+                TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b"))),
             )
 
         assertEquals(mapOf("b" to 1), spec.transform(mapOf("a" to 1)))

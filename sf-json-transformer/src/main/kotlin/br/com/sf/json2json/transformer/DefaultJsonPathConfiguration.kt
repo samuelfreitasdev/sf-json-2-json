@@ -41,7 +41,7 @@ object DefaultJsonPathConfiguration {
                     .enable(KotlinFeature.NullIsSameAsDefault)
                     .enable(KotlinFeature.NullToEmptyMap)
                     .enable(KotlinFeature.NullToEmptyCollection)
-                    .build()
+                    .build(),
             )
             .registerModule(JavaTimeModule())
             .setDateFormat(StdDateFormat()) // ISO8601DateFormat is deprecated

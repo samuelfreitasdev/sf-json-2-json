@@ -20,7 +20,7 @@ class DateOperationTest : DeepTransformationTest() {
                     "$ACCOUNTS.openedAt",
                     "$.epochs[*]",
                     additionalTransform = op("TO_EPOCHMILLIS"),
-                )
+                ),
             )
 
         val expected =
@@ -36,7 +36,7 @@ class DateOperationTest : DeepTransformationTest() {
                     "$ACCOUNTS.openedAt",
                     "$.epochs[*]",
                     additionalTransform = op("TO_EPOCHMILLIS"),
-                )
+                ),
             )
         val result =
             transform(
