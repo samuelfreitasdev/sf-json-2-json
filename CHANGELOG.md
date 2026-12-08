@@ -67,7 +67,7 @@ the project does today: when a feature changes or is removed, its entry is rewri
 - Runs on Java 21 or newer: compiled for Java 21 and tested on 21 and 25.
 - Packaged for Maven Central under `br.com.samuelfreitas.json2json`, version `1.0.0-SNAPSHOT`: sources
   and javadoc jars (KDoc rendered by Dokka), signed artifacts and a POM that lists only the
-  Kotlin stdlib, Jackson 2, JsonPath and kotlin-logging. A `Publish` workflow releases on a
+  Kotlin stdlib, Jackson 3, JsonPath and kotlin-logging. A `Publish` workflow releases on a
   `vx.y.z` tag once the repository is public.
 
 **Service** (`sf-app`)

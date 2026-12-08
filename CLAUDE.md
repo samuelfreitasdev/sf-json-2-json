@@ -21,7 +21,7 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 | `buildSrc`            | Convention plugins: `app.base` (Kotlin JVM, Spotless/ktfmt, JUnit Platform) and `app.publish` (Maven Central). Modules declare coroutines, logging and reflection themselves, so the library's POM only lists what it uses.                |
 | `sf-core`             | Published with the library: the transformation model (`TransformationModel`, `PathMapping`, `SourceTransform`, `LookupTable`, trace types) and the `EntityTransformerApi` port. |
 | `sf-domain`           | The app's domain, not published: `Specification`, `SpecificationSummary`, the `SpecificationPort` port and its exceptions. |
-| `sf-json-transformer` | The JSONPath transformation engine (implements `EntityTransformerApi`). Uses Jackson **2.x** because JsonPath's `JacksonJsonProvider`/`JacksonMappingProvider` require it. |
+| `sf-json-transformer` | The JSONPath transformation engine (implements `EntityTransformerApi`). Uses Jackson 3 through JsonPath's `Jackson3JsonProvider`/`Jackson3MappingProvider`. |
 | `sf-repository`       | R2DBC adapter for `SpecificationPort` + Flyway migrations (`src/main/resources/db/migration`).        |
 | `sf-app`              | Spring Boot 4 WebFlux app: `SpecificationController` (`/api/specification`), uses Jackson **3.x** (`tools.jackson`). |
 | `sf-webcli`           | Vite + React + TypeScript UI, built by Gradle (Node downloaded by the node plugin) and served by `sf-app`. |
@@ -74,8 +74,8 @@ Kotlin files, so formatting is not something to remember by hand.
 - Hexagonal style: the storage port in `sf-domain` (`domain/ports`), its adapter in `sf-repository`;
   the transformer port in `sf-core`, implemented by `sf-json-transformer`.
 - App layer uses coroutines (`suspend` controller/service/port methods).
-- Two Jackson major versions coexist on purpose: **2.x** in `sf-json-transformer` (JsonPath),
-  **3.x** in `sf-app`. Don't "unify" them without replacing JsonPath's Jackson providers.
+- One Jackson major version, **3.x** (`tools.jackson`), in the library and the app. Only
+  `jackson-annotations` keeps the `com.fasterxml.jackson.annotation` package, as Jackson 3 does.
 - Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there.
 - Language: everything in the repository and on GitHub is in **English**: code, comments, KDoc,
   tests, documentation, `CLAUDE.md`, `CHANGELOG.md`, commit messages, and PR titles and

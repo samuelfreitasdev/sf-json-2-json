@@ -7,7 +7,7 @@ public final class br/com/sf/json2json/transformer/CompiledSpec {
 public final class br/com/sf/json2json/transformer/DefaultJsonPathConfiguration {
 	public static final field INSTANCE Lbr/com/sf/json2json/transformer/DefaultJsonPathConfiguration;
 	public final fun configurationDefault ()Lcom/jayway/jsonpath/Configuration;
-	public final fun objectMapperDefault ()Lcom/fasterxml/jackson/databind/ObjectMapper;
+	public final fun objectMapperDefault ()Ltools/jackson/databind/ObjectMapper;
 }
 
 public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
