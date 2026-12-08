@@ -13,7 +13,7 @@ jsonpath = "3.0.0"
 
 jackson = "3.3.0"
 jackson2 = "2.23.0"
-flyway = "11.20.0"
+flyway = "11.20.3"
 postgres = "42.7.15"
 sfl4j = "2.0.20"
 gradle-node = "7.1.0"
