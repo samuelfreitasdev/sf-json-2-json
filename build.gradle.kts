@@ -19,7 +19,7 @@ repositories {
 spotless {
     format("misc") {
         target("**/.gitignore")
-        targetExclude("**/node_modules/**", "**/.gradle/**", "**/build/**")
+        targetExclude("**/node_modules/**", "**/.gradle/**", "**/build/**", "**/dist/**")
         leadingSpacesToTabs()
         trimTrailingWhitespace()
         endWithNewline()

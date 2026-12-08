@@ -6,8 +6,6 @@ plugins {
     alias(libs.plugins.spring.dependency)
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.git.properties)
-//    alias(libs.plugins.jib)
-//    alias(libs.plugins.graalvm)
 }
 
 dependencies {
@@ -22,14 +20,13 @@ dependencies {
     implementation(libs.bundles.spring.data)
     implementation(libs.springdoc.openapi)
 
-    implementation(platform(libs.jackson.bom))
+    // Versions come from Spring Boot's dependency management, like every other app library.
     implementation(libs.bundles.jackson)
 
     annotationProcessor(libs.spring.annotations)
     developmentOnly(libs.spring.compose)
     developmentOnly(libs.spring.devtools)
 
-    runtimeOnly(libs.slf4j)
     runtimeOnly(libs.pg.r2dbc)
     runtimeOnly(libs.pg.jdbc)
 
@@ -64,10 +61,6 @@ tasks {
         }
     }
 }
-
-//graalvmNative {
-//    toolchainDetection.set(true)
-//}
 
 configure<GitPropertiesPluginExtension> {
     dotGitDirectory.set(file("${project.rootDir}/.git"))

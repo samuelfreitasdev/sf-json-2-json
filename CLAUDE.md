@@ -76,7 +76,10 @@ Kotlin files, so formatting is not something to remember by hand.
 - App layer uses coroutines (`suspend` controller/service/port methods).
 - Two Jackson major versions coexist on purpose: **2.x** in `sf-json-transformer` (JsonPath),
   **3.x** in `sf-app`. Don't "unify" them without replacing JsonPath's Jackson providers.
-- Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there.
+- Dependency versions are centralized in `gradle/libs.versions.toml`; add new libs there. In
+  `sf-app`, Spring Boot's dependency management sets the versions it knows (Jackson included), so
+  a version in the catalog does not win there; the published modules use the catalog's. The
+  Flyway Gradle plugin follows the Flyway that Boot manages.
 - Language: everything in the repository and on GitHub is in **English**: code, comments, KDoc,
   tests, documentation, `CLAUDE.md`, `CHANGELOG.md`, commit messages, and PR titles and
   descriptions.
