@@ -42,6 +42,10 @@ enum class ErrorCode {
     DUPLICATE_TABLE_NAME,
     /** A mapping names a lookup table the spec does not define. */
     UNKNOWN_LOOKUP_TABLE,
+    /** A pre- or post-processor name no processor has. */
+    UNKNOWN_PROCESSOR,
+    /** A processor's check refused the args of a step. */
+    INVALID_PROCESSOR_ARGS,
     /**
      * A rule added with `JsonTransformer.Builder.rule` rejected the spec; it writes the
      * description.
@@ -58,6 +62,8 @@ enum class ErrorCode {
     WRONG_VALUE_TYPE,
     /** An operator failed on its values, such as a division by zero. */
     OPERATION_FAILED,
+    /** A processor rejected its document, or returned something other than a document. */
+    PROCESSOR_FAILED,
     /** The target is below a value, or is an index into an object. */
     TARGET_NOT_WRITABLE,
     /** The target to write does not point to a single place. */

@@ -65,7 +65,8 @@ flowchart TD
     A["spec: TransformationModel<br/>(or JSON text, parsed into one)"] --> V{"compile: every rule<br/>paths · operators · lookup tables · added rules"}
     V -- "errors" --> X1["SpecValidationException<br/>(every error at once)"]
     V -- "valid" --> S["CompiledSpec<br/>each mapping's kind decided once,<br/>list fills moved last"]
-    I["input: Map, List or JSON text<br/>(copied or parsed)"] --> R
+    I["input: Map, List or JSON text<br/>(copied or parsed)"] --> P["preProcessors, in order"]
+    P --> R
     S --> R["SpecRunner: start an empty output {}"]
     R --> K{"next mapping's kind?"}
     K -- "SINGLE" --> M["execute the mapping"]
@@ -74,9 +75,14 @@ flowchart TD
     K -- "LIST_FILL" --> F["write the constant into every element<br/>the earlier mappings put in the output"]
     M -- "next mapping" --> K
     F -- "next mapping" --> K
-    K -- "none left" --> O["output Map"]
+    K -- "none left" --> Q["postProcessors, in order"]
+    Q --> O["output Map"]
 ```
 
+- The pre-processors change the copied input before any mapping reads it, and the
+  post-processors change the output after the last mapping. Each is a `Processor` found by name
+  in `ProcessorRegistry` (the built-in ones plus those added with
+  `JsonTransformer.builder().processor(...)`), chained by `ProcessorChain`.
 - `JsonTransformer.compile()` validates the spec once; the `CompiledSpec` it returns is applied
   to any number of inputs (`transform()` / `trace()`), from any thread.
 - Each mapping gets its kind when the spec is compiled (`CompiledMapping`):
@@ -219,7 +225,8 @@ and reported together, in that order, so one round trip shows everything wrong w
 With tracing on, the executor records each write with the input paths it came from
 (`SourcePathTracer` reads them with `AS_PATH_LIST`, or the paths inside a function such as
 `$.sum(...)`). The result is a `MappingTrace` per mapping, which the Debugger uses to highlight
-the input and output.
+the input and output. With pre-processors, the trace also carries the input they returned, as
+the input paths point into it.
 
 ## Where to look
 
@@ -234,4 +241,5 @@ the input and output.
 | Wildcard expansion                   | `internal/path/PathManipulationService`                   |
 | Writing paths                        | `internal/path/JsonPathUtils.deeplySet`                   |
 | Operations                           | `Operator`, `ValueType`, `internal/operator`              |
+| Pre- and post-processors             | `Processor`, `internal/processor`                         |
 | Errors and messages                  | `ErrorCode`, `jsonpath_transformer_resource_bundle.properties` |

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import br.com.sf.json2json.core.transformer.model.PathMapping;
 import br.com.sf.json2json.core.transformer.model.Operation;
+import br.com.sf.json2json.core.transformer.model.ProcessorCall;
 import br.com.sf.json2json.core.transformer.model.TransformationModel;
 import java.util.List;
 import java.util.Map;
@@ -78,5 +79,25 @@ class JavaUsageTest {
                         SpecValidationException.class, () -> new JsonTransformer().compile(invalid));
 
         assertEquals(ErrorCode.UNKNOWN_OPERATOR, error.getErrors().get(0).getCode());
+    }
+
+    @Test
+    void addsAProcessorWithALambdaAndNamesItInTheSpec() {
+        JsonTransformer transformer =
+                JsonTransformer.builder()
+                        .processor(
+                                Processor.of(
+                                        "WRAP",
+                                        args -> args.containsKey("key") ? null : "needs a key",
+                                        (document, args) -> Map.of((String) args.get("key"), document)))
+                        .build();
+        TransformationModel model =
+                new TransformationModel(
+                        List.of(),
+                        List.of(new PathMapping("$.body.id", "$.id")),
+                        List.of(new ProcessorCall("WRAP", Map.of("key", "body"))),
+                        List.of(new ProcessorCall("REMOVE_NULLS")));
+
+        assertEquals(Map.of("id", 7), transformer.compile(model).transform(Map.of("id", 7)));
     }
 }

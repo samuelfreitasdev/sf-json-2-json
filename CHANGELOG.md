@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Pre- and post-processors: a spec's `preProcessors` change the whole input before the mappings
+  read it, and its `postProcessors` change the output after they write it. Built in: `UNWRAP`
+  (the value at a path becomes the document), `REMOVE` (delete what paths match) and
+  `REMOVE_NULLS`. An application adds its own with `JsonTransformer.builder().processor(...)`
+  and the new `Processor` type. Unknown processors and refused `args` are validation errors
+  (`UNKNOWN_PROCESSOR`, `INVALID_PROCESSOR_ARGS`), and a failing processor fails the
+  transformation (`PROCESSOR_FAILED`). The trace returns the pre-processed input, and the
+  Debugger shows it in a **Processed** view, where the highlights point
+  ([#63](https://github.com/samuelfreitasdev/sf-json-2-json/pull/63)).
+
 ### Changed
 
 - **Breaking:** operators have the names used elsewhere (SQL, Excel, MongoDB, JavaScript), and

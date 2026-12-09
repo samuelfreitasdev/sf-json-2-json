@@ -18,7 +18,7 @@ optionally through a lookup table or an operation. Each new format needs only a 
 Around the library, a Spring Boot service stores versioned specs in PostgreSQL, and a web UI lets
 you write them and watch them run:
 
-![The Debugger running the invoice example: pointing at each mapping highlights what it read in the input and wrote in the output, and changing a quantity updates the total](docs/images/debugger-demo.gif)
+![The Debugger running the invoice example: pointing at each mapping highlights what it read in the input and wrote in the output, and changing a quantity updates the total; then an example whose pre-processor unwraps an API envelope](docs/images/debugger-demo.gif)
 
 ## Example
 
@@ -128,7 +128,13 @@ lists every command.
 | Dates   | `TO_EPOCH_MILLIS`, `TO_ISO_8601`                                        |
 
 The source value comes first (`SUBTRACT` is `source - operand`); `PREPEND`, `SUBTRACT_FROM` and
-`DIVIDE_INTO` put the operand first (`operand - source`). [Operations](docs/operations.md) has an example of each.
+`DIVIDE_INTO` put the operand first (`operand - source`). [Operations](docs/operations.md) has an
+example of each.
+
+Before the mappings, `preProcessors` can change the whole input (`UNWRAP` an API envelope,
+`REMOVE` fields), and after them `postProcessors` the whole output (`REMOVE_NULLS`): see
+[Pre- and post-processing](docs/spec-reference.md#pre--and-post-processing). An application can
+add its own processors, as it can add operators.
 
 ## Documentation
 

@@ -101,7 +101,7 @@ class SpecJsonTest {
             )
 
         assertEquals(
-            """{"output":{"b":1},"trace":[{"index":0,"writes":[{"sources":["$['a']"],"target":"$['b']","operands":[]}]}]}""",
+            """{"output":{"b":1},"trace":[{"index":0,"writes":[{"sources":["$['a']"],"target":"$['b']","operands":[]}]}],"input":null}""",
             mapper.writeValueAsString(traced),
         )
     }
