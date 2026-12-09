@@ -811,6 +811,605 @@
     ]
   },
   {
+    "name": "Deep nesting",
+    "examples": [
+      {
+        "title": "Four levels, element by element",
+        "description": "Companies, departments, teams and members: every level keeps its indexes, so each member lands in its own team, department and company.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.companies[*].name",
+              "target": "$.org[*].company"
+            },
+            {
+              "source": "$.companies[*].departments[*].code",
+              "target": "$.org[*].units[*].unit"
+            },
+            {
+              "source": "$.companies[*].departments[*].teams[*].name",
+              "target": "$.org[*].units[*].squads[*].squad"
+            },
+            {
+              "source": "$.companies[*].departments[*].teams[*].members[*].name",
+              "target": "$.org[*].units[*].squads[*].people[*].name"
+            },
+            {
+              "source": "$.companies[*].departments[*].teams[*].members[*].role",
+              "target": "$.org[*].units[*].squads[*].people[*].role"
+            }
+          ]
+        },
+        "input": {
+          "companies": [
+            {
+              "id": "ACME-BR",
+              "name": "Acme Brasil",
+              "departments": [
+                {
+                  "code": "ENG",
+                  "teams": [
+                    {
+                      "name": "Payments",
+                      "members": [
+                        {
+                          "id": "E-101",
+                          "name": "Ana Silva",
+                          "role": "Tech lead"
+                        },
+                        {
+                          "id": "E-102",
+                          "name": "Bruno Costa",
+                          "role": "Backend"
+                        },
+                        {
+                          "id": "E-103",
+                          "name": "Carla Mendes",
+                          "role": "Frontend"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Platform",
+                      "members": [
+                        {
+                          "id": "E-104",
+                          "name": "Diego Rocha",
+                          "role": "SRE"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "code": "OPS",
+                  "teams": [
+                    {
+                      "name": "Support",
+                      "members": [
+                        {
+                          "id": "E-201",
+                          "name": "Elisa Prado",
+                          "role": "Agent"
+                        },
+                        {
+                          "id": "E-202",
+                          "name": "Fábio Lima",
+                          "role": "Agent"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ACME-PT",
+              "name": "Acme Portugal",
+              "departments": [
+                {
+                  "code": "ENG",
+                  "teams": [
+                    {
+                      "name": "Mobile",
+                      "members": [
+                        {
+                          "id": "E-301",
+                          "name": "Gil Antunes",
+                          "role": "iOS"
+                        },
+                        {
+                          "id": "E-302",
+                          "name": "Helena Sousa",
+                          "role": "Android"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "org": [
+            {
+              "company": "Acme Brasil",
+              "units": [
+                {
+                  "unit": "ENG",
+                  "squads": [
+                    {
+                      "squad": "Payments",
+                      "people": [
+                        {
+                          "name": "Ana Silva",
+                          "role": "Tech lead"
+                        },
+                        {
+                          "name": "Bruno Costa",
+                          "role": "Backend"
+                        },
+                        {
+                          "name": "Carla Mendes",
+                          "role": "Frontend"
+                        }
+                      ]
+                    },
+                    {
+                      "squad": "Platform",
+                      "people": [
+                        {
+                          "name": "Diego Rocha",
+                          "role": "SRE"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "unit": "OPS",
+                  "squads": [
+                    {
+                      "squad": "Support",
+                      "people": [
+                        {
+                          "name": "Elisa Prado",
+                          "role": "Agent"
+                        },
+                        {
+                          "name": "Fábio Lima",
+                          "role": "Agent"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "company": "Acme Portugal",
+              "units": [
+                {
+                  "unit": "ENG",
+                  "squads": [
+                    {
+                      "squad": "Mobile",
+                      "people": [
+                        {
+                          "name": "Gil Antunes",
+                          "role": "iOS"
+                        },
+                        {
+                          "name": "Helena Sousa",
+                          "role": "Android"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "title": "Flatten four levels",
+        "description": "Sellers, orders, shipments and packages: keep the seller and flatten the three inner levels into one list of tracking codes, then flatten everything into one list.",
+        "spec": {
+          "lookupTables": [
+            {
+              "tableName": "carriers",
+              "tableData": {
+                "COR": "Correios",
+                "JAD": "Jadlog",
+                "LOG": "Loggi"
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.sellers[*].name",
+              "target": "$.tracking[*].seller"
+            },
+            {
+              "source": "$.sellers[*].orders[*].shipments[*].packages[*].tracking",
+              "target": "$.tracking[*].codes[*]"
+            },
+            {
+              "source": "$.sellers[*].orders[*].shipments[*].packages[*].tracking",
+              "target": "$.allCodes[*]"
+            },
+            {
+              "source": "$.sellers[*].orders[*].shipments[*].carrier",
+              "target": "$.carriers[*]",
+              "lookupTable": "carriers"
+            }
+          ]
+        },
+        "input": {
+          "sellers": [
+            {
+              "id": "S-01",
+              "name": "Livraria Central",
+              "orders": [
+                {
+                  "id": "ORD-9001",
+                  "shipments": [
+                    {
+                      "carrier": "COR",
+                      "packages": [
+                        {
+                          "tracking": "BR100200300"
+                        },
+                        {
+                          "tracking": "BR100200301"
+                        }
+                      ]
+                    },
+                    {
+                      "carrier": "JAD",
+                      "packages": [
+                        {
+                          "tracking": "JD5550001"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ORD-9002",
+                  "shipments": [
+                    {
+                      "carrier": "COR",
+                      "packages": [
+                        {
+                          "tracking": "BR100200355"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "S-02",
+              "name": "Casa & Cozinha",
+              "orders": [
+                {
+                  "id": "ORD-9101",
+                  "shipments": [
+                    {
+                      "carrier": "LOG",
+                      "packages": [
+                        {
+                          "tracking": "LG77001"
+                        },
+                        {
+                          "tracking": "LG77002"
+                        },
+                        {
+                          "tracking": "LG77003"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "tracking": [
+            {
+              "seller": "Livraria Central",
+              "codes": [
+                "BR100200300",
+                "BR100200301",
+                "JD5550001",
+                "BR100200355"
+              ]
+            },
+            {
+              "seller": "Casa & Cozinha",
+              "codes": [
+                "LG77001",
+                "LG77002",
+                "LG77003"
+              ]
+            }
+          ],
+          "allCodes": [
+            "BR100200300",
+            "BR100200301",
+            "JD5550001",
+            "BR100200355",
+            "LG77001",
+            "LG77002",
+            "LG77003"
+          ],
+          "carriers": [
+            "Correios",
+            "Jadlog",
+            "Correios",
+            "Loggi"
+          ]
+        }
+      },
+      {
+        "title": "Operations, lookups and constants at depth",
+        "description": "Regions, stores, orders and items: the total multiplies each item by its own qty, statuses are translated, loyalty points use the multiplier of the item's store (a parent), a constant fills every line, and the gift without qty leaves a gap.",
+        "spec": {
+          "lookupTables": [
+            {
+              "tableName": "statuses",
+              "tableData": {
+                "S": "SHIPPED",
+                "R": "RETURNED",
+                "P": "PENDING"
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.regions[*].code",
+              "target": "$.report[*].region"
+            },
+            {
+              "source": "$.regions[*].stores[*].id",
+              "target": "$.report[*].stores[*].store"
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].id",
+              "target": "$.report[*].stores[*].orders[*].order"
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].items[*].sku",
+              "target": "$.report[*].stores[*].orders[*].lines[*].sku"
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].items[*].price",
+              "target": "$.report[*].stores[*].orders[*].lines[*].total",
+              "additionalTransform": {
+                "operator": "MUL",
+                "sourcePath": "$.regions[*].stores[*].orders[*].items[*].qty"
+              }
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].items[*].status",
+              "target": "$.report[*].stores[*].orders[*].lines[*].status",
+              "lookupTable": "statuses"
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].items[*].price",
+              "target": "$.report[*].stores[*].orders[*].lines[*].points",
+              "additionalTransform": {
+                "operator": "MUL",
+                "sourcePath": "$.regions[*].stores[*].pointsPerReal"
+              }
+            },
+            {
+              "target": "$.report[*].stores[*].orders[*].lines[*].unit",
+              "additionalTransform": {
+                "constantSourceValue": "UN"
+              }
+            }
+          ]
+        },
+        "input": {
+          "regions": [
+            {
+              "code": "SE",
+              "stores": [
+                {
+                  "id": "SP-PAULISTA",
+                  "pointsPerReal": 2,
+                  "orders": [
+                    {
+                      "id": "ORD-7001",
+                      "items": [
+                        {
+                          "sku": "BK-1023",
+                          "price": 89.9,
+                          "qty": 1,
+                          "status": "S"
+                        },
+                        {
+                          "sku": "EL-2201",
+                          "price": 39.5,
+                          "qty": 3,
+                          "status": "S"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ORD-7002",
+                      "items": [
+                        {
+                          "sku": "HM-0310",
+                          "price": 24,
+                          "qty": 2,
+                          "status": "R"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "RJ-CENTRO",
+                  "pointsPerReal": 1,
+                  "orders": [
+                    {
+                      "id": "ORD-7101",
+                      "items": [
+                        {
+                          "sku": "BK-0877",
+                          "price": 54.0,
+                          "qty": 2,
+                          "status": "S"
+                        },
+                        {
+                          "sku": "GIFT-01",
+                          "price": 0,
+                          "status": "S"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "S",
+              "stores": [
+                {
+                  "id": "POA-MOINHOS",
+                  "pointsPerReal": 3,
+                  "orders": [
+                    {
+                      "id": "ORD-7201",
+                      "items": [
+                        {
+                          "sku": "EL-3300",
+                          "price": 199.0,
+                          "qty": 1,
+                          "status": "P"
+                        },
+                        {
+                          "sku": "EL-3301",
+                          "price": 15.5,
+                          "qty": 4,
+                          "status": "S"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "report": [
+            {
+              "region": "SE",
+              "stores": [
+                {
+                  "store": "SP-PAULISTA",
+                  "orders": [
+                    {
+                      "order": "ORD-7001",
+                      "lines": [
+                        {
+                          "sku": "BK-1023",
+                          "total": 89.9,
+                          "status": "SHIPPED",
+                          "points": 179.8,
+                          "unit": "UN"
+                        },
+                        {
+                          "sku": "EL-2201",
+                          "total": 118.5,
+                          "status": "SHIPPED",
+                          "points": 79.0,
+                          "unit": "UN"
+                        }
+                      ]
+                    },
+                    {
+                      "order": "ORD-7002",
+                      "lines": [
+                        {
+                          "sku": "HM-0310",
+                          "total": 48,
+                          "status": "RETURNED",
+                          "points": 48,
+                          "unit": "UN"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "store": "RJ-CENTRO",
+                  "orders": [
+                    {
+                      "order": "ORD-7101",
+                      "lines": [
+                        {
+                          "sku": "BK-0877",
+                          "total": 108.0,
+                          "status": "SHIPPED",
+                          "points": 54.0,
+                          "unit": "UN"
+                        },
+                        {
+                          "sku": "GIFT-01",
+                          "status": "SHIPPED",
+                          "points": 0,
+                          "unit": "UN"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "region": "S",
+              "stores": [
+                {
+                  "store": "POA-MOINHOS",
+                  "orders": [
+                    {
+                      "order": "ORD-7201",
+                      "lines": [
+                        {
+                          "sku": "EL-3300",
+                          "total": 199.0,
+                          "status": "PENDING",
+                          "points": 597.0,
+                          "unit": "UN"
+                        },
+                        {
+                          "sku": "EL-3301",
+                          "total": 62.0,
+                          "status": "SHIPPED",
+                          "points": 46.5,
+                          "unit": "UN"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "name": "Constants",
     "examples": [
       {

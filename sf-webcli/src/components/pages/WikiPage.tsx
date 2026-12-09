@@ -155,9 +155,11 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
             With <code>[*]</code> on both sides, every element is written at the same index, so an
             element without the field leaves a gap instead of shifting the next ones. Fewer
             wildcards in the target flatten the innermost levels; more wildcards in the target
-            than in the source are rejected. The input itself may be an array.
+            than in the source are rejected. The input itself may be an array. The same rules
+            hold at any depth: the deep nesting examples go four levels down, with operations,
+            lookups and constants on the innermost elements.
           </p>
-          <Examples examples={examplesOf('Arrays and wildcards')} onTry={onTry} />
+          <Examples examples={examplesOf('Arrays and wildcards', 'Deep nesting')} onTry={onTry} />
         </Collapsible>
 
         <Collapsible
