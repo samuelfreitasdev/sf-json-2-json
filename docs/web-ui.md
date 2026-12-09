@@ -63,5 +63,9 @@ it read and wrote, and changing a quantity in the input updates its total as you
 
 ![Documentation](images/documentation.png)
 
-A short reference of the spec format inside the app, by topic: path mappings, arrays, lookups
-and constants, operations and debugging.
+A reference of the spec format inside the app, in sections that open and close: path mappings,
+arrays, lookups and constants, missing values, operations, and debugging and errors. Each section
+lists its examples (the Debugger's, by topic), and Operations has one example per operator, grouped
+by type. An example opens to show its input, spec and output side by side, and **Open in
+Debugger** loads it there to change and run. The examples are run on the engine by the build, so
+the output shown is the one the engine gives.

@@ -70,8 +70,13 @@ configure<GitPropertiesPluginExtension> {
 
 tasks {
     test {
-        // DebuggerExamplesTest runs the web client's examples on the engine
-        inputs.file(rootProject.file("sf-webcli/src/components/pages/debuggerExamples.json"))
+        // WebClientExamplesTest runs the web client's examples on the engine
+        inputs.files(
+            rootProject.files(
+                "sf-webcli/src/components/pages/debuggerExamples.json",
+                "sf-webcli/src/components/pages/operationExamples.json",
+            )
+        )
     }
     bootRun {
         // compose.yaml lives at the repository root

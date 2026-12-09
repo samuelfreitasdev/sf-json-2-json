@@ -1,0 +1,354 @@
+[
+  {
+    "name": "Text",
+    "description": "Both values must be text. A number to concatenate needs a lookup table or a source that is already text.",
+    "examples": [
+      {
+        "title": "LHS_STRING_CONCAT",
+        "description": "operand + source: puts the operand before the value.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.name",
+              "target": "$.greeting",
+              "additionalTransform": {
+                "operator": "LHS_STRING_CONCAT",
+                "constantSourceValue": "Dear "
+              }
+            }
+          ]
+        },
+        "input": {
+          "name": "Ana"
+        },
+        "expected": {
+          "greeting": "Dear Ana"
+        }
+      },
+      {
+        "title": "RHS_STRING_CONCAT",
+        "description": "source + operand: puts the operand after the value. Here the operand is another field.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.file",
+              "target": "$.fileName",
+              "additionalTransform": {
+                "operator": "RHS_STRING_CONCAT",
+                "sourcePath": "$.extension"
+              }
+            }
+          ]
+        },
+        "input": {
+          "file": "report",
+          "extension": ".pdf"
+        },
+        "expected": {
+          "fileName": "report.pdf"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Numbers",
+    "description": "Both values must be numbers. Whole numbers stay whole when the result is exact, results never overflow, and dividing by zero fails the transformation.",
+    "examples": [
+      {
+        "title": "ADD",
+        "description": "source + operand.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.price",
+              "target": "$.total",
+              "additionalTransform": {
+                "operator": "ADD",
+                "sourcePath": "$.shipping"
+              }
+            }
+          ]
+        },
+        "input": {
+          "price": 30,
+          "shipping": 5
+        },
+        "expected": {
+          "total": 35
+        }
+      },
+      {
+        "title": "MUL",
+        "description": "source × operand. With wildcards, the operand is read at the same index as each source element.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.items[*].price",
+              "target": "$.lines[*].total",
+              "additionalTransform": {
+                "operator": "MUL",
+                "sourcePath": "$.items[*].qty"
+              }
+            }
+          ]
+        },
+        "input": {
+          "items": [
+            {
+              "price": 30,
+              "qty": 2
+            },
+            {
+              "price": 100,
+              "qty": 1
+            }
+          ]
+        },
+        "expected": {
+          "lines": [
+            {
+              "total": 60
+            },
+            {
+              "total": 100
+            }
+          ]
+        }
+      },
+      {
+        "title": "RHS_SUB",
+        "description": "source − operand.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.price",
+              "target": "$.toPay",
+              "additionalTransform": {
+                "operator": "RHS_SUB",
+                "sourcePath": "$.discount"
+              }
+            }
+          ]
+        },
+        "input": {
+          "price": 30,
+          "discount": 2.5
+        },
+        "expected": {
+          "toPay": 27.5
+        }
+      },
+      {
+        "title": "LHS_SUB",
+        "description": "operand − source: the operand comes first.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.used",
+              "target": "$.remaining",
+              "additionalTransform": {
+                "operator": "LHS_SUB",
+                "constantSourceValue": 100
+              }
+            }
+          ]
+        },
+        "input": {
+          "used": 30
+        },
+        "expected": {
+          "remaining": 70
+        }
+      },
+      {
+        "title": "RHS_DIV",
+        "description": "source ÷ operand. An inexact result becomes a decimal.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.total",
+              "target": "$.perPerson",
+              "additionalTransform": {
+                "operator": "RHS_DIV",
+                "sourcePath": "$.people"
+              }
+            }
+          ]
+        },
+        "input": {
+          "total": 30,
+          "people": 4
+        },
+        "expected": {
+          "perPerson": 7.5
+        }
+      },
+      {
+        "title": "LHS_DIV",
+        "description": "operand ÷ source: the operand comes first.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.qty",
+              "target": "$.share",
+              "additionalTransform": {
+                "operator": "LHS_DIV",
+                "constantSourceValue": 100
+              }
+            }
+          ]
+        },
+        "input": {
+          "qty": 4
+        },
+        "expected": {
+          "share": 25
+        }
+      }
+    ]
+  },
+  {
+    "name": "Boolean",
+    "description": "Both values must be true or false.",
+    "examples": [
+      {
+        "title": "AND",
+        "description": "true when the source and the operand are both true.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.paid",
+              "target": "$.done",
+              "additionalTransform": {
+                "operator": "AND",
+                "sourcePath": "$.shipped"
+              }
+            }
+          ]
+        },
+        "input": {
+          "paid": true,
+          "shipped": false
+        },
+        "expected": {
+          "done": false
+        }
+      },
+      {
+        "title": "OR",
+        "description": "true when either is true.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.paid",
+              "target": "$.started",
+              "additionalTransform": {
+                "operator": "OR",
+                "sourcePath": "$.shipped"
+              }
+            }
+          ]
+        },
+        "input": {
+          "paid": true,
+          "shipped": false
+        },
+        "expected": {
+          "started": true
+        }
+      },
+      {
+        "title": "XOR",
+        "description": "true when exactly one of them is true.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.express",
+              "target": "$.validChoice",
+              "additionalTransform": {
+                "operator": "XOR",
+                "sourcePath": "$.pickup"
+              }
+            }
+          ]
+        },
+        "input": {
+          "express": true,
+          "pickup": true
+        },
+        "expected": {
+          "validChoice": false
+        }
+      },
+      {
+        "title": "NOT",
+        "description": "The negation of the source. Unary: it takes no operand.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.active",
+              "target": "$.inactive",
+              "additionalTransform": {
+                "operator": "NOT"
+              }
+            }
+          ]
+        },
+        "input": {
+          "active": true
+        },
+        "expected": {
+          "inactive": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Dates",
+    "description": "Unary: they take no operand. Instants are UTC, so the output is the same on any machine.",
+    "examples": [
+      {
+        "title": "TO_EPOCHMILLIS",
+        "description": "ISO-8601 instant text → epoch milliseconds.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.createdAt",
+              "target": "$.createdAtMillis",
+              "additionalTransform": {
+                "operator": "TO_EPOCHMILLIS"
+              }
+            }
+          ]
+        },
+        "input": {
+          "createdAt": "2026-01-15T10:30:00Z"
+        },
+        "expected": {
+          "createdAtMillis": 1768473000000
+        }
+      },
+      {
+        "title": "TO_ISO8601",
+        "description": "Whole number of epoch milliseconds → ISO-8601 instant text.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.epoch",
+              "target": "$.createdAt",
+              "additionalTransform": {
+                "operator": "TO_ISO8601"
+              }
+            }
+          ]
+        },
+        "input": {
+          "epoch": 1768473000000
+        },
+        "expected": {
+          "createdAt": "2026-01-15T10:30:00Z"
+        }
+      }
+    ]
+  }
+]
