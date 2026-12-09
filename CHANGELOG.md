@@ -85,11 +85,13 @@ the project does today: when a feature changes or is removed, its entry is rewri
   output side by side: a JSON editor with highlighting, folding and inline errors, runs on
   Cmd/Ctrl+Enter or while typing, and highlights what the mapping under the mouse read and wrote.
   Light and dark themes. Built by Gradle and served by `sf-app` at `http://localhost:8080`.
-- Debugger examples: one or two ready-made input and spec pairs per topic (paths, wildcards,
-  constants, lookup tables, missing values, text, numbers, boolean, dates and errors), on
-  realistic documents (orders, customers, stock, accounts, logs), loaded from the **Examples**
-  menu ([#20](https://github.com/samuelfreitasdev/sf-json-2-json/pull/20),
-  [#56](https://github.com/samuelfreitasdev/sf-json-2-json/pull/56)).
+- Debugger examples: ready-made input and spec pairs per topic (paths, wildcards, deep nesting
+  down to four levels of lists, constants, lookup tables, missing values, text, numbers,
+  boolean, dates and errors), on realistic documents (orders, customers, stock, accounts, logs),
+  loaded from the **Examples** menu
+  ([#20](https://github.com/samuelfreitasdev/sf-json-2-json/pull/20),
+  [#56](https://github.com/samuelfreitasdev/sf-json-2-json/pull/56),
+  [#57](https://github.com/samuelfreitasdev/sf-json-2-json/pull/57)).
 - In-app documentation in sections that open and close, each with its examples (input, spec and
   output side by side), one example per operator, and **Open in Debugger** to run any of them
   ([#55](https://github.com/samuelfreitasdev/sf-json-2-json/pull/55)).
