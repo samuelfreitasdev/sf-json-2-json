@@ -1,0 +1,26 @@
+{
+  "description": "computes decimals as written, without binary rounding noise",
+  "input": {
+    "items": [
+      { "price": 24, "taxRate": 0.1 },
+      { "price": 54.0, "taxRate": 0.12 },
+      { "price": 19.9, "taxRate": 0.17 }
+    ],
+    "fees": { "a": 0.1, "b": 0.2 }
+  },
+  "spec": {
+    "pathMappings": [
+      {
+        "source": "$.items[*].price",
+        "target": "$.taxes[*]",
+        "operation": { "operator": "MULTIPLY", "operandPath": "$.items[*].taxRate" }
+      },
+      {
+        "source": "$.fees.a",
+        "target": "$.fees",
+        "operation": { "operator": "ADD", "operandPath": "$.fees.b" }
+      }
+    ]
+  },
+  "expected": { "taxes": [2.4, 6.48, 3.383], "fees": 0.3 }
+}

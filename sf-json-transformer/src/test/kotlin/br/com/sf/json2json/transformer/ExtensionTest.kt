@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -21,7 +21,7 @@ class ExtensionTest {
         JsonTransformer.builder()
             .operator(upper)
             .operator(power)
-            .operator(power.swapped("LHS_POW"))
+            .operator(power.swapped("POWER_OF"))
             .build()
 
     private fun mapping(operator: String, constant: Any? = null) =
@@ -31,8 +31,7 @@ class ExtensionTest {
                     PathMapping(
                         source = "$.v",
                         target = "$.r",
-                        additionalTransform =
-                            SourceTransform(operator = operator, constantSourceValue = constant),
+                        operation = Operation(operator = operator, operand = constant),
                     ),
                 ),
         )
@@ -52,7 +51,7 @@ class ExtensionTest {
         )
         assertEquals(
             mapOf("r" to 9L),
-            transformer.compile(mapping("LHS_POW", 3)).transform(mapOf("v" to 2)),
+            transformer.compile(mapping("POWER_OF", 3)).transform(mapOf("v" to 2)),
         )
     }
 
@@ -115,7 +114,7 @@ class ExtensionTest {
                         PathMapping(source = "$.a", target = "$.b", lookupTable = "missing"),
                         PathMapping(
                             target = "$.c",
-                            additionalTransform = SourceTransform(constantSourceValue = 1),
+                            constant = 1,
                         ),
                     ),
             )

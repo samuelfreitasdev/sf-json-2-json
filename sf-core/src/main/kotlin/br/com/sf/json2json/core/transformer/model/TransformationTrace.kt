@@ -1,7 +1,18 @@
 package br.com.sf.json2json.core.transformer.model
 
-/** A transformation's [output] and where each mapping read and wrote its values. */
-data class TracedTransformation(val output: Map<String, Any?>, val trace: List<MappingTrace>)
+/**
+ * A transformation's [output] and where each mapping read and wrote its values. When the spec has
+ * pre-processors, [input] is the document they returned: the one the mappings read, and the one the
+ * trace's input paths point into. Without pre-processors it is `null`, as the paths point into the
+ * input itself.
+ */
+data class TracedTransformation
+@JvmOverloads
+constructor(
+    val output: Map<String, Any?>,
+    val trace: List<MappingTrace>,
+    val input: Any? = null,
+)
 
 /**
  * The values written by the mapping at [index] in `pathMappings`; empty when its source matched

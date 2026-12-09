@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.model.LookupTable
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import java.util.ResourceBundle
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,8 +24,7 @@ class SpecErrorsTest {
                         PathMapping(
                             "$.a",
                             "$.c",
-                            additionalTransform =
-                                SourceTransform(operator = "POW", constantSourceValue = 2),
+                            operation = Operation(operator = "POW", operand = 2),
                         ),
                         PathMapping("$.a", "$.d", lookupTable = "missing"),
                     ),
@@ -52,6 +51,15 @@ class SpecErrorsTest {
     @Test
     fun `reports a spec that is not a spec at all as one unreadable-spec error`() {
         val error = assertThrows<SpecValidationException> { JsonTransformer().compile("[1, 2]") }
+
+        assertEquals(listOf(ErrorCode.SPEC_NOT_READABLE), error.errors.map { it.code })
+    }
+
+    @Test
+    fun `reports an operation without an operator as an unreadable spec`() {
+        val spec = """{"pathMappings": [{"source": "$.a", "target": "$.b", "operation": {}}]}"""
+
+        val error = assertThrows<SpecValidationException> { JsonTransformer().compile(spec) }
 
         assertEquals(listOf(ErrorCode.SPEC_NOT_READABLE), error.errors.map { it.code })
     }

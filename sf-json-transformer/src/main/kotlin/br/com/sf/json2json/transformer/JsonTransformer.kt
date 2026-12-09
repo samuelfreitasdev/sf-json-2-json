@@ -5,6 +5,8 @@ import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
 import br.com.sf.json2json.transformer.internal.path.PathManipulationService
+import br.com.sf.json2json.transformer.internal.processor.ProcessorRegistry
+import br.com.sf.json2json.transformer.internal.processor.builtInProcessors
 import br.com.sf.json2json.transformer.internal.run.LookupService
 import br.com.sf.json2json.transformer.internal.run.SourceValueExtractor
 import br.com.sf.json2json.transformer.internal.run.SpecRunner
@@ -31,7 +33,9 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
 
     private val configuration: Configuration = builder.configuration
     private val operators = OperatorRegistry.builtIn + builder.operators
-    private val rules: List<SpecRule> = builtInRules(operators) + builder.rules
+    private val processors =
+        ProcessorRegistry(builtInProcessors(configuration) + builder.processors)
+    private val rules: List<SpecRule> = builtInRules(operators, processors) + builder.rules
     private val runner =
         SpecRunner(
             configuration,
@@ -52,7 +56,7 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
     fun compile(spec: TransformationModel): CompiledSpec {
         val errors = rules.flatMap { it.validate(spec) }
         if (errors.isNotEmpty()) throw SpecValidationException(errors)
-        return CompiledSpec(spec, runner, configuration)
+        return CompiledSpec(spec, runner, configuration, processors)
     }
 
     /** Parses [spec], a spec as JSON text, and compiles it like the [TransformationModel] one. */
@@ -92,6 +96,7 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
         internal var nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE
         internal val operators = mutableListOf<Operator>()
         internal val rules = mutableListOf<SpecRule>()
+        internal val processors = mutableListOf<Processor>()
 
         /**
          * The JsonPath configuration used to read inputs and specs; start from
@@ -111,6 +116,13 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
          * other operator's, or [build] throws `IllegalArgumentException`.
          */
         fun operator(operator: Operator) = apply { operators += operator }
+
+        /**
+         * Adds [processor], for specs to name in their `preProcessors` and `postProcessors`. Its
+         * name must differ from every other processor's, or [build] throws
+         * `IllegalArgumentException`.
+         */
+        fun processor(processor: Processor) = apply { processors += processor }
 
         /** Adds [rule] to the built-in rules; it runs after them on every `compile`. */
         fun rule(rule: SpecRule) = apply { rules += rule }

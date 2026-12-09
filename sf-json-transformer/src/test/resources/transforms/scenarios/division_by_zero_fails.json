@@ -7,7 +7,7 @@
       {
         "source": "$.a",
         "target": "$.ratio",
-        "additionalTransform": { "operator": "RHS_DIV", "sourcePath": "$.b" }
+        "operation": { "operator": "DIVIDE", "operandPath": "$.b" }
       }
     ]
   },

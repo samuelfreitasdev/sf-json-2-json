@@ -67,7 +67,7 @@ class TransformationControllerTest : ApiTest() {
     fun `explains an invalid specification as a bad request`() {
         val spec =
             """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
-                 "additionalTransform": { "operator": "FOO", "constantSourceValue": 1 } } ] }"""
+                 "operation": { "operator": "FOO", "operand": 1 } } ] }"""
 
         transform("""{ "specification": $spec, "input": { "a": 1 } }""")
             .expectStatus()
@@ -87,7 +87,7 @@ class TransformationControllerTest : ApiTest() {
     fun `explains a mapping that fails on the input as a bad request`() {
         val spec =
             """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
-                 "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 0 } } ] }"""
+                 "operation": { "operator": "DIVIDE", "operand": 0 } } ] }"""
 
         transform("""{ "specification": $spec, "input": { "a": 1 } }""")
             .expectStatus()
@@ -134,7 +134,34 @@ class TransformationControllerTest : ApiTest() {
                     { "index": 0, "writes": [ { "sources": [ "$['items'][0]['sku']" ],
                         "target": "$['lines'][0]['sku']", "operands": [] } ] },
                     { "index": 1, "writes": [] }
-                  ]
+                  ],
+                  "input": null
+                }""",
+                true,
+            )
+    }
+
+    @Test
+    fun `traces the input the pre-processors returned, where the input paths point`() {
+        val spec =
+            """{ "preProcessors": [ { "processor": "UNWRAP", "args": { "path": "$.data" } } ],
+                 "pathMappings": [ { "source": "$.id", "target": "$.number" } ] }"""
+
+        client
+            .post()
+            .uri("/api/transform/trace")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue("""{ "specification": $spec, "input": { "data": { "id": 7 } } }""")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .json(
+                """{
+                  "output": { "number": 7 },
+                  "trace": [ { "index": 0, "writes": [ { "sources": [ "$['id']" ],
+                      "target": "$['number']", "operands": [] } ] } ],
+                  "input": { "id": 7 }
                 }""",
                 true,
             )

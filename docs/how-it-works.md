@@ -65,7 +65,8 @@ flowchart TD
     A["spec: TransformationModel<br/>(or JSON text, parsed into one)"] --> V{"compile: every rule<br/>paths · operators · lookup tables · added rules"}
     V -- "errors" --> X1["SpecValidationException<br/>(every error at once)"]
     V -- "valid" --> S["CompiledSpec<br/>each mapping's kind decided once,<br/>list fills moved last"]
-    I["input: Map, List or JSON text<br/>(copied or parsed)"] --> R
+    I["input: Map, List or JSON text<br/>(copied or parsed)"] --> P["preProcessors, in order"]
+    P --> R
     S --> R["SpecRunner: start an empty output {}"]
     R --> K{"next mapping's kind?"}
     K -- "SINGLE" --> M["execute the mapping"]
@@ -74,9 +75,14 @@ flowchart TD
     K -- "LIST_FILL" --> F["write the constant into every element<br/>the earlier mappings put in the output"]
     M -- "next mapping" --> K
     F -- "next mapping" --> K
-    K -- "none left" --> O["output Map"]
+    K -- "none left" --> Q["postProcessors, in order"]
+    Q --> O["output Map"]
 ```
 
+- The pre-processors change the copied input before any mapping reads it, and the
+  post-processors change the output after the last mapping. Each is a `Processor` found by name
+  in `ProcessorRegistry` (the built-in ones plus those added with
+  `JsonTransformer.builder().processor(...)`), chained by `ProcessorChain`.
 - `JsonTransformer.compile()` validates the spec once; the `CompiledSpec` it returns is applied
   to any number of inputs (`transform()` / `trace()`), from any thread.
 - Each mapping gets its kind when the spec is compiled (`CompiledMapping`):
@@ -99,7 +105,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["path mapping"] --> B{"source?"}
-    B -- "none, constant only" --> C["value = constantSourceValue"]
+    B -- "none, constant only" --> C["value = constant"]
     B -- "path" --> D["SourceValueExtractor.read(source)"]
     D -- "nothing matched" --> SKIP["skip: target not written"]
     D -- "explicit null" --> N{"NullValuePolicy"}
@@ -108,7 +114,7 @@ flowchart TD
     D -- "value" --> LK["LookupService<br/>translate through lookupTable"]
     LK --> OP{"operator?"}
     OP -- "no" --> T
-    OP -- "yes" --> OPD["read the operand:<br/>constantSourceValue or sourcePath"]
+    OP -- "yes" --> OPD["read the operand:<br/>operand or operandPath"]
     OPD --> F["OperatorRegistry → Operator.apply<br/>check the types, then operate<br/>(per element for a list)"]
     OPD -- "operand path missing" --> SKIP
     F --> T["write at target<br/>JsonPathUtils.deeplySet creates missing parents"]
@@ -152,7 +158,7 @@ flowchart LR
   instead of shifting the next ones.
 - **Fewer wildcards in the target**: the leading indexes are kept and the last target wildcard
   becomes a counter, which flattens the inner lists (`$.orders[*].items[*].sku` → `$.allSkus[*]`).
-- **Operand paths** (`additionalTransform.sourcePath`) take the leading source indexes too, so
+- **Operand paths** (`operation.operandPath`) take the leading source indexes too, so
   `$.items[*].qty` is read from the same item as `$.items[*].price`.
 - Sources that cannot be aligned with their matches (deep scan, filters) are not expanded: they
   are read as one list and written element by element.
@@ -194,7 +200,8 @@ Each operator is one `Operator` in `OperatorRegistry` (the built-in ones plus th
 `JsonTransformer.builder().operator(...)`): its name, whether it takes an operand, the
 `ValueType` it works on, and the operation. The spec validation looks operator names up in the
 registry, and `Operator.apply` checks the types before operating, so there is one place to read
-or change. `LHS_` operators are their `RHS_` twin with the operands swapped (`swapped()`).
+or change. `PREPEND`, `SUBTRACT_FROM` and `DIVIDE_INTO` are `CONCAT`, `SUBTRACT` and `DIVIDE` with the
+operands swapped (`swapped()`).
 Numbers go through `Arithmetic`, which keeps results exact and widens them when needed
 (`Int` → `Long` → `BigInteger`, `Double` → `BigDecimal`).
 
@@ -202,7 +209,7 @@ Numbers go through `Arithmetic`, which keeps results exact and widens them when 
 
 ```mermaid
 flowchart LR
-    SPEC["TransformationModel"] --> R1["MappingRule.of(<br/>PathMappingValidator,<br/>AdditionalTransformValidator)<br/>each mapping in turn"]
+    SPEC["TransformationModel"] --> R1["MappingRule.of(<br/>PathMappingValidator,<br/>OperationValidator)<br/>each mapping in turn"]
     SPEC --> R2["LookupTableValidator"]
     SPEC --> R3["rules added with<br/>builder().rule(...)"]
     R1 & R2 & R3 --> ERRS["List of ValidationError<br/>(ErrorCode + description)"]
@@ -218,7 +225,8 @@ and reported together, in that order, so one round trip shows everything wrong w
 With tracing on, the executor records each write with the input paths it came from
 (`SourcePathTracer` reads them with `AS_PATH_LIST`, or the paths inside a function such as
 `$.sum(...)`). The result is a `MappingTrace` per mapping, which the Debugger uses to highlight
-the input and output.
+the input and output. With pre-processors, the trace also carries the input they returned, as
+the input paths point into it.
 
 ## Where to look
 
@@ -233,4 +241,5 @@ the input and output.
 | Wildcard expansion                   | `internal/path/PathManipulationService`                   |
 | Writing paths                        | `internal/path/JsonPathUtils.deeplySet`                   |
 | Operations                           | `Operator`, `ValueType`, `internal/operator`              |
+| Pre- and post-processors             | `Processor`, `internal/processor`                         |
 | Errors and messages                  | `ErrorCode`, `jsonpath_transformer_resource_bundle.properties` |

@@ -3,6 +3,8 @@
 A spec is a JSON document with two lists: `pathMappings`, the work to do, and `lookupTables`, the
 translation tables some mappings use. Mappings run in order, and each one writes into the same
 output document; a constant that fills a list runs after the others (see [Constants](#constants)).
+Two optional lists, `preProcessors` and `postProcessors`, change the whole input before the
+mappings and the whole output after them (see [Pre- and post-processing](#pre--and-post-processing)).
 
 ```json
 {
@@ -19,15 +21,16 @@ output document; a constant that fills a list runs after the others (see [Consta
 | `source`              | JSONPath read from the input. Optional when the mapping writes a constant. |
 | `target`              | JSONPath written in the output; missing objects and arrays are created.    |
 | `lookupTable`         | Name of a table in `lookupTables` that translates the source value.        |
-| `additionalTransform` | A constant, or an [operation](operations.md) on the source value.          |
+| `constant`            | A value written as is, in place of `source` (see [Constants](#constants)). |
+| `operation`           | An [operation](operations.md) on the source value.                         |
 
-| `additionalTransform` field | Meaning                                                             |
-|-----------------------------|---------------------------------------------------------------------|
-| `constantSourceValue`       | A constant: written as is, or used as the operand of `operator`.    |
-| `sourcePath`                | A JSONPath in the input whose value is the operand of `operator`.   |
-| `operator`                  | One of the [operations](operations.md).                             |
+| `operation` field | Meaning                                             |
+|-------------------|-----------------------------------------------------|
+| `operator`        | One of the [operations](operations.md).             |
+| `operand`         | A constant operand.                                 |
+| `operandPath`     | A JSONPath in the input whose value is the operand. |
 
-`constantSourceValue` and `sourcePath` are mutually exclusive.
+`operand` and `operandPath` are mutually exclusive, and unary operators take neither.
 
 ## Paths
 
@@ -64,7 +67,7 @@ With `[*]` on both sides, each element is written at the same index:
 A mapping without `source` writes its constant:
 
 ```json
-{ "target": "$.invoice.currency", "additionalTransform": { "constantSourceValue": "BRL" } }
+{ "target": "$.invoice.currency", "constant": "BRL" }
 ```
 
 Constants are scalars: text, a number or a boolean.
@@ -73,7 +76,7 @@ A target with wildcards fills every element the other mappings put in the output
 wherever the constant sits in the spec: these mappings run after all the others.
 
 ```json
-{ "target": "$.invoice.items[*].lines[*].unit", "additionalTransform": { "constantSourceValue": "UN" } }
+{ "target": "$.invoice.items[*].lines[*].unit", "constant": "UN" }
 ```
 
 Every line of every item gets `"unit": "UN"`; an item without `lines` gets nothing, and nothing is
@@ -108,6 +111,34 @@ A lookup runs before the operation, so the operation sees the translated value.
   With `NullValuePolicy.OMIT` it is skipped like a missing path. Lookups and operations are not
   applied to `null`.
 
+## Pre- and post-processing
+
+```json
+{
+  "preProcessors":  [{ "processor": "UNWRAP", "args": { "path": "$.data" } }],
+  "pathMappings":   [{ "source": "$.orders[*].id", "target": "$.invoices[*].number" }],
+  "postProcessors": [{ "processor": "REMOVE_NULLS" }]
+}
+```
+
+`preProcessors` run in order on the input, and the mappings read what the last one returned.
+`postProcessors` run in order on the output the mappings wrote. Each step names a `processor` and
+gives it `args`.
+
+| Processor      | `args`                     | What it does                                                                                   |
+|----------------|----------------------------|------------------------------------------------------------------------------------------------|
+| `UNWRAP`       | `path`: one definite path  | The object or list at `path` becomes the whole document: `{"data": {...}}` → `{...}`.          |
+| `REMOVE`       | `paths`: a list of paths   | Deletes every field or element the paths match, wildcards included; a path that matches nothing is skipped. |
+| `REMOVE_NULLS` | none                       | Drops the fields whose value is `null`, at any depth; list elements keep their positions.     |
+
+- A pre-processor may return an object or a list; a post-processor must return an object, as the
+  output is one. Anything else fails the transformation (`PROCESSOR_FAILED`), as does a processor
+  that rejects its document (`UNWRAP` with nothing at its path).
+- An unknown processor (`UNKNOWN_PROCESSOR`) or `args` the processor refuses
+  (`INVALID_PROCESSOR_ARGS`) are validation errors, reported after those of the mappings and the
+  lookup tables.
+- An application adds its own processors to the library: see [Extending](library.md#extending).
+
 ## Validation
 
 The whole spec is checked before anything runs, and every problem is reported at once, one line
@@ -116,12 +147,13 @@ then the lookup tables. It is rejected when:
 
 - a path is not valid JSONPath, or a target is neither a definite path nor a wildcard array;
 - a target has more wildcards than its source;
-- a mapping has neither a source nor a constant;
-- an operator is unknown, a binary operator has no operand, a unary operator has one, an
-  operator has no source, or an operand path has no operator;
-- a constant is not a scalar, or `constantSourceValue` and `sourcePath` are both set;
+- a mapping has neither a source nor a constant, or has both;
+- an operator is unknown, a binary operator has no operand, a unary operator has one, or an
+  operator has no source;
+- a constant or an operand is not a scalar, or `operand` and `operandPath` are both set;
 - a lookup table has no name, an invalid or too long name, a duplicate name, or a mapping names a
-  table that does not exist.
+  table that does not exist;
+- a processor is unknown, or refuses its `args`.
 
 Errors that depend on the input (an operation on a value of the wrong type, a division by zero)
 are raised while transforming. See [Errors](library.md#errors).

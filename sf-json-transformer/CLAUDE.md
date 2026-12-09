@@ -6,7 +6,8 @@ The JSONPath transformation engine. Root conventions in [`../CLAUDE.md`](../CLAU
 
 Public package `br.com.sf.json2json.transformer`: only the public API lives there —
 `JsonTransformer` (and its `Builder`), `CompiledSpec`, `DefaultJsonPathConfiguration`,
-`NullValuePolicy`, the extension types `Operator`, `ValueType` and `SpecRule`, and the errors
+`NullValuePolicy`, the extension types `Operator`, `ValueType`, `Processor` and `SpecRule`, and
+the errors
 (`ErrorCode`, `ValidationError`, `Json2JsonException` and its two subclasses). Everything else is
 under `…transformer.internal` and is `internal`; new classes there are `internal` too (see the API
 dump in `api/`).
@@ -25,7 +26,13 @@ dump in `api/`).
   parents/arrays), `JsonPathWildcardUtil`, `JsonPathUtil`.
 - `internal/operator/` – `OperatorRegistry`, which holds the built-in operators plus the
   builder's (names must be unique), and `Arithmetic` (exact number arithmetic). The type check
-  and its error live in `Operator.apply`; `LHS_` operators are their `RHS_` twin `swapped()`.
+  and its error live in `Operator.apply`; `PREPEND`,
+  `SUBTRACT_FROM` and `DIVIDE_INTO` are their twin `swapped()`.
+- `internal/processor/` – `ProcessorRegistry` (built-in processors plus the builder's, names
+  unique), `ProcessorChain` (runs a spec's pre- or post-processors in order) and
+  `builtInProcessors` (`UNWRAP`, `REMOVE`, `REMOVE_NULLS`). `CompiledSpec` runs the pre-processors
+  on the copied input and the post-processors on the output; the trace carries the pre-processed
+  input, since its input paths point into it.
 - `internal/validation/` – the built-in spec rules (`*Validator`, listed in `MappingRule.kt`'s
   `builtInRules`) and the scalar check.
 - Tracing (`CompiledSpec.trace`): `TransformationExecutor` records a `TracedWrite` at each write
@@ -44,7 +51,7 @@ To add one, follow the `create-operation` skill (`.claude/skills/create-operatio
 - Mappings with wildcards on both sides (`$[*].a.ids[*]` → `$.a[*].codes[*]`) are expanded by
   `PathManipulationService.expandArrayPaths` into definite mappings using `Option.AS_PATH_LIST`.
   Same wildcard count keeps every index; fewer target wildcards flatten the innermost levels.
-  An operand path with wildcards (`additionalTransform.sourcePath`) takes the leading source
+  An operand path with wildcards (`operation.operandPath`) takes the leading source
   indexes, so it reads the same element (`$[*].items[*].qty`) or one of its parents (`$[*].rate`).
 - Single-wildcard sources (`$.a[*].n` → `$.r[*].n`) are expanded the same way, so an element
   without the field leaves a gap instead of shifting the next ones. Sources that cannot be aligned

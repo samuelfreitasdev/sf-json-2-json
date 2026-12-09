@@ -6,6 +6,44 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-09
+
+### Added
+
+- Pre- and post-processors: a spec's `preProcessors` change the whole input before the mappings
+  read it, and its `postProcessors` change the output after they write it. Built in: `UNWRAP`
+  (the value at a path becomes the document), `REMOVE` (delete what paths match) and
+  `REMOVE_NULLS`. An application adds its own with `JsonTransformer.builder().processor(...)`
+  and the new `Processor` type. Unknown processors and refused `args` are validation errors
+  (`UNKNOWN_PROCESSOR`, `INVALID_PROCESSOR_ARGS`), and a failing processor fails the
+  transformation (`PROCESSOR_FAILED`). The trace returns the pre-processed input, and the
+  Debugger shows it in a **Processed** view, where the highlights point
+  ([#63](https://github.com/samuelfreitasdev/sf-json-2-json/pull/63)).
+
+### Changed
+
+- **Breaking:** operators have the names used elsewhere (SQL, Excel, MongoDB, JavaScript), and
+  the operand order is in the name instead of an `LHS_`/`RHS_` prefix: `RHS_STRING_CONCAT` is
+  `CONCAT`, `LHS_STRING_CONCAT` is `PREPEND`, `RHS_SUB` is `SUBTRACT`, `LHS_SUB` is
+  `SUBTRACT_FROM`, `MUL` is `MULTIPLY`, `RHS_DIV` is `DIVIDE`, `LHS_DIV` is `DIVIDE_INTO`,
+  `TO_EPOCHMILLIS` is `TO_EPOCH_MILLIS` and `TO_ISO8601` is `TO_ISO_8601`
+  ([#62](https://github.com/samuelfreitasdev/sf-json-2-json/pull/62)).
+- **Breaking:** a mapping writes a constant with `"constant": X` instead of
+  `"additionalTransform": { "constantSourceValue": X }`, and an operation is
+  `"operation": { "operator", "operand" | "operandPath" }` instead of
+  `"additionalTransform": { "operator", "constantSourceValue" | "sourcePath" }`. In the model,
+  `SourceTransform` is `Operation` and `PathMapping` has `constant` and `operation`. A mapping
+  with both a source and a constant is rejected (`CONSTANT_WITH_SOURCE`); before, the constant
+  was ignored. `EMPTY_ADDITIONAL_TRANSFORM` and `OPERAND_WITHOUT_OPERATOR` are gone, as nothing
+  can raise them any more. The app rewrites the specs it has stored when it starts
+  ([#62](https://github.com/samuelfreitasdev/sf-json-2-json/pull/62)).
+
+### Fixed
+
+- Arithmetic on decimals gives the exact decimal result instead of a binary approximation:
+  `24 × 0.1` is `2.4`, not `2.4000000000000004`. A division that never ends is rounded to 16
+  significant digits ([#61](https://github.com/samuelfreitasdev/sf-json-2-json/pull/61)).
+
 ## [1.0.0] - 2026-12-09
 
 The first release.
@@ -109,5 +147,6 @@ The first release.
 - Apache License 2.0, contributing guide, code of conduct, security policy, issue and pull
   request templates; git flow with **CI** (`./gradlew build` on JDK 21 and 25) and **PR rules** checks.
 
-[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/releases/tag/v1.0.0

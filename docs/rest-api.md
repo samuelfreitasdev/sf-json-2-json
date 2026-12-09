@@ -8,7 +8,7 @@ at `/v3/api-docs` and the Swagger UI at `/swagger-ui.html` while the app runs.
 | Method and path                            | Body                          | Returns                          |
 |--------------------------------------------|-------------------------------|----------------------------------|
 | `POST /api/transform`                      | `{ "specification", "input" }` | the output                      |
-| `POST /api/transform/trace`                | `{ "specification", "input" }` | `{ "output", "trace" }`, see [Tracing](library.md#tracing) |
+| `POST /api/transform/trace`                | `{ "specification", "input" }` | `{ "output", "trace", "input" }`, see [Tracing](library.md#tracing) |
 | `POST /api/specification/{name}/transform` | the input                     | the output of the active version |
 
 ```bash

@@ -7,6 +7,8 @@ import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.concretePaths
 import br.com.sf.json2json.transformer.deep.support.indexesOf
 import br.com.sf.json2json.transformer.deep.support.numbers
+import java.math.BigDecimal
+import java.math.MathContext
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -19,17 +21,25 @@ class ArithmeticOperationTest : DeepTransformationTest() {
     private val balancePath = "$ACCOUNTS.balance"
     private val balances = source.numbers(balancePath)
 
+    /** Decimal division as the engine does it: exact, or 16 significant digits if it never ends. */
+    private fun decimalDivide(a: Double, b: Double): Double {
+        val (x, y) = BigDecimal(a.toString()) to BigDecimal(b.toString())
+        return runCatching { x.divide(y) }
+            .getOrElse { x.divide(y, MathContext.DECIMAL64) }
+            .toDouble()
+    }
+
     @Test
-    fun `applies ADD, MUL, SUB and DIV with constants to every balance`() {
+    fun `applies ADD, MULTIPLY, SUB and DIV with constants to every balance`() {
         val b = balancePath
         val result =
             transform(
-                PathMapping(b, "$.add[*]", additionalTransform = op("ADD", 10)),
-                PathMapping(b, "$.mul[*]", additionalTransform = op("MUL", 2)),
-                PathMapping(b, "$.rhsSub[*]", additionalTransform = op("RHS_SUB", 100)),
-                PathMapping(b, "$.lhsSub[*]", additionalTransform = op("LHS_SUB", 100)),
-                PathMapping(b, "$.rhsDiv[*]", additionalTransform = op("RHS_DIV", 10)),
-                PathMapping(b, "$.lhsDiv[*]", additionalTransform = op("LHS_DIV", 3000.0)),
+                PathMapping(b, "$.add[*]", operation = op("ADD", 10)),
+                PathMapping(b, "$.mul[*]", operation = op("MULTIPLY", 2)),
+                PathMapping(b, "$.rhsSub[*]", operation = op("SUBTRACT", 100)),
+                PathMapping(b, "$.lhsSub[*]", operation = op("SUBTRACT_FROM", 100)),
+                PathMapping(b, "$.rhsDiv[*]", operation = op("DIVIDE", 10)),
+                PathMapping(b, "$.lhsDiv[*]", operation = op("DIVIDE_INTO", 3000.0)),
             )
 
         assertAll(
@@ -38,7 +48,9 @@ class ArithmeticOperationTest : DeepTransformationTest() {
             { assertEquals(balances.map { it - 100 }, result.numbers("$.rhsSub")) },
             { assertEquals(balances.map { 100 - it }, result.numbers("$.lhsSub")) },
             { assertEquals(balances.map { it / 10 }, result.numbers("$.rhsDiv")) },
-            { assertEquals(balances.map { 3000.0 / it }, result.numbers("$.lhsDiv")) },
+            {
+                assertEquals(balances.map { decimalDivide(3000.0, it) }, result.numbers("$.lhsDiv"))
+            },
         )
     }
 
@@ -52,7 +64,7 @@ class ArithmeticOperationTest : DeepTransformationTest() {
                 PathMapping(
                     balancePath,
                     "$.withFee[*]",
-                    additionalTransform = op("ADD", sourcePath = feePath),
+                    operation = op("ADD", operandPath = feePath),
                 ),
             )
 
@@ -66,7 +78,7 @@ class ArithmeticOperationTest : DeepTransformationTest() {
                 PathMapping(
                     balancePath,
                     "$.r[*].c[*].ci[*].b[*].a[*].v",
-                    additionalTransform = op("MUL", sourcePath = "$.bank.regions[*].feeRate"),
+                    operation = op("MULTIPLY", operandPath = "$.bank.regions[*].feeRate"),
                 ),
             )
 
@@ -82,14 +94,14 @@ class ArithmeticOperationTest : DeepTransformationTest() {
     @Test
     fun `rejects an arithmetic operation on a text value`() {
         assertThrows<TransformationException> {
-            transform(PathMapping("$ACCOUNTS.id", "$.x[*]", additionalTransform = op("ADD", 1)))
+            transform(PathMapping("$ACCOUNTS.id", "$.x[*]", operation = op("ADD", 1)))
         }
     }
 
     @Test
     fun `raises TransformationException on division by zero`() {
         assertThrows<TransformationException> {
-            transform(PathMapping(balancePath, "$.x[*]", additionalTransform = op("RHS_DIV", 0)))
+            transform(PathMapping(balancePath, "$.x[*]", operation = op("DIVIDE", 0)))
         }
     }
 }

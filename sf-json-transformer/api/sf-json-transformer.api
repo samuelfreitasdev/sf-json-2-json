@@ -13,16 +13,17 @@ public final class br/com/sf/json2json/transformer/DefaultJsonPathConfiguration 
 public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
 	public static final field AMBIGUOUS_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field CONSTANT_NOT_SCALAR Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field CONSTANT_WITH_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field DUPLICATE_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field EMPTY_ADDITIONAL_TRANSFORM Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field INVALID_PATH Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field INVALID_PROCESSOR_ARGS Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field INVALID_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field OPERAND_WITHOUT_OPERATOR Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field OPERATION_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field OPERATOR_WITHOUT_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field PROCESSOR_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field RULE_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field SOURCE_NOT_READABLE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field SOURCE_NOT_SCALAR Lbr/com/sf/json2json/transformer/ErrorCode;
@@ -35,6 +36,7 @@ public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
 	public static final field UNARY_OPERATOR_WITH_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field UNKNOWN_LOOKUP_TABLE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field UNKNOWN_OPERATOR Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field UNKNOWN_PROCESSOR Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field WILDCARD_TARGET_WITHOUT_LIST_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field WRONG_VALUE_TYPE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -62,6 +64,7 @@ public final class br/com/sf/json2json/transformer/JsonTransformer$Builder {
 	public final fun configuration (Lcom/jayway/jsonpath/Configuration;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
 	public final fun nullValuePolicy (Lbr/com/sf/json2json/transformer/NullValuePolicy;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
 	public final fun operator (Lbr/com/sf/json2json/transformer/Operator;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
+	public final fun processor (Lbr/com/sf/json2json/transformer/Processor;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
 	public final fun rule (Lbr/com/sf/json2json/transformer/SpecRule;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
 }
 
@@ -90,6 +93,18 @@ public final class br/com/sf/json2json/transformer/Operator {
 public final class br/com/sf/json2json/transformer/Operator$Companion {
 	public final fun binary (Ljava/lang/String;Lbr/com/sf/json2json/transformer/ValueType;Lkotlin/jvm/functions/Function2;)Lbr/com/sf/json2json/transformer/Operator;
 	public final fun unary (Ljava/lang/String;Lbr/com/sf/json2json/transformer/ValueType;Lkotlin/jvm/functions/Function1;)Lbr/com/sf/json2json/transformer/Operator;
+}
+
+public final class br/com/sf/json2json/transformer/Processor {
+	public static final field Companion Lbr/com/sf/json2json/transformer/Processor$Companion;
+	public final fun getName ()Ljava/lang/String;
+	public static final fun of (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lbr/com/sf/json2json/transformer/Processor;
+	public static final fun of (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lbr/com/sf/json2json/transformer/Processor;
+}
+
+public final class br/com/sf/json2json/transformer/Processor$Companion {
+	public final fun of (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lbr/com/sf/json2json/transformer/Processor;
+	public final fun of (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lbr/com/sf/json2json/transformer/Processor;
 }
 
 public abstract interface class br/com/sf/json2json/transformer/SpecRule {

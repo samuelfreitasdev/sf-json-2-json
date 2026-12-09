@@ -4,16 +4,16 @@
     "description": "Both values must be text. A number to concatenate needs a lookup table or a source that is already text.",
     "examples": [
       {
-        "title": "LHS_STRING_CONCAT",
+        "title": "PREPEND",
         "description": "operand + source: puts the operand before the value.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.name",
               "target": "$.greeting",
-              "additionalTransform": {
-                "operator": "LHS_STRING_CONCAT",
-                "constantSourceValue": "Dear "
+              "operation": {
+                "operator": "PREPEND",
+                "operand": "Dear "
               }
             }
           ]
@@ -26,16 +26,16 @@
         }
       },
       {
-        "title": "RHS_STRING_CONCAT",
+        "title": "CONCAT",
         "description": "source + operand: puts the operand after the value. Here the operand is another field.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.file",
               "target": "$.fileName",
-              "additionalTransform": {
-                "operator": "RHS_STRING_CONCAT",
-                "sourcePath": "$.extension"
+              "operation": {
+                "operator": "CONCAT",
+                "operandPath": "$.extension"
               }
             }
           ]
@@ -62,9 +62,9 @@
             {
               "source": "$.price",
               "target": "$.total",
-              "additionalTransform": {
+              "operation": {
                 "operator": "ADD",
-                "sourcePath": "$.shipping"
+                "operandPath": "$.shipping"
               }
             }
           ]
@@ -78,16 +78,16 @@
         }
       },
       {
-        "title": "MUL",
+        "title": "MULTIPLY",
         "description": "source × operand. With wildcards, the operand is read at the same index as each source element.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.items[*].price",
               "target": "$.lines[*].total",
-              "additionalTransform": {
-                "operator": "MUL",
-                "sourcePath": "$.items[*].qty"
+              "operation": {
+                "operator": "MULTIPLY",
+                "operandPath": "$.items[*].qty"
               }
             }
           ]
@@ -116,16 +116,16 @@
         }
       },
       {
-        "title": "RHS_SUB",
+        "title": "SUBTRACT",
         "description": "source − operand.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.price",
               "target": "$.toPay",
-              "additionalTransform": {
-                "operator": "RHS_SUB",
-                "sourcePath": "$.discount"
+              "operation": {
+                "operator": "SUBTRACT",
+                "operandPath": "$.discount"
               }
             }
           ]
@@ -139,16 +139,16 @@
         }
       },
       {
-        "title": "LHS_SUB",
+        "title": "SUBTRACT_FROM",
         "description": "operand − source: the operand comes first.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.used",
               "target": "$.remaining",
-              "additionalTransform": {
-                "operator": "LHS_SUB",
-                "constantSourceValue": 100
+              "operation": {
+                "operator": "SUBTRACT_FROM",
+                "operand": 100
               }
             }
           ]
@@ -161,16 +161,16 @@
         }
       },
       {
-        "title": "RHS_DIV",
+        "title": "DIVIDE",
         "description": "source ÷ operand. An inexact result becomes a decimal.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.total",
               "target": "$.perPerson",
-              "additionalTransform": {
-                "operator": "RHS_DIV",
-                "sourcePath": "$.people"
+              "operation": {
+                "operator": "DIVIDE",
+                "operandPath": "$.people"
               }
             }
           ]
@@ -184,16 +184,16 @@
         }
       },
       {
-        "title": "LHS_DIV",
+        "title": "DIVIDE_INTO",
         "description": "operand ÷ source: the operand comes first.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.qty",
               "target": "$.share",
-              "additionalTransform": {
-                "operator": "LHS_DIV",
-                "constantSourceValue": 100
+              "operation": {
+                "operator": "DIVIDE_INTO",
+                "operand": 100
               }
             }
           ]
@@ -219,9 +219,9 @@
             {
               "source": "$.paid",
               "target": "$.done",
-              "additionalTransform": {
+              "operation": {
                 "operator": "AND",
-                "sourcePath": "$.shipped"
+                "operandPath": "$.shipped"
               }
             }
           ]
@@ -242,9 +242,9 @@
             {
               "source": "$.paid",
               "target": "$.started",
-              "additionalTransform": {
+              "operation": {
                 "operator": "OR",
-                "sourcePath": "$.shipped"
+                "operandPath": "$.shipped"
               }
             }
           ]
@@ -265,9 +265,9 @@
             {
               "source": "$.express",
               "target": "$.validChoice",
-              "additionalTransform": {
+              "operation": {
                 "operator": "XOR",
-                "sourcePath": "$.pickup"
+                "operandPath": "$.pickup"
               }
             }
           ]
@@ -288,7 +288,7 @@
             {
               "source": "$.active",
               "target": "$.inactive",
-              "additionalTransform": {
+              "operation": {
                 "operator": "NOT"
               }
             }
@@ -308,15 +308,15 @@
     "description": "Unary: they take no operand. Instants are UTC, so the output is the same on any machine.",
     "examples": [
       {
-        "title": "TO_EPOCHMILLIS",
+        "title": "TO_EPOCH_MILLIS",
         "description": "ISO-8601 instant text → epoch milliseconds.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.createdAt",
               "target": "$.createdAtMillis",
-              "additionalTransform": {
-                "operator": "TO_EPOCHMILLIS"
+              "operation": {
+                "operator": "TO_EPOCH_MILLIS"
               }
             }
           ]
@@ -329,15 +329,15 @@
         }
       },
       {
-        "title": "TO_ISO8601",
+        "title": "TO_ISO_8601",
         "description": "Whole number of epoch milliseconds → ISO-8601 instant text.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.epoch",
               "target": "$.createdAt",
-              "additionalTransform": {
-                "operator": "TO_ISO8601"
+              "operation": {
+                "operator": "TO_ISO_8601"
               }
             }
           ]

@@ -41,7 +41,7 @@
       {
         "source": "$.bank.regions[*].branches[*].accounts[*].balance",
         "target": "$.report[*].branches[*].accounts[*].charged",
-        "additionalTransform": { "operator": "MUL", "sourcePath": "$.bank.regions[*].fee" }
+        "operation": { "operator": "MULTIPLY", "operandPath": "$.bank.regions[*].fee" }
       },
       { "source": "$.bank.regions[*].branches[*].accounts[*].id", "target": "$.allIds[*]" },
       {

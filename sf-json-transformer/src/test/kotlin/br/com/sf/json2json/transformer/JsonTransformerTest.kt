@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -34,16 +34,15 @@ class JsonTransformerTest {
 
     @Test
     fun `writes constants from an empty input object`() {
-        val constant = SourceTransform(constantSourceValue = "fixed")
         val model =
-            TransformationModel(pathMappings = listOf(PathMapping(null, "$.k", null, constant)))
+            TransformationModel(pathMappings = listOf(PathMapping(null, "$.k", constant = "fixed")))
 
         assertEquals(mapOf("k" to "fixed"), transformer.transform(emptyMap<String, Any?>(), model))
     }
 
     @Test
     fun `surfaces an invalid spec as the library's validation error, one line per problem`() {
-        val unknown = SourceTransform(operator = "FOO", constantSourceValue = 1)
+        val unknown = Operation(operator = "FOO", operand = 1)
         val model =
             TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, unknown)))
 
@@ -57,7 +56,7 @@ class JsonTransformerTest {
 
     @Test
     fun `validates a spec without an input`() {
-        val unknown = SourceTransform(operator = "FOO", constantSourceValue = 1)
+        val unknown = Operation(operator = "FOO", operand = 1)
         val invalid =
             TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, unknown)))
 
@@ -67,7 +66,7 @@ class JsonTransformerTest {
 
     @Test
     fun `surfaces a failing mapping as the library's transformation error`() {
-        val byZero = SourceTransform(operator = "RHS_DIV", constantSourceValue = 0)
+        val byZero = Operation(operator = "DIVIDE", operand = 0)
         val model =
             TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, byZero)))
 
@@ -132,7 +131,7 @@ class JsonTransformerTest {
                         PathMapping(
                             null,
                             "$.out[*].flag",
-                            additionalTransform = SourceTransform(constantSourceValue = true),
+                            constant = true,
                         ),
                     ),
             )

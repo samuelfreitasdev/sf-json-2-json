@@ -2,17 +2,26 @@
 export interface TransformationModel {
   pathMappings: PathMapping[];
   lookupTables?: LookupTable[];
+  preProcessors?: ProcessorCall[];
+  postProcessors?: ProcessorCall[];
+}
+
+/** A step that changes the whole input (pre) or output (post): a processor's name and its args. */
+export interface ProcessorCall {
+  processor: string;
+  args?: Record<string, unknown>;
 }
 
 export interface PathMapping {
   source?: string | null;
   target: string;
   lookupTable?: string | null;
-  additionalTransform?: {
-    operator?: string | null;
-    sourcePath?: string | null;
-    constantSourceValue?: unknown;
+  operation?: {
+    operator: string;
+    operand?: unknown;
+    operandPath?: string | null;
   } | null;
+  constant?: unknown;
 }
 
 export interface LookupTable {
@@ -24,6 +33,8 @@ export interface LookupTable {
 export interface TracedTransformation {
   output: unknown;
   trace: MappingTrace[];
+  /** The input after the pre-processors, which the trace's input paths point into; null without them. */
+  input?: unknown;
 }
 
 /** What the path mapping at `index` wrote; empty when it matched nothing. */

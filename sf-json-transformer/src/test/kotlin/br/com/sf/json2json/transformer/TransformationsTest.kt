@@ -115,7 +115,7 @@ class TransformationsTest {
             """
             { "pathMappings": [ {
                 "source": "$.a", "target": "$.b",
-                "additionalTransform": { "operator": "FOO", "constantSourceValue": 1 }
+                "operation": { "operator": "FOO", "operand": 1 }
             } ] }
             """
         assertThrows<SpecValidationException> { transformer.compile(spec) }

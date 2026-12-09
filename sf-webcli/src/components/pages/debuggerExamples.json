@@ -40,16 +40,14 @@
             },
             {
               "target": "$.invoice.currency",
-              "additionalTransform": {
-                "constantSourceValue": "BRL"
-              }
+              "constant": "BRL"
             },
             {
               "source": "$.order.customer.first",
               "target": "$.invoice.customer.greeting",
-              "additionalTransform": {
-                "operator": "LHS_STRING_CONCAT",
-                "constantSourceValue": "Dear "
+              "operation": {
+                "operator": "PREPEND",
+                "operand": "Dear "
               }
             },
             {
@@ -75,9 +73,9 @@
             {
               "source": "$.order.items[*].price",
               "target": "$.invoice.lines[*].total",
-              "additionalTransform": {
-                "operator": "MUL",
-                "sourcePath": "$.order.items[*].qty"
+              "operation": {
+                "operator": "MULTIPLY",
+                "operandPath": "$.order.items[*].qty"
               }
             },
             {
@@ -88,9 +86,9 @@
             {
               "source": "$.order.payment.total",
               "target": "$.invoice.payment.installmentValue",
-              "additionalTransform": {
-                "operator": "RHS_DIV",
-                "sourcePath": "$.order.payment.installments"
+              "operation": {
+                "operator": "DIVIDE",
+                "operandPath": "$.order.payment.installments"
               }
             }
           ]
@@ -1190,9 +1188,9 @@
             {
               "source": "$.regions[*].stores[*].orders[*].items[*].price",
               "target": "$.report[*].stores[*].orders[*].lines[*].total",
-              "additionalTransform": {
-                "operator": "MUL",
-                "sourcePath": "$.regions[*].stores[*].orders[*].items[*].qty"
+              "operation": {
+                "operator": "MULTIPLY",
+                "operandPath": "$.regions[*].stores[*].orders[*].items[*].qty"
               }
             },
             {
@@ -1203,16 +1201,14 @@
             {
               "source": "$.regions[*].stores[*].orders[*].items[*].price",
               "target": "$.report[*].stores[*].orders[*].lines[*].points",
-              "additionalTransform": {
-                "operator": "MUL",
-                "sourcePath": "$.regions[*].stores[*].pointsPerReal"
+              "operation": {
+                "operator": "MULTIPLY",
+                "operandPath": "$.regions[*].stores[*].pointsPerReal"
               }
             },
             {
               "target": "$.report[*].stores[*].orders[*].lines[*].unit",
-              "additionalTransform": {
-                "constantSourceValue": "UN"
-              }
+              "constant": "UN"
             }
           ]
         },
@@ -1431,27 +1427,19 @@
             },
             {
               "target": "$.invoice.currency",
-              "additionalTransform": {
-                "constantSourceValue": "BRL"
-              }
+              "constant": "BRL"
             },
             {
               "target": "$.invoice.issuer.taxId",
-              "additionalTransform": {
-                "constantSourceValue": "12.345.678/0001-90"
-              }
+              "constant": "12.345.678/0001-90"
             },
             {
               "target": "$.invoice.schemaVersion",
-              "additionalTransform": {
-                "constantSourceValue": 2
-              }
+              "constant": 2
             },
             {
               "target": "$.invoice.draft",
-              "additionalTransform": {
-                "constantSourceValue": false
-              }
+              "constant": false
             }
           ]
         },
@@ -1484,15 +1472,11 @@
           "pathMappings": [
             {
               "target": "$.invoices[*].currency",
-              "additionalTransform": {
-                "constantSourceValue": "BRL"
-              }
+              "constant": "BRL"
             },
             {
               "target": "$.invoices[*].lines[*].unit",
-              "additionalTransform": {
-                "constantSourceValue": "UN"
-              }
+              "constant": "UN"
             },
             {
               "source": "$.orders[*].id",
@@ -1953,23 +1937,23 @@
     "examples": [
       {
         "title": "Prefix and suffix",
-        "description": "LHS_STRING_CONCAT puts the operand first, RHS_STRING_CONCAT puts it last, for each customer.",
+        "description": "PREPEND puts the operand first, CONCAT puts it last, for each customer.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.customers[*].firstName",
               "target": "$.letters[*].greeting",
-              "additionalTransform": {
-                "operator": "LHS_STRING_CONCAT",
-                "constantSourceValue": "Dear "
+              "operation": {
+                "operator": "PREPEND",
+                "operand": "Dear "
               }
             },
             {
               "source": "$.customers[*].id",
               "target": "$.letters[*].file",
-              "additionalTransform": {
-                "operator": "RHS_STRING_CONCAT",
-                "constantSourceValue": "-welcome.pdf"
+              "operation": {
+                "operator": "CONCAT",
+                "operand": "-welcome.pdf"
               }
             }
           ]
@@ -2019,9 +2003,9 @@
             {
               "source": "$.contacts[*].phone.area",
               "target": "$.directory[*].phone",
-              "additionalTransform": {
-                "operator": "RHS_STRING_CONCAT",
-                "sourcePath": "$.contacts[*].phone.number"
+              "operation": {
+                "operator": "CONCAT",
+                "operandPath": "$.contacts[*].phone.number"
               }
             }
           ]
@@ -2075,7 +2059,7 @@
     "examples": [
       {
         "title": "Arithmetic",
-        "description": "ADD, RHS_SUB, MUL and RHS_DIV on a cart, with a constant or another path.",
+        "description": "ADD, SUBTRACT, MULTIPLY and DIVIDE on a cart, with a constant or another path.",
         "spec": {
           "pathMappings": [
             {
@@ -2085,33 +2069,33 @@
             {
               "source": "$.cart.items[*].price",
               "target": "$.lines[*].netPrice",
-              "additionalTransform": {
-                "operator": "RHS_SUB",
-                "sourcePath": "$.cart.items[*].discount"
+              "operation": {
+                "operator": "SUBTRACT",
+                "operandPath": "$.cart.items[*].discount"
               }
             },
             {
               "source": "$.cart.items[*].price",
               "target": "$.lines[*].total",
-              "additionalTransform": {
-                "operator": "MUL",
-                "sourcePath": "$.cart.items[*].qty"
+              "operation": {
+                "operator": "MULTIPLY",
+                "operandPath": "$.cart.items[*].qty"
               }
             },
             {
               "source": "$.cart.shipping.fee",
               "target": "$.shipping",
-              "additionalTransform": {
+              "operation": {
                 "operator": "ADD",
-                "sourcePath": "$.cart.shipping.insurance"
+                "operandPath": "$.cart.shipping.insurance"
               }
             },
             {
               "source": "$.cart.payment.total",
               "target": "$.installmentValue",
-              "additionalTransform": {
-                "operator": "RHS_DIV",
-                "sourcePath": "$.cart.payment.installments"
+              "operation": {
+                "operator": "DIVIDE",
+                "operandPath": "$.cart.payment.installments"
               }
             }
           ]
@@ -2172,7 +2156,7 @@
       },
       {
         "title": "Operand order and big numbers",
-        "description": "LHS_ puts the operand first; results stay exact past the size of an Int.",
+        "description": "SUBTRACT_FROM and DIVIDE_INTO put the operand first; results stay exact past the size of an Int.",
         "spec": {
           "pathMappings": [
             {
@@ -2182,25 +2166,25 @@
             {
               "source": "$.products[*].reserved",
               "target": "$.stock[*].available",
-              "additionalTransform": {
-                "operator": "LHS_SUB",
-                "constantSourceValue": 100
+              "operation": {
+                "operator": "SUBTRACT_FROM",
+                "operand": 100
               }
             },
             {
               "source": "$.batch.boxes",
               "target": "$.batch.unitsPerBox",
-              "additionalTransform": {
-                "operator": "LHS_DIV",
-                "constantSourceValue": 200
+              "operation": {
+                "operator": "DIVIDE_INTO",
+                "operand": 200
               }
             },
             {
               "source": "$.analytics.pageViews",
               "target": "$.analytics.totalHits",
-              "additionalTransform": {
+              "operation": {
                 "operator": "ADD",
-                "sourcePath": "$.analytics.apiCalls"
+                "operandPath": "$.analytics.apiCalls"
               }
             }
           ]
@@ -2268,25 +2252,25 @@
             {
               "source": "$.orders[*].paid",
               "target": "$.status[*].done",
-              "additionalTransform": {
+              "operation": {
                 "operator": "AND",
-                "sourcePath": "$.orders[*].shipped"
+                "operandPath": "$.orders[*].shipped"
               }
             },
             {
               "source": "$.orders[*].paid",
               "target": "$.status[*].started",
-              "additionalTransform": {
+              "operation": {
                 "operator": "OR",
-                "sourcePath": "$.orders[*].shipped"
+                "operandPath": "$.orders[*].shipped"
               }
             },
             {
               "source": "$.orders[*].paid",
               "target": "$.status[*].needsAttention",
-              "additionalTransform": {
+              "operation": {
                 "operator": "XOR",
-                "sourcePath": "$.orders[*].shipped"
+                "operandPath": "$.orders[*].shipped"
               }
             }
           ]
@@ -2352,7 +2336,7 @@
             {
               "source": "$.store.open",
               "target": "$.store.closed",
-              "additionalTransform": {
+              "operation": {
                 "operator": "NOT"
               }
             },
@@ -2363,14 +2347,14 @@
             {
               "source": "$.products[*].inStock",
               "target": "$.catalog[*].soldOut",
-              "additionalTransform": {
+              "operation": {
                 "operator": "NOT"
               }
             },
             {
               "source": "$.products[?(@.category == 'electronics')].inStock",
               "target": "$.electronicsSoldOut",
-              "additionalTransform": {
+              "operation": {
                 "operator": "NOT"
               }
             }
@@ -2438,14 +2422,14 @@
     "examples": [
       {
         "title": "ISO-8601 to epoch milliseconds",
-        "description": "TO_EPOCHMILLIS reads an ISO-8601 instant, with or without fractions of a second.",
+        "description": "TO_EPOCH_MILLIS reads an ISO-8601 instant, with or without fractions of a second.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.order.createdAt",
               "target": "$.order.createdAtMillis",
-              "additionalTransform": {
-                "operator": "TO_EPOCHMILLIS"
+              "operation": {
+                "operator": "TO_EPOCH_MILLIS"
               }
             },
             {
@@ -2455,8 +2439,8 @@
             {
               "source": "$.tracking[*].at",
               "target": "$.timeline[*].millis",
-              "additionalTransform": {
-                "operator": "TO_EPOCHMILLIS"
+              "operation": {
+                "operator": "TO_EPOCH_MILLIS"
               }
             }
           ]
@@ -2503,7 +2487,7 @@
       },
       {
         "title": "Epoch milliseconds to ISO-8601",
-        "description": "TO_ISO8601 writes a UTC instant, for each element of a list too.",
+        "description": "TO_ISO_8601 writes a UTC instant, for each element of a list too.",
         "spec": {
           "pathMappings": [
             {
@@ -2517,8 +2501,8 @@
             {
               "source": "$.logs[*].ts",
               "target": "$.entries[*].timestamp",
-              "additionalTransform": {
-                "operator": "TO_ISO8601"
+              "operation": {
+                "operator": "TO_ISO_8601"
               }
             }
           ]
@@ -2575,6 +2559,245 @@
     ]
   },
   {
+    "name": "Pre- and post-processing",
+    "examples": [
+      {
+        "title": "Unwrap an API envelope",
+        "description": "UNWRAP makes the response's data the input, so the paths skip the envelope; open the Processed view of the input.",
+        "spec": {
+          "preProcessors": [
+            {
+              "processor": "UNWRAP",
+              "args": {
+                "path": "$.data"
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.orders[*].id",
+              "target": "$.invoices[*].number"
+            },
+            {
+              "source": "$.orders[*].customer.name",
+              "target": "$.invoices[*].billTo"
+            },
+            {
+              "source": "$.orders[*].total",
+              "target": "$.invoices[*].amount"
+            },
+            {
+              "target": "$.invoices[*].currency",
+              "constant": "BRL"
+            }
+          ]
+        },
+        "input": {
+          "status": 200,
+          "meta": {
+            "requestId": "c1f3-77ab",
+            "page": 1,
+            "pageSize": 2,
+            "totalPages": 4
+          },
+          "data": {
+            "orders": [
+              {
+                "id": "ORD-2026-0042",
+                "customer": {
+                  "name": "Ana Silva",
+                  "email": "ana@example.com"
+                },
+                "total": 275.3
+              },
+              {
+                "id": "ORD-2026-0043",
+                "customer": {
+                  "name": "Bruno Costa",
+                  "email": "bruno@example.com"
+                },
+                "total": 48
+              }
+            ]
+          }
+        },
+        "expected": {
+          "invoices": [
+            {
+              "number": "ORD-2026-0042",
+              "billTo": "Ana Silva",
+              "amount": 275.3,
+              "currency": "BRL"
+            },
+            {
+              "number": "ORD-2026-0043",
+              "billTo": "Bruno Costa",
+              "amount": 48,
+              "currency": "BRL"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Drop internal fields before mapping",
+        "description": "REMOVE deletes the cost and supplier fields from every item, so copying whole items leaves them out.",
+        "spec": {
+          "preProcessors": [
+            {
+              "processor": "REMOVE",
+              "args": {
+                "paths": [
+                  "$.order.items[*].unitCost",
+                  "$.order.items[*].supplier",
+                  "$.order.audit"
+                ]
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.order.id",
+              "target": "$.quote.number"
+            },
+            {
+              "source": "$.order.items[*]",
+              "target": "$.quote.lines[*]"
+            }
+          ]
+        },
+        "input": {
+          "order": {
+            "id": "ORD-2026-0042",
+            "audit": {
+              "createdBy": "erp-sync",
+              "updatedAt": "2026-03-14T09:15:02Z"
+            },
+            "items": [
+              {
+                "sku": "BK-1023",
+                "name": "Clean Code",
+                "qty": 1,
+                "price": 89.9,
+                "unitCost": 52.1,
+                "supplier": "Distribuidora Alfa"
+              },
+              {
+                "sku": "EL-2201",
+                "name": "USB-C cable",
+                "qty": 3,
+                "price": 39.5,
+                "unitCost": 11.75,
+                "supplier": "Cabos & Cia"
+              }
+            ]
+          }
+        },
+        "expected": {
+          "quote": {
+            "number": "ORD-2026-0042",
+            "lines": [
+              {
+                "sku": "BK-1023",
+                "name": "Clean Code",
+                "qty": 1,
+                "price": 89.9
+              },
+              {
+                "sku": "EL-2201",
+                "name": "USB-C cable",
+                "qty": 3,
+                "price": 39.5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "title": "Clean the output",
+        "description": "After the mappings, REMOVE_NULLS drops the fields the input had as null, and REMOVE takes out a field used only along the way.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.customer.id",
+              "target": "$.contact.id"
+            },
+            {
+              "source": "$.customer.name",
+              "target": "$.contact.name"
+            },
+            {
+              "source": "$.customer.phone",
+              "target": "$.contact.phone"
+            },
+            {
+              "source": "$.customer.company",
+              "target": "$.contact.company"
+            },
+            {
+              "source": "$.customer.addresses[*].city",
+              "target": "$.contact.addresses[*].city"
+            },
+            {
+              "source": "$.customer.addresses[*].complement",
+              "target": "$.contact.addresses[*].complement"
+            },
+            {
+              "source": "$.customer.score",
+              "target": "$.contact.internalScore"
+            }
+          ],
+          "postProcessors": [
+            {
+              "processor": "REMOVE_NULLS"
+            },
+            {
+              "processor": "REMOVE",
+              "args": {
+                "paths": [
+                  "$.contact.internalScore"
+                ]
+              }
+            }
+          ]
+        },
+        "input": {
+          "customer": {
+            "id": 1042,
+            "name": "Ana Silva",
+            "phone": null,
+            "company": null,
+            "score": 87,
+            "addresses": [
+              {
+                "city": "Recife",
+                "complement": "Apt 302"
+              },
+              {
+                "city": "Olinda",
+                "complement": null
+              }
+            ]
+          }
+        },
+        "expected": {
+          "contact": {
+            "id": 1042,
+            "name": "Ana Silva",
+            "addresses": [
+              {
+                "city": "Recife",
+                "complement": "Apt 302"
+              },
+              {
+                "city": "Olinda"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "name": "Errors",
     "examples": [
       {
@@ -2589,9 +2812,9 @@
             {
               "source": "$.orders[*].items[*].price",
               "target": "$.invoices[*].lines[*].total",
-              "additionalTransform": {
-                "operator": "MULTIPLY",
-                "sourcePath": "$.orders[*].items[*].qty"
+              "operation": {
+                "operator": "TIMES",
+                "operandPath": "$.orders[*].items[*].qty"
               }
             },
             {
@@ -2679,9 +2902,9 @@
             {
               "source": "$.items[*].price",
               "target": "$.lines[*].total",
-              "additionalTransform": {
-                "operator": "MUL",
-                "sourcePath": "$.items[*].qty"
+              "operation": {
+                "operator": "MULTIPLY",
+                "operandPath": "$.items[*].qty"
               }
             }
           ]

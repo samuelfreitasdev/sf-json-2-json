@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
@@ -41,8 +41,7 @@ class InvalidPathTest {
 
     @Test
     fun `rejects an empty target of a constant`() {
-        val constant =
-            PathMapping(null, "", additionalTransform = SourceTransform(constantSourceValue = 1))
+        val constant = PathMapping(null, "", constant = 1)
 
         assertTrue("INVALID_PATH" in rejects(constant))
     }
@@ -53,7 +52,7 @@ class InvalidPathTest {
             PathMapping(
                 "$.a",
                 "$.b",
-                additionalTransform = SourceTransform(operator = "ADD", sourcePath = ""),
+                operation = Operation(operator = "ADD", operandPath = ""),
             )
 
         assertTrue("INVALID_PATH" in rejects(mapping))

@@ -22,8 +22,8 @@ enum class ErrorCode {
     TARGET_HAS_MORE_WILDCARDS,
     /** A mapping has neither a source nor a constant. */
     MISSING_SOURCE,
-    /** An `additionalTransform` has no operator, no operand and no constant. */
-    EMPTY_ADDITIONAL_TRANSFORM,
+    /** A mapping has both a source and a constant. */
+    CONSTANT_WITH_SOURCE,
     /** An operator name no operator has. */
     UNKNOWN_OPERATOR,
     /** An operator on a mapping without a source. */
@@ -32,11 +32,9 @@ enum class ErrorCode {
     UNARY_OPERATOR_WITH_OPERAND,
     /** A binary operator without its operand. */
     MISSING_OPERAND,
-    /** Both `constantSourceValue` and `sourcePath` are set. */
+    /** Both `operand` and `operandPath` are set. */
     AMBIGUOUS_OPERAND,
-    /** An operand path without an operator to use it. */
-    OPERAND_WITHOUT_OPERATOR,
-    /** A constant that is an object or a list. */
+    /** A constant or an operand that is an object or a list. */
     CONSTANT_NOT_SCALAR,
     MISSING_TABLE_NAME,
     INVALID_TABLE_NAME,
@@ -44,6 +42,10 @@ enum class ErrorCode {
     DUPLICATE_TABLE_NAME,
     /** A mapping names a lookup table the spec does not define. */
     UNKNOWN_LOOKUP_TABLE,
+    /** A pre- or post-processor name no processor has. */
+    UNKNOWN_PROCESSOR,
+    /** A processor's check refused the args of a step. */
+    INVALID_PROCESSOR_ARGS,
     /**
      * A rule added with `JsonTransformer.Builder.rule` rejected the spec; it writes the
      * description.
@@ -60,6 +62,8 @@ enum class ErrorCode {
     WRONG_VALUE_TYPE,
     /** An operator failed on its values, such as a division by zero. */
     OPERATION_FAILED,
+    /** A processor rejected its document, or returned something other than a document. */
+    PROCESSOR_FAILED,
     /** The target is below a value, or is an index into an object. */
     TARGET_NOT_WRITABLE,
     /** The target to write does not point to a single place. */

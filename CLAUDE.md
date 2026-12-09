@@ -19,7 +19,7 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 | Module                | Role                                                                                                  |
 |-----------------------|-------------------------------------------------------------------------------------------------------|
 | `buildSrc`            | Convention plugins: `app.base` (Kotlin JVM, Spotless/ktfmt, JUnit Platform) and `app.publish` (Maven Central). Modules declare coroutines, logging and reflection themselves, so the library's POM only lists what it uses.                |
-| `sf-core`             | Published with the library: the transformation model (`TransformationModel`, `PathMapping`, `SourceTransform`, `LookupTable`, trace types) and the `EntityTransformerApi` port. |
+| `sf-core`             | Published with the library: the transformation model (`TransformationModel`, `PathMapping`, `Operation`, `LookupTable`, trace types) and the `EntityTransformerApi` port. |
 | `sf-domain`           | The app's domain, not published: `Specification`, `SpecificationSummary`, the `SpecificationPort` port and its exceptions. |
 | `sf-json-transformer` | The JSONPath transformation engine (implements `EntityTransformerApi`). Uses Jackson 3 through JsonPath's `Jackson3JsonProvider`/`Jackson3MappingProvider`. |
 | `sf-repository`       | R2DBC adapter for `SpecificationPort` + Flyway migrations (`src/main/resources/db/migration`).        |
@@ -101,13 +101,14 @@ Say in the PR when one of these is knowingly bent.
   - New operation → a new `Operator` in `OperatorRegistry` (follow the `create-operation` skill
     in `.claude/skills/`). Don't grow a `when` in an executor.
   - New spec rule → a new `SpecRule` (or `MappingRule`) in `builtInRules`.
+  - New whole-document step → a new `Processor` in `builtInProcessors`.
   - Parsing, validation, extraction and writing stay in their own services.
   - Collaborators are injected through constructors with defaults. When they are internal
     types, they are built inside the public entry point from its public options, as
     `JsonTransformer` does with its `Builder`.
 - **Public API is deliberate.** In the published modules (`sf-core`, `sf-json-transformer`) only
   the entry points, the model, the exceptions and the extension types (`Operator`, `ValueType`,
-  `SpecRule`) are public; everything else is `internal`. The
+  `Processor`, `SpecRule`) are public; everything else is `internal`. The
   public API is recorded in `<module>/api/<module>.api`, and `./gradlew build` fails when it
   changes: if the change is intended, run `./gradlew updateKotlinAbi` and commit the dump.
 - **Errors** are the library's own exceptions, with messages from the resource bundle.

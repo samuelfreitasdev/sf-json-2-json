@@ -7,7 +7,7 @@ the errors) is in package `br.com.sf.json2json.transformer`; everything under
 
 ## Installation
 
-The artifacts are ready for Maven Central; 1.0.0 is released on GitHub but not published there
+The artifacts are ready for Maven Central; 2.0.0 is released on GitHub but not published there
 yet. Until it is, install them in your local Maven repository from the sources (JDK 21+); the
 default branch, `develop`, builds the next snapshot:
 
@@ -17,7 +17,7 @@ default branch, `develop`, builds the next snapshot:
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:1.1.0-SNAPSHOT") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:2.1.0-SNAPSHOT") }
 ```
 
 ## Usage
@@ -59,7 +59,7 @@ TransformationModel model =
 ```
 
 The model classes have constructors without their optional fields (`new PathMapping(source,
-target)`, `new SourceTransform("NOT")`), and Kotlin properties read as getters
+target)`, `new Operation("NOT")`), and Kotlin properties read as getters
 (`error.getErrors()`, `error.getCode()`).
 
 ## Options
@@ -93,18 +93,23 @@ traced.trace  // [MappingTrace(index=5, writes=[TracedWrite(sources=[$['order'][
               //   target=$['invoice']['lines'][0]['total'], operands=[$['order']['items'][0]['qty']]), ...])]
 ```
 
-Paths are normalized (`$['order']['items'][0]`). A mapping that matched nothing has no writes. The
+Paths are normalized (`$['order']['items'][0]`). A mapping that matched nothing has no writes.
+When the spec has pre-processors, `traced.input` is the input they returned: the input paths
+point into it, not into the input you passed. Without them it is `null`. The output paths point
+into the output before the post-processors. The
 web UI's [Debugger](web-ui.md#debugger) uses the trace to highlight what a mapping touched.
 
 ## Extending
 
-Add operators and validation rules through the builder; they apply to that transformer only.
+Add operators, processors and validation rules through the builder; they apply to that
+transformer only.
 
 ```kotlin
 val transformer =
     JsonTransformer.builder()
         .operator(Operator.unary("UPPER", ValueType.TEXT) { (it as String).uppercase() })
         .operator(Operator.binary("MAX", ValueType.NUMBER) { a, b -> maxOf((a as Number).toDouble(), (b as Number).toDouble()) })
+        .processor(Processor.of("UNWRAP_ITEMS") { document, _ -> (document as Map<*, *>)["items"] })
         .rule { spec ->
             if (spec.lookupTables.isEmpty()) emptyList()
             else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookup tables are not allowed"))
@@ -118,8 +123,16 @@ val transformer =
   operator declares (`NUMBER`, `WHOLE_NUMBER`, `TEXT`, `BOOLEAN`), or the mapping fails with
   `WRONG_VALUE_TYPE`; reject other inputs with `require(...)`, which fails with
   `OPERATION_FAILED` and your message. `swapped("NAME")` gives the same operation with source and
-  operand swapped, as `LHS_SUB` is to `RHS_SUB`. A name already taken makes `build()` throw
+  operand swapped, as `SUBTRACT_FROM` is to `SUBTRACT`. A name already taken makes `build()` throw
   `IllegalArgumentException`.
+- **Processors** (`Processor.of(name) { document, args -> ... }`) are named in a spec's
+  `preProcessors` and `postProcessors`, like the built-in `UNWRAP`, `REMOVE` and `REMOVE_NULLS`.
+  They get the whole document (an object or a list) and the step's `args`, and return the
+  document to pass on. `Processor.of(name, check) { ... }` also checks the `args` when the spec is
+  compiled: `check` returns why they are refused (an `INVALID_PROCESSOR_ARGS` error), or `null`.
+  Reject a document with `require(...)`, which fails with `PROCESSOR_FAILED` and your message.
+  Keep them free of network calls: fetch what an enricher needs before transforming, and give it
+  to the processor. A name already taken makes `build()` throw `IllegalArgumentException`.
 - **Rules** (`SpecRule`) check the whole `TransformationModel` on each `compile` and return its
   problems, usually with the `RULE_FAILED` code and your own description. They run after the
   built-in rules, and all errors are reported together.

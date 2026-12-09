@@ -6,9 +6,7 @@
     },
     {
       "target": "$.timezone",
-      "additionalTransform": {
-        "constantSourceValue": "UTC"
-      }
+      "constant": "UTC"
     },
     {
       "source": "$.statement[?(@.order == 0)].value",

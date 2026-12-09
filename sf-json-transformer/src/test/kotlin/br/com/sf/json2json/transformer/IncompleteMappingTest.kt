@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
@@ -29,10 +29,30 @@ class IncompleteMappingTest {
     }
 
     @Test
-    fun `rejects an operand path without an operator`() {
-        val mapping =
-            PathMapping("$.a", "$.r", additionalTransform = SourceTransform(sourcePath = "$.b"))
+    fun `rejects a mapping with both a source and a constant`() {
+        val mapping = PathMapping("$.a", "$.r", constant = 1)
 
-        assertTrue("OPERAND_WITHOUT_OPERATOR" in rejection(mapping))
+        assertTrue("CONSTANT_WITH_SOURCE" in rejection(mapping))
+    }
+
+    @Test
+    fun `rejects a constant that is a list`() {
+        val mapping = PathMapping(null, "$.r", constant = listOf(1, 2))
+
+        assertTrue("CONSTANT_NOT_SCALAR" in rejection(mapping))
+    }
+
+    @Test
+    fun `rejects an operand that is an object`() {
+        val mapping = PathMapping("$.a", "$.r", operation = Operation("ADD", mapOf("x" to 1)))
+
+        assertTrue("CONSTANT_NOT_SCALAR" in rejection(mapping))
+    }
+
+    @Test
+    fun `rejects an operation on a constant`() {
+        val mapping = PathMapping(null, "$.r", operation = Operation("NOT"), constant = true)
+
+        assertTrue("OPERATOR_WITHOUT_SOURCE" in rejection(mapping))
     }
 }

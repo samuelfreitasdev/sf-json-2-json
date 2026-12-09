@@ -1,7 +1,6 @@
 package br.com.sf.json2json.transformer.deep.paths
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.NullValuePolicy
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
@@ -83,7 +82,7 @@ class ObjectPathTest : DeepTransformationTest() {
             transform(
                 PathMapping(
                     target = "$.out.a.b.c.d",
-                    additionalTransform = SourceTransform(constantSourceValue = "const"),
+                    constant = "const",
                 ),
             )
 

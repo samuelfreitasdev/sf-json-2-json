@@ -5,6 +5,7 @@ import { MappingTrace, Spec, TransformationModel } from '../../lib/types';
 import { api, ApiError } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { useMediaQuery, useSessionState } from '../../lib/hooks';
+import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
@@ -39,7 +40,7 @@ interface SpecTesterPageProps {
 }
 
 type Result =
-  | { kind: 'output'; json: string; ms: number; trace?: MappingTrace[] }
+  | { kind: 'output'; json: string; ms: number; trace?: MappingTrace[]; processed?: string }
   | { kind: 'error'; title: string; detail: string; ms: number };
 
 const DRAFT = '__draft__';
@@ -56,6 +57,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [inputJson, setInputJson] = useSessionState('debugger.input', '');
   const [autoRun, setAutoRun] = useSessionState('debugger.autoRun', true);
   const [mode, setMode] = useSessionState<HighlightMode>('debugger.highlight', 'off');
+  const [inputView, setInputView] = useSessionState<InputView>('debugger.inputView', 'original');
   const [result, setResult] = useState<Result | null>(null);
   const [ranWith, setRanWith] = useState('');
   const [running, setRunning] = useState(false);
@@ -70,6 +72,9 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const stale = !!result && ranWith !== current;
   const trace = result?.kind === 'output' && !stale ? (result.trace ?? null) : null;
   const highlight = useMappingHighlight(mode, trace);
+  // The input the pre-processors returned: what the mappings read and the highlights point into.
+  const processed = result?.kind === 'output' && !stale ? result.processed : undefined;
+  const showProcessed = inputView === 'processed' && processed !== undefined;
 
   useEffect(() => {
     api
@@ -110,13 +115,20 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
     const started = performance.now();
     const elapsed = () => Math.round(performance.now() - started);
     try {
-      // Tracing costs a little more, so it only runs while highlighting is on.
+      // Tracing costs a little more, so it only runs while highlighting is on, or to show what
+      // the pre-processors made of the input.
       const model = spec.value as TransformationModel;
-      const { output, trace } =
-        mode === 'off'
-          ? { output: await api.transform(model, input.value), trace: undefined }
-          : await api.trace(model, input.value);
-      setResult({ kind: 'output', json: pretty(output), ms: elapsed(), trace });
+      const traced = mode !== 'off' || (model.preProcessors?.length ?? 0) > 0;
+      const { output, trace, input: read } = traced
+        ? await api.trace(model, input.value)
+        : { output: await api.transform(model, input.value), trace: undefined, input: undefined };
+      setResult({
+        kind: 'output',
+        json: pretty(output),
+        ms: elapsed(),
+        trace: mode === 'off' ? undefined : trace,
+        processed: read == null ? undefined : pretty(read),
+      });
     } catch (error) {
       setResult(
         error instanceof ApiError
@@ -230,11 +242,16 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
             <JsonPane
               badge={<Step n={1} />}
               title="Input"
-              hint="object or array"
-              value={inputJson}
-              onChange={setInputJson}
+              // The view toggle takes the hint's place when there is a processed input.
+              hint={processed === undefined ? 'object or array' : undefined}
+              value={showProcessed ? processed : inputJson}
+              onChange={showProcessed ? undefined : setInputJson}
               placeholder='{ "a": 1 }'
-              highlights={highlight.input}
+              actions={
+                processed !== undefined && <InputViewToggle view={inputView} onChange={setInputView} />
+              }
+              // With pre-processors, the mappings read the processed input, so only it is marked.
+              highlights={processed === undefined || showProcessed ? highlight.input : []}
             />
           </ResizablePanel>
           <ResizableHandle withHandle />
@@ -264,6 +281,35 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
         </ResizablePanelGroup>
       </div>
     </div>
+  );
+}
+
+type InputView = 'original' | 'processed';
+
+/** Switches the input pane between the input as written and as the pre-processors left it. */
+function InputViewToggle({
+  view,
+  onChange,
+}: {
+  view: InputView;
+  onChange: (view: InputView) => void;
+}) {
+  return (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      value={view}
+      onValueChange={(value) => value && onChange(value as InputView)}
+      aria-label="Show the input as written or as the pre-processors left it (read-only)"
+    >
+      <ToggleGroupItem value="original" className="px-2 text-xs">
+        Original
+      </ToggleGroupItem>
+      <ToggleGroupItem value="processed" className="px-2 text-xs">
+        Processed
+      </ToggleGroupItem>
+    </ToggleGroup>
   );
 }
 
