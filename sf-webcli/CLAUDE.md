@@ -21,9 +21,11 @@ Vite + React + TypeScript UI to edit and try specifications. Root conventions in
   folding, inline parse errors) inside `JsonPane` (title, Format, Copy, status line). Use them
   for any JSON on screen instead of a `<textarea>` or `<pre>`.
 - No tests, no linter and no type check (`vite build` strips types without checking them). The
-  one exception: the Debugger's examples live in `pages/debuggerExamples.json` with the result
-  each gives (`expected`, or `expectedErrors` codes), and `sf-app`'s `DebuggerExamplesTest` runs
-  them on the engine. A new or changed example needs its result there, or the build fails.
+  one exception: the examples live in JSON with the result each gives (`expected`, or
+  `expectedErrors` codes), and `sf-app`'s `WebClientExamplesTest` runs them on the engine. A new
+  or changed example needs its result there, or the build fails. `pages/debuggerExamples.json`
+  holds the Debugger's Examples menu (the documentation shows them too, by group name) and
+  `pages/operationExamples.json` one example per operator, for the documentation.
 
 ## Commands
 

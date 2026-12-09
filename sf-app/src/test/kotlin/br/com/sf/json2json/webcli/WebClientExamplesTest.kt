@@ -12,24 +12,25 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 
 /**
- * Runs every example of the web client's Debugger (`sf-webcli/.../debuggerExamples.json`) on the
- * engine and checks the result written next to it, so an example never shows something the engine
- * no longer does.
+ * Runs every example of the web client (the Debugger's, in `debuggerExamples.json`, and the
+ * documentation's operation examples, in `operationExamples.json`) on the engine and checks the
+ * result written next to it, so an example never shows something the engine no longer does.
  */
-class DebuggerExamplesTest {
+class WebClientExamplesTest {
 
     private val mapper = JsonMapper.builder().build()
     private val transformer = JsonTransformer()
 
     @TestFactory
-    fun `every Debugger example gives the result written next to it`(): List<DynamicTest> =
-        mapper.readTree(EXAMPLES).toList().flatMap { group ->
-            group["examples"].toList().map { example ->
-                dynamicTest("${group["name"].asString()}: ${example["title"].asString()}") {
-                    assertEquals(expectedOf(example), resultOf(example))
+    fun `every example gives the result written next to it`(): List<DynamicTest> =
+        EXAMPLES.flatMap { file -> mapper.readTree(file).toList() }
+            .flatMap { group ->
+                group["examples"].toList().map { example ->
+                    dynamicTest("${group["name"].asString()}: ${example["title"].asString()}") {
+                        assertEquals(expectedOf(example), resultOf(example))
+                    }
                 }
             }
-        }
 
     private fun expectedOf(example: JsonNode): Any =
         example["expected"] ?: example["expectedErrors"].toList().map { it.asString() }
@@ -46,6 +47,9 @@ class DebuggerExamplesTest {
 
     companion object {
         /** Tests run in the module's folder; the build declares the file as a test input. */
-        val EXAMPLES = File("../sf-webcli/src/components/pages/debuggerExamples.json")
+        val EXAMPLES =
+            listOf("debuggerExamples.json", "operationExamples.json").map {
+                File("../sf-webcli/src/components/pages/$it")
+            }
     }
 }

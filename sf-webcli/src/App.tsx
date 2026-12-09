@@ -5,16 +5,25 @@ import { SpecEditorPage } from './components/pages/SpecEditorPage';
 import { SpecTesterPage } from './components/pages/SpecTesterPage';
 import { WikiPage } from './components/pages/WikiPage';
 import { PageType } from './lib/types';
+import { DebuggerExample } from './components/pages/debuggerExamples';
 import { Toaster } from './components/ui/sonner';
 import { ThemeProvider } from 'next-themes';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>('list');
   const [specName, setSpecName] = useState<string | undefined>();
+  const [example, setExample] = useState<DebuggerExample | undefined>();
 
   const handleNavigate = (page: PageType) => {
     setCurrentPage(page);
     setSpecName(undefined);
+    setExample(undefined);
+  };
+
+  const tryExample = (example: DebuggerExample) => {
+    setSpecName(undefined);
+    setExample(example);
+    setCurrentPage('tester');
   };
 
   const open = (page: PageType) => (name: string) => {
@@ -31,8 +40,8 @@ export default function App() {
         {currentPage === 'editor' && (
           <SpecEditorPage specName={specName} onDebug={open('tester')} />
         )}
-        {currentPage === 'tester' && <SpecTesterPage specName={specName} />}
-        {currentPage === 'wiki' && <WikiPage />}
+        {currentPage === 'tester' && <SpecTesterPage specName={specName} example={example} />}
+        {currentPage === 'wiki' && <WikiPage onTryExample={tryExample} />}
       </Layout>
       <Toaster position="bottom-right" />
     </ThemeProvider>

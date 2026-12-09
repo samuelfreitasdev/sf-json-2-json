@@ -34,6 +34,8 @@ import {
 
 interface SpecTesterPageProps {
   specName?: string;
+  /** An example to load on arrival, as the documentation's "Open in Debugger" does. */
+  example?: DebuggerExample;
 }
 
 type Result =
@@ -47,7 +49,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
  * Debugs a spec: input, spec and output side by side. The spec is an editable draft (loaded from a
  * saved one or written here), run by the library on the server without being saved.
  */
-export function SpecTesterPage({ specName }: SpecTesterPageProps) {
+export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [specs, setSpecs] = useState<Spec[]>([]);
   const [selected, setSelected] = useSessionState('debugger.selected', '');
   const [specJson, setSpecJson] = useSessionState('debugger.spec', '');
@@ -79,6 +81,10 @@ export function SpecTesterPage({ specName }: SpecTesterPageProps) {
   useEffect(() => {
     if (specName) loadSpec(specName);
   }, [specName]);
+
+  useEffect(() => {
+    if (example) loadExample(example);
+  }, [example]);
 
   const loadSpec = (name: string) => {
     if (name === DRAFT) return setSelected('');
