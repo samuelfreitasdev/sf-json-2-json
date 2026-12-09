@@ -41,7 +41,7 @@ a draft.
 - **Start from a saved spec** with the selector, or from one of the **Examples**: one or two
   ready-made input and spec pairs per topic (getting started, paths, arrays and wildcards, deep
   nesting, constants, lookup tables, missing values and `null`, text, numbers, boolean, dates,
-  and errors), on realistic documents, each a working case of what the
+  pre- and post-processing, and errors), on realistic documents, each a working case of what the
   [spec reference](spec-reference.md) and [operations](operations.md) describe. The deep nesting
   ones go four levels of lists down.
 - **Run** (`⌘↵` / `Ctrl+Enter`), or turn on **Auto-run** to run as you type. The output header
@@ -50,11 +50,17 @@ a draft.
 - **Highlight** shows what a mapping touched: in **Hover** mode, point at a mapping in the spec;
   in **Click** mode, click it to pin it. The values it read are marked in the input (operands with
   a dashed border), the values it wrote are marked in the output, and the badge in the spec header
-  sums it up (`#5 2 values + 2 operands → 2 positions`). The screenshot shows the `MULTIPLY` mapping:
-  each price times its quantity.
+  sums it up (`#10 3 values + 3 operands → 3 positions`). The screenshot shows the `MULTIPLY`
+  mapping of the **Invoice from an order** example: each price times its quantity.
+- **Processed** input: when the spec has `preProcessors`, the input header offers **Original**
+  and **Processed**. The processed view is read-only and shows the input as the pre-processors
+  left it: what the mappings read, so the highlights are marked there.
+
+  ![Debugger with the Unwrap an API envelope example: the processed input, without the envelope, with the names a mapping read highlighted](images/debugger-preprocessing.png)
 
 In motion: the **Invoice from an order** example, with **Hover** on. Each mapping lights up what
-it read and wrote, and changing a quantity in the input updates its total as you type.
+it read and wrote, and changing a quantity in the input updates its total as you type. Then the
+**Unwrap an API envelope** example, with the input shown as the pre-processors left it.
 
 ![Debugger in motion: hovering each mapping of the invoice example](images/debugger-demo.gif)
 

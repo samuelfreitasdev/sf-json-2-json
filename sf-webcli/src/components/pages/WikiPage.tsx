@@ -205,8 +205,8 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
             <code>operand</code>) or the value at another path (<code>operandPath</code>); unary
             operations take none. The source comes first (<code>SUBTRACT</code> is{' '}
             <code>source - operand</code>), except in the operations named for the other order:{' '}
-            <code>PREPEND</code>, <code>SUBTRACT_FROM</code> and <code>DIVIDE_INTO</code>. An operand path with
-            wildcards is read at the indexes of each source element. When the operand path is
+            <code>PREPEND</code>, <code>SUBTRACT_FROM</code> and <code>DIVIDE_INTO</code>. An
+            operand path with wildcards is read at the indexes of each source element. When the operand path is
             missing, the mapping is skipped, as it is when the source is missing.
           </p>
           <p>
@@ -223,6 +223,42 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
               </section>
             ))}
           </div>
+        </Collapsible>
+
+        <Collapsible
+          title="Pre- and post-processing"
+          hint="Change the whole input before the mappings, or the output after them"
+        >
+          <p>
+            <code>preProcessors</code> run in order on the input before the mappings read it, and{' '}
+            <code>postProcessors</code> on the output after the mappings write it. Each step names
+            a <code>processor</code> and gives it <code>args</code>:
+          </p>
+          <Code>{`{
+  "preProcessors":  [{ "processor": "UNWRAP", "args": { "path": "$.data" } }],
+  "pathMappings":   [{ "source": "$.orders[*].id", "target": "$.invoices[*].number" }],
+  "postProcessors": [{ "processor": "REMOVE_NULLS" }]
+}`}</Code>
+          <ul className="list-disc space-y-2 pl-6">
+            <li>
+              <code>UNWRAP</code> (<code>path</code>): the object or list at the path becomes the
+              whole document, as when an API wraps its answer in <code>data</code>.
+            </li>
+            <li>
+              <code>REMOVE</code> (<code>paths</code>): deletes every field the paths match,
+              wildcards included; a path that matches nothing is skipped.
+            </li>
+            <li>
+              <code>REMOVE_NULLS</code>: drops the fields whose value is <code>null</code>, at any
+              depth; list elements keep their places.
+            </li>
+          </ul>
+          <p>
+            The source paths read the input the pre-processors returned. In the Debugger, switch
+            the input to <strong>Processed</strong> to see it; that is also where the
+            highlights point. An application can add its own processors to the library.
+          </p>
+          <Examples examples={examplesOf('Pre- and post-processing')} onTry={onTry} />
         </Collapsible>
 
         <Collapsible title="Debugging and errors" hint="Try changes without saving them">

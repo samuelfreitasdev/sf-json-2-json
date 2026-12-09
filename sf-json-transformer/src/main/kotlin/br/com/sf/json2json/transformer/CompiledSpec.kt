@@ -3,6 +3,7 @@ package br.com.sf.json2json.transformer
 import br.com.sf.json2json.core.transformer.model.MappingTrace
 import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.transformer.internal.processor.ProcessorRegistry
 import br.com.sf.json2json.transformer.internal.run.CompiledMapping
 import br.com.sf.json2json.transformer.internal.run.SpecRunner
 import com.jayway.jsonpath.Configuration
@@ -18,27 +19,42 @@ internal constructor(
     val model: TransformationModel,
     private val runner: SpecRunner,
     private val configuration: Configuration,
+    processors: ProcessorRegistry,
 ) {
     private val runOrder: List<CompiledMapping> = CompiledMapping.inRunOrder(model.pathMappings)
+    private val pre = processors.chain(model.preProcessors, objectOnly = false)
+    private val post = processors.chain(model.postProcessors, objectOnly = true)
 
     /**
      * Transforms [input], a JSON object or array: a `Map`, a `List` or JSON text. The input is not
      * changed.
      *
+     * The pre-processors run first, then the mappings, then the post-processors.
+     *
      * @throws TransformationException when a mapping cannot be applied to this input, such as an
-     *   operator given a value of the wrong type.
+     *   operator given a value of the wrong type, or a processor fails.
      */
-    fun transform(input: Any): Map<String, Any?> =
-        runner.run(document(input), model, runOrder, null)
+    fun transform(input: Any): Map<String, Any?> = run(pre.run(document(input)), null)
 
     /**
      * Transforms like [transform], and also returns, for each mapping, the input paths it read and
-     * the output paths it wrote.
+     * the output paths it wrote. The input paths are in the input the pre-processors returned, and
+     * the output paths in the output before the post-processors.
      */
     fun trace(input: Any): TracedTransformation {
         val trace = mutableListOf<MappingTrace>()
-        val output = runner.run(document(input), model, runOrder, trace)
-        return TracedTransformation(output, trace)
+        val processed = pre.run(document(input))
+        // Copied before the run: an output value may be the same object, and a post-processor
+        // may change it.
+        val read = if (model.preProcessors.isEmpty()) null else copy(processed)
+        return TracedTransformation(run(processed, trace), trace, read)
+    }
+
+    /** Runs the mappings and the post-processors on [document], already pre-processed. */
+    private fun run(document: Any, trace: MutableList<MappingTrace>?): Map<String, Any?> {
+        val output = runner.run(document, model, runOrder, trace)
+        @Suppress("UNCHECKED_CAST")
+        return post.run(output) as Map<String, Any?>
     }
 
     /**

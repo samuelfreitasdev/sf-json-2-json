@@ -2559,6 +2559,245 @@
     ]
   },
   {
+    "name": "Pre- and post-processing",
+    "examples": [
+      {
+        "title": "Unwrap an API envelope",
+        "description": "UNWRAP makes the response's data the input, so the paths skip the envelope; open the Processed view of the input.",
+        "spec": {
+          "preProcessors": [
+            {
+              "processor": "UNWRAP",
+              "args": {
+                "path": "$.data"
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.orders[*].id",
+              "target": "$.invoices[*].number"
+            },
+            {
+              "source": "$.orders[*].customer.name",
+              "target": "$.invoices[*].billTo"
+            },
+            {
+              "source": "$.orders[*].total",
+              "target": "$.invoices[*].amount"
+            },
+            {
+              "target": "$.invoices[*].currency",
+              "constant": "BRL"
+            }
+          ]
+        },
+        "input": {
+          "status": 200,
+          "meta": {
+            "requestId": "c1f3-77ab",
+            "page": 1,
+            "pageSize": 2,
+            "totalPages": 4
+          },
+          "data": {
+            "orders": [
+              {
+                "id": "ORD-2026-0042",
+                "customer": {
+                  "name": "Ana Silva",
+                  "email": "ana@example.com"
+                },
+                "total": 275.3
+              },
+              {
+                "id": "ORD-2026-0043",
+                "customer": {
+                  "name": "Bruno Costa",
+                  "email": "bruno@example.com"
+                },
+                "total": 48
+              }
+            ]
+          }
+        },
+        "expected": {
+          "invoices": [
+            {
+              "number": "ORD-2026-0042",
+              "billTo": "Ana Silva",
+              "amount": 275.3,
+              "currency": "BRL"
+            },
+            {
+              "number": "ORD-2026-0043",
+              "billTo": "Bruno Costa",
+              "amount": 48,
+              "currency": "BRL"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Drop internal fields before mapping",
+        "description": "REMOVE deletes the cost and supplier fields from every item, so copying whole items leaves them out.",
+        "spec": {
+          "preProcessors": [
+            {
+              "processor": "REMOVE",
+              "args": {
+                "paths": [
+                  "$.order.items[*].unitCost",
+                  "$.order.items[*].supplier",
+                  "$.order.audit"
+                ]
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.order.id",
+              "target": "$.quote.number"
+            },
+            {
+              "source": "$.order.items[*]",
+              "target": "$.quote.lines[*]"
+            }
+          ]
+        },
+        "input": {
+          "order": {
+            "id": "ORD-2026-0042",
+            "audit": {
+              "createdBy": "erp-sync",
+              "updatedAt": "2026-03-14T09:15:02Z"
+            },
+            "items": [
+              {
+                "sku": "BK-1023",
+                "name": "Clean Code",
+                "qty": 1,
+                "price": 89.9,
+                "unitCost": 52.1,
+                "supplier": "Distribuidora Alfa"
+              },
+              {
+                "sku": "EL-2201",
+                "name": "USB-C cable",
+                "qty": 3,
+                "price": 39.5,
+                "unitCost": 11.75,
+                "supplier": "Cabos & Cia"
+              }
+            ]
+          }
+        },
+        "expected": {
+          "quote": {
+            "number": "ORD-2026-0042",
+            "lines": [
+              {
+                "sku": "BK-1023",
+                "name": "Clean Code",
+                "qty": 1,
+                "price": 89.9
+              },
+              {
+                "sku": "EL-2201",
+                "name": "USB-C cable",
+                "qty": 3,
+                "price": 39.5
+              }
+            ]
+          }
+        }
+      },
+      {
+        "title": "Clean the output",
+        "description": "After the mappings, REMOVE_NULLS drops the fields the input had as null, and REMOVE takes out a field used only along the way.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.customer.id",
+              "target": "$.contact.id"
+            },
+            {
+              "source": "$.customer.name",
+              "target": "$.contact.name"
+            },
+            {
+              "source": "$.customer.phone",
+              "target": "$.contact.phone"
+            },
+            {
+              "source": "$.customer.company",
+              "target": "$.contact.company"
+            },
+            {
+              "source": "$.customer.addresses[*].city",
+              "target": "$.contact.addresses[*].city"
+            },
+            {
+              "source": "$.customer.addresses[*].complement",
+              "target": "$.contact.addresses[*].complement"
+            },
+            {
+              "source": "$.customer.score",
+              "target": "$.contact.internalScore"
+            }
+          ],
+          "postProcessors": [
+            {
+              "processor": "REMOVE_NULLS"
+            },
+            {
+              "processor": "REMOVE",
+              "args": {
+                "paths": [
+                  "$.contact.internalScore"
+                ]
+              }
+            }
+          ]
+        },
+        "input": {
+          "customer": {
+            "id": 1042,
+            "name": "Ana Silva",
+            "phone": null,
+            "company": null,
+            "score": 87,
+            "addresses": [
+              {
+                "city": "Recife",
+                "complement": "Apt 302"
+              },
+              {
+                "city": "Olinda",
+                "complement": null
+              }
+            ]
+          }
+        },
+        "expected": {
+          "contact": {
+            "id": 1042,
+            "name": "Ana Silva",
+            "addresses": [
+              {
+                "city": "Recife",
+                "complement": "Apt 302"
+              },
+              {
+                "city": "Olinda"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
     "name": "Errors",
     "examples": [
       {

@@ -6,7 +6,8 @@ The JSONPath transformation engine. Root conventions in [`../CLAUDE.md`](../CLAU
 
 Public package `br.com.sf.json2json.transformer`: only the public API lives there —
 `JsonTransformer` (and its `Builder`), `CompiledSpec`, `DefaultJsonPathConfiguration`,
-`NullValuePolicy`, the extension types `Operator`, `ValueType` and `SpecRule`, and the errors
+`NullValuePolicy`, the extension types `Operator`, `ValueType`, `Processor` and `SpecRule`, and
+the errors
 (`ErrorCode`, `ValidationError`, `Json2JsonException` and its two subclasses). Everything else is
 under `…transformer.internal` and is `internal`; new classes there are `internal` too (see the API
 dump in `api/`).
@@ -27,6 +28,11 @@ dump in `api/`).
   builder's (names must be unique), and `Arithmetic` (exact number arithmetic). The type check
   and its error live in `Operator.apply`; `PREPEND`,
   `SUBTRACT_FROM` and `DIVIDE_INTO` are their twin `swapped()`.
+- `internal/processor/` – `ProcessorRegistry` (built-in processors plus the builder's, names
+  unique), `ProcessorChain` (runs a spec's pre- or post-processors in order) and
+  `builtInProcessors` (`UNWRAP`, `REMOVE`, `REMOVE_NULLS`). `CompiledSpec` runs the pre-processors
+  on the copied input and the post-processors on the output; the trace carries the pre-processed
+  input, since its input paths point into it.
 - `internal/validation/` – the built-in spec rules (`*Validator`, listed in `MappingRule.kt`'s
   `builtInRules`) and the scalar check.
 - Tracing (`CompiledSpec.trace`): `TransformationExecutor` records a `TracedWrite` at each write
