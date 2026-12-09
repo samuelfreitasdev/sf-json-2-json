@@ -50,6 +50,9 @@ The examples below run on this input:
 - Whole numbers stay whole when the result is exact; otherwise the result is a decimal
   (`30 / 4` is `7.5`, not `7`).
 - Mixing an integer and a decimal gives a decimal.
+- Decimals are computed as the numbers written in the JSON, without binary rounding noise:
+  `24 × 0.1` is `2.4` and `0.1 + 0.2` is `0.3`. A division that never ends is rounded to 16
+  significant digits (`10 / 3` is `3.333333333333333`).
 - Results are exact at any size: a whole number that no longer fits its type moves to a wider one
   (`2000000000 + 2000000000` is `4000000000`, and past 64 bits a big integer), and a decimal
   beyond `Double` becomes a big decimal. Numbers of any size are read and copied as they are.

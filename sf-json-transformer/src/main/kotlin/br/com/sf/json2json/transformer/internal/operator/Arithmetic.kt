@@ -6,20 +6,21 @@ import java.math.MathContext
 
 /**
  * Exact arithmetic on JSON numbers. Whole numbers stay whole and move to a wider type when the
- * result needs it (Int, Long, BigInteger); decimals are Double, or Float when an operand is a Float
- * and none is a Double, and become BigDecimal when the result leaves Double's range or an operand
- * is a big number.
+ * result needs it (Int, Long, BigInteger). Decimals are computed as the decimal numbers they are
+ * written as (`0.1`, not its binary approximation), so `24 × 0.1` is `2.4`. The result is a Double
+ * (or a Float, when an operand is a Float and none is a Double) when that holds it exactly, and a
+ * BigDecimal otherwise or when an operand is a big number. A division that does not terminate is
+ * rounded to 16 significant digits, or 34 when an operand is a big number.
  */
 internal object Arithmetic {
 
-    fun add(a: Number, b: Number): Number =
-        combine(a, b, BigInteger::add, BigDecimal::add) { x, y -> x + y }
+    fun add(a: Number, b: Number): Number = combine(a, b, BigInteger::add, BigDecimal::add)
 
     fun subtract(a: Number, b: Number): Number =
-        combine(a, b, BigInteger::subtract, BigDecimal::subtract) { x, y -> x - y }
+        combine(a, b, BigInteger::subtract, BigDecimal::subtract)
 
     fun multiply(a: Number, b: Number): Number =
-        combine(a, b, BigInteger::multiply, BigDecimal::multiply) { x, y -> x * y }
+        combine(a, b, BigInteger::multiply, BigDecimal::multiply)
 
     /** Whole numbers stay whole only when the division is exact: 10 / 4 is 2.5, not 2. */
     fun divide(a: Number, b: Number): Number {
@@ -27,7 +28,10 @@ internal object Arithmetic {
             val (quotient, remainder) = whole(a).divideAndRemainder(whole(b))
             if (remainder.signum() == 0) return narrow(quotient, a, b)
         }
-        return decimal(a, b, { x, y -> x.divide(y, MathContext.DECIMAL128) }) { x, y -> x / y }
+        val rounding = if (isBig(a) || isBig(b)) MathContext.DECIMAL128 else MathContext.DECIMAL64
+        return decimal(a, b) { x, y ->
+            runCatching { x.divide(y) }.getOrElse { x.divide(y, rounding) }
+        }
     }
 
     fun isZero(n: Number): Boolean =
@@ -41,27 +45,32 @@ internal object Arithmetic {
         a: Number,
         b: Number,
         onWhole: (BigInteger, BigInteger) -> BigInteger,
-        onBig: (BigDecimal, BigDecimal) -> BigDecimal,
-        onDouble: (Double, Double) -> Double,
+        onDecimal: (BigDecimal, BigDecimal) -> BigDecimal,
     ): Number =
         if (isWhole(a) && isWhole(b)) narrow(onWhole(whole(a), whole(b)), a, b)
-        else decimal(a, b, onBig, onDouble)
+        else decimal(a, b, onDecimal)
 
     private fun decimal(
         a: Number,
         b: Number,
-        onBig: (BigDecimal, BigDecimal) -> BigDecimal,
-        onDouble: (Double, Double) -> Double,
+        operation: (BigDecimal, BigDecimal) -> BigDecimal,
     ): Number {
-        if (isBig(a) || isBig(b)) return onBig(big(a), big(b))
-        val result = onDouble(a.toDouble(), b.toDouble())
-        return when {
-            result.isInfinite() -> onBig(big(a), big(b))
-            a is Float && b !is Double || b is Float && a !is Double ->
-                result.toFloat().takeUnless { it.isInfinite() } ?: result
-            else -> result
-        }
+        val result = operation(big(a), big(b))
+        if (isBig(a) || isBig(b)) return result
+        val asFloat = a is Float && b !is Double || b is Float && a !is Double
+        if (asFloat)
+            result
+                .toFloat()
+                .takeIf { holds(it, result) }
+                ?.let {
+                    return it
+                }
+        return result.toDouble().takeIf { holds(it, result) } ?: result
     }
+
+    /** Whether [n] is [exact], as written: `2.4`, but not `2.4000000000000004` for `2.4`. */
+    private fun holds(n: Number, exact: BigDecimal): Boolean =
+        n.toDouble().isFinite() && BigDecimal(n.toString()).compareTo(exact) == 0
 
     /** The narrowest type the result fits in, but never narrower than a Long operand. */
     private fun narrow(result: BigInteger, a: Number, b: Number): Number =

@@ -7,6 +7,8 @@ import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.concretePaths
 import br.com.sf.json2json.transformer.deep.support.indexesOf
 import br.com.sf.json2json.transformer.deep.support.numbers
+import java.math.BigDecimal
+import java.math.MathContext
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -18,6 +20,14 @@ class ArithmeticOperationTest : DeepTransformationTest() {
 
     private val balancePath = "$ACCOUNTS.balance"
     private val balances = source.numbers(balancePath)
+
+    /** Decimal division as the engine does it: exact, or 16 significant digits if it never ends. */
+    private fun decimalDivide(a: Double, b: Double): Double {
+        val (x, y) = BigDecimal(a.toString()) to BigDecimal(b.toString())
+        return runCatching { x.divide(y) }
+            .getOrElse { x.divide(y, MathContext.DECIMAL64) }
+            .toDouble()
+    }
 
     @Test
     fun `applies ADD, MUL, SUB and DIV with constants to every balance`() {
@@ -38,7 +48,9 @@ class ArithmeticOperationTest : DeepTransformationTest() {
             { assertEquals(balances.map { it - 100 }, result.numbers("$.rhsSub")) },
             { assertEquals(balances.map { 100 - it }, result.numbers("$.lhsSub")) },
             { assertEquals(balances.map { it / 10 }, result.numbers("$.rhsDiv")) },
-            { assertEquals(balances.map { 3000.0 / it }, result.numbers("$.lhsDiv")) },
+            {
+                assertEquals(balances.map { decimalDivide(3000.0, it) }, result.numbers("$.lhsDiv"))
+            },
         )
     }
 
