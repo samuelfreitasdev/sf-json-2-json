@@ -7,8 +7,9 @@ the errors) is in package `br.com.sf.json2json.transformer`; everything under
 
 ## Installation
 
-The artifacts are ready for Maven Central and will be published with the first release, 1.0.0.
-Until then, install them in your local Maven repository (JDK 21+):
+The artifacts are ready for Maven Central; 1.0.0 is released on GitHub but not published there
+yet. Until it is, install them in your local Maven repository from the sources (JDK 21+); the
+default branch, `develop`, builds the next snapshot:
 
 ```bash
 ./gradlew :sf-json-transformer:publishToMavenLocal
@@ -16,7 +17,7 @@ Until then, install them in your local Maven repository (JDK 21+):
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:1.0.0-SNAPSHOT") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:1.1.0-SNAPSHOT") }
 ```
 
 ## Usage
