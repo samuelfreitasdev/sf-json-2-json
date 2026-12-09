@@ -4,13 +4,23 @@
     "examples": [
       {
         "title": "Invoice from an order",
-        "description": "A lookup, a constant, a concatenation and a per-item product.",
+        "description": "Lookups, a constant, a concatenation and a per-item product, from a web order.",
         "spec": {
           "lookupTables": [
             {
               "tableName": "statuses",
               "tableData": {
-                "P": "PAID"
+                "P": "PAID",
+                "C": "CANCELLED",
+                "W": "WAITING_PAYMENT"
+              }
+            },
+            {
+              "tableName": "paymentMethods",
+              "tableData": {
+                "CC": "Credit card",
+                "PX": "Pix",
+                "BL": "Boleto"
               }
             }
           ],
@@ -18,6 +28,10 @@
             {
               "source": "$.order.id",
               "target": "$.invoice.number"
+            },
+            {
+              "source": "$.order.createdAt",
+              "target": "$.invoice.issuedAt"
             },
             {
               "source": "$.order.status",
@@ -32,15 +46,31 @@
             },
             {
               "source": "$.order.customer.first",
-              "target": "$.invoice.greeting",
+              "target": "$.invoice.customer.greeting",
               "additionalTransform": {
                 "operator": "LHS_STRING_CONCAT",
                 "constantSourceValue": "Dear "
               }
             },
             {
+              "source": "$.order.customer.email",
+              "target": "$.invoice.customer.email"
+            },
+            {
+              "source": "$.order.shipping.city",
+              "target": "$.invoice.shipTo.city"
+            },
+            {
+              "source": "$.order.shipping.state",
+              "target": "$.invoice.shipTo.state"
+            },
+            {
               "source": "$.order.items[*].sku",
               "target": "$.invoice.lines[*].sku"
+            },
+            {
+              "source": "$.order.items[*].description",
+              "target": "$.invoice.lines[*].description"
             },
             {
               "source": "$.order.items[*].price",
@@ -49,115 +79,207 @@
                 "operator": "MUL",
                 "sourcePath": "$.order.items[*].qty"
               }
+            },
+            {
+              "source": "$.order.payment.method",
+              "target": "$.invoice.payment.method",
+              "lookupTable": "paymentMethods"
+            },
+            {
+              "source": "$.order.payment.total",
+              "target": "$.invoice.payment.installmentValue",
+              "additionalTransform": {
+                "operator": "RHS_DIV",
+                "sourcePath": "$.order.payment.installments"
+              }
             }
           ]
         },
         "input": {
           "order": {
-            "id": "ORD-1",
+            "id": "ORD-2026-0042",
             "status": "P",
+            "createdAt": "2026-03-14T09:12:45Z",
+            "channel": "web",
             "customer": {
+              "id": "C-1001",
               "first": "Ana",
-              "last": "Silva"
+              "last": "Silva",
+              "email": "ana.silva@example.com",
+              "phone": "+55 11 98765-4321"
+            },
+            "shipping": {
+              "street": "Rua das Flores, 120",
+              "city": "São Paulo",
+              "state": "SP",
+              "postalCode": "01310-100",
+              "carrier": "CORREIOS",
+              "fee": 18.9
             },
             "items": [
               {
-                "sku": "A-1",
-                "price": 30,
-                "qty": 2
+                "sku": "BK-1023",
+                "description": "Clean Architecture",
+                "category": "books",
+                "price": 89.9,
+                "qty": 1
               },
               {
-                "sku": "B-2",
-                "price": 100,
-                "qty": 1
+                "sku": "EL-2201",
+                "description": "USB-C cable 2m",
+                "category": "electronics",
+                "price": 39.5,
+                "qty": 3
+              },
+              {
+                "sku": "HM-0310",
+                "description": "Ceramic mug",
+                "category": "home",
+                "price": 24,
+                "qty": 2
               }
-            ]
+            ],
+            "payment": {
+              "method": "CC",
+              "installments": 5,
+              "total": 275.3
+            }
           }
         },
         "expected": {
           "invoice": {
-            "number": "ORD-1",
+            "number": "ORD-2026-0042",
+            "issuedAt": "2026-03-14T09:12:45Z",
             "status": "PAID",
             "currency": "BRL",
-            "greeting": "Dear Ana",
+            "customer": {
+              "greeting": "Dear Ana",
+              "email": "ana.silva@example.com"
+            },
+            "shipTo": {
+              "city": "São Paulo",
+              "state": "SP"
+            },
             "lines": [
               {
-                "sku": "A-1",
-                "total": 60
+                "sku": "BK-1023",
+                "description": "Clean Architecture",
+                "total": 89.9
               },
               {
-                "sku": "B-2",
-                "total": 100
+                "sku": "EL-2201",
+                "description": "USB-C cable 2m",
+                "total": 118.5
+              },
+              {
+                "sku": "HM-0310",
+                "description": "Ceramic mug",
+                "total": 48
               }
-            ]
+            ],
+            "payment": {
+              "method": "Credit card",
+              "installmentValue": 55.06
+            }
           }
         }
       },
       {
         "title": "Rename and reshape",
-        "description": "Copy fields to new names and nest them under new objects.",
+        "description": "A flat record from a legacy CRM, renamed and nested into a new model.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.order.id",
-              "target": "$.id"
+              "source": "$.customer_id",
+              "target": "$.customer.id"
             },
             {
-              "source": "$.order.customer.first",
+              "source": "$.first_name",
               "target": "$.customer.name.given"
             },
             {
-              "source": "$.order.customer.last",
+              "source": "$.last_name",
               "target": "$.customer.name.family"
             },
             {
-              "source": "$.order.items",
-              "target": "$.lines"
+              "source": "$.email_address",
+              "target": "$.customer.contact.email"
+            },
+            {
+              "source": "$.phone_number",
+              "target": "$.customer.contact.phone"
+            },
+            {
+              "source": "$.street",
+              "target": "$.customer.address.street"
+            },
+            {
+              "source": "$.city",
+              "target": "$.customer.address.city"
+            },
+            {
+              "source": "$.state",
+              "target": "$.customer.address.state"
+            },
+            {
+              "source": "$.zip",
+              "target": "$.customer.address.postalCode"
+            },
+            {
+              "source": "$.created_at",
+              "target": "$.customer.since"
+            },
+            {
+              "source": "$.is_active",
+              "target": "$.customer.active"
+            },
+            {
+              "source": "$.tags",
+              "target": "$.customer.segments"
             }
           ]
         },
         "input": {
-          "order": {
-            "id": "ORD-1",
-            "status": "P",
-            "customer": {
-              "first": "Ana",
-              "last": "Silva"
-            },
-            "items": [
-              {
-                "sku": "A-1",
-                "price": 30,
-                "qty": 2
-              },
-              {
-                "sku": "B-2",
-                "price": 100,
-                "qty": 1
-              }
-            ]
-          }
+          "customer_id": 1001,
+          "first_name": "Ana",
+          "last_name": "Silva",
+          "email_address": "ana.silva@example.com",
+          "phone_number": "+55 11 98765-4321",
+          "street": "Rua das Flores, 120",
+          "city": "São Paulo",
+          "state": "SP",
+          "zip": "01310-100",
+          "created_at": "2019-08-02T14:00:00Z",
+          "is_active": true,
+          "tags": [
+            "vip",
+            "newsletter"
+          ]
         },
         "expected": {
-          "id": "ORD-1",
           "customer": {
+            "id": 1001,
             "name": {
               "given": "Ana",
               "family": "Silva"
-            }
-          },
-          "lines": [
-            {
-              "sku": "A-1",
-              "price": 30,
-              "qty": 2
             },
-            {
-              "sku": "B-2",
-              "price": 100,
-              "qty": 1
-            }
-          ]
+            "contact": {
+              "email": "ana.silva@example.com",
+              "phone": "+55 11 98765-4321"
+            },
+            "address": {
+              "street": "Rua das Flores, 120",
+              "city": "São Paulo",
+              "state": "SP",
+              "postalCode": "01310-100"
+            },
+            "since": "2019-08-02T14:00:00Z",
+            "active": true,
+            "segments": [
+              "vip",
+              "newsletter"
+            ]
+          }
         }
       }
     ]
@@ -167,61 +289,107 @@
     "examples": [
       {
         "title": "Indexes and odd keys",
-        "description": "First and last element, and keys with spaces or dots in bracket notation.",
+        "description": "First, second and last element, and keys with spaces, dots or dashes in bracket notation.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.items[0].sku",
-              "target": "$.first"
+              "target": "$.summary.firstSku"
+            },
+            {
+              "source": "$.items[1].description",
+              "target": "$.summary.secondItem"
             },
             {
               "source": "$.items[-1].sku",
-              "target": "$.last"
+              "target": "$.summary.lastSku"
             },
             {
               "source": "$.customer['first name']",
               "target": "$.contact['given name']"
             },
             {
+              "source": "$.customer['e-mail']",
+              "target": "$.contact.email"
+            },
+            {
+              "source": "$['shipping address']['zip code']",
+              "target": "$.contact.postalCode"
+            },
+            {
               "source": "$['meta.version']",
               "target": "$.version"
+            },
+            {
+              "source": "$['x-request-id']",
+              "target": "$.trace.requestId"
             }
           ]
         },
         "input": {
-          "customer": {
-            "first name": "Ana"
-          },
+          "x-request-id": "9f1c-77ab",
           "meta.version": 3,
+          "customer": {
+            "first name": "Ana",
+            "last name": "Silva",
+            "e-mail": "ana.silva@example.com"
+          },
+          "shipping address": {
+            "city": "São Paulo",
+            "zip code": "01310-100"
+          },
           "items": [
             {
-              "sku": "A-1"
+              "sku": "BK-1023",
+              "description": "Clean Architecture"
             },
             {
-              "sku": "B-2"
+              "sku": "EL-2201",
+              "description": "USB-C cable 2m"
             },
             {
-              "sku": "C-3"
+              "sku": "HM-0310",
+              "description": "Ceramic mug"
+            },
+            {
+              "sku": "HM-0412",
+              "description": "Glass jar"
             }
           ]
         },
         "expected": {
-          "first": "A-1",
-          "last": "C-3",
-          "contact": {
-            "given name": "Ana"
+          "summary": {
+            "firstSku": "BK-1023",
+            "secondItem": "USB-C cable 2m",
+            "lastSku": "HM-0412"
           },
-          "version": 3
+          "contact": {
+            "given name": "Ana",
+            "email": "ana.silva@example.com",
+            "postalCode": "01310-100"
+          },
+          "version": 3,
+          "trace": {
+            "requestId": "9f1c-77ab"
+          }
         }
       },
       {
         "title": "Filters, deep scan and functions",
-        "description": "Select with a filter, find every key with `..`, aggregate with a function.",
+        "description": "Select with filters, find every sku with `..` (bundles included), aggregate with functions.",
         "spec": {
           "pathMappings": [
             {
               "source": "$.items[?(@.qty > 1)].sku",
               "target": "$.bulkSkus"
+            },
+            {
+              "source": "$.items[?(@.category == 'books')].sku",
+              "target": "$.books"
+            },
+            {
+              "source": "$.items[?(@.price < 50)].sku",
+              "target": "$.under50"
             },
             {
               "source": "$..sku",
@@ -232,6 +400,10 @@
               "target": "$.totals.price"
             },
             {
+              "source": "$.max($.items[*].price)",
+              "target": "$.totals.highestPrice"
+            },
+            {
               "source": "$.items.length()",
               "target": "$.totals.lines"
             }
@@ -240,35 +412,71 @@
         "input": {
           "items": [
             {
-              "sku": "A-1",
-              "price": 30,
-              "qty": 2
-            },
-            {
-              "sku": "B-2",
-              "price": 100,
+              "sku": "BK-1023",
+              "category": "books",
+              "price": 89.9,
               "qty": 1
             },
             {
-              "sku": "C-3",
-              "price": 5,
-              "qty": 10
+              "sku": "EL-2201",
+              "category": "electronics",
+              "price": 39.5,
+              "qty": 3
+            },
+            {
+              "sku": "HM-0310",
+              "category": "home",
+              "price": 24,
+              "qty": 2
+            },
+            {
+              "sku": "BK-0877",
+              "category": "books",
+              "price": 54.0,
+              "qty": 1
+            },
+            {
+              "sku": "KIT-01",
+              "category": "bundle",
+              "price": 120,
+              "qty": 1,
+              "contents": [
+                {
+                  "sku": "EL-3300"
+                },
+                {
+                  "sku": "EL-3301"
+                }
+              ]
             }
           ]
         },
         "expected": {
           "bulkSkus": [
-            "A-1",
-            "C-3"
+            "EL-2201",
+            "HM-0310"
+          ],
+          "books": [
+            "BK-1023",
+            "BK-0877"
+          ],
+          "under50": [
+            "EL-2201",
+            "HM-0310"
           ],
           "allSkus": [
-            "A-1",
-            "B-2",
-            "C-3"
+            "BK-1023",
+            "EL-2201",
+            "HM-0310",
+            "BK-0877",
+            "KIT-01",
+            "EL-3300",
+            "EL-3301"
           ],
           "totals": {
-            "price": 135.0,
-            "lines": 3
+            "price": 327.4,
+            "highestPrice": 120.0,
+            "lines": 5
           }
         }
       }
@@ -279,7 +487,7 @@
     "examples": [
       {
         "title": "Element by element",
-        "description": "With [*] on both sides, each element keeps its index, at any depth.",
+        "description": "With [*] on both sides, each element keeps its index, at any depth: one invoice per order, one line per item.",
         "spec": {
           "pathMappings": [
             {
@@ -287,29 +495,70 @@
               "target": "$.invoices[*].number"
             },
             {
+              "source": "$.orders[*].customer",
+              "target": "$.invoices[*].billTo"
+            },
+            {
               "source": "$.orders[*].items[*].sku",
               "target": "$.invoices[*].lines[*].sku"
+            },
+            {
+              "source": "$.orders[*].items[*].qty",
+              "target": "$.invoices[*].lines[*].quantity"
+            },
+            {
+              "source": "$.orders[*].items[*].price",
+              "target": "$.invoices[*].lines[*].unitPrice"
             }
           ]
         },
         "input": {
           "orders": [
             {
-              "id": "ORD-1",
+              "id": "ORD-2026-0042",
+              "customer": "Ana Silva",
               "items": [
                 {
-                  "sku": "A-1"
+                  "sku": "BK-1023",
+                  "qty": 1,
+                  "price": 89.9
                 },
                 {
-                  "sku": "B-2"
+                  "sku": "EL-2201",
+                  "qty": 3,
+                  "price": 39.5
                 }
               ]
             },
             {
-              "id": "ORD-2",
+              "id": "ORD-2026-0043",
+              "customer": "Bruno Costa",
               "items": [
                 {
-                  "sku": "C-3"
+                  "sku": "HM-0310",
+                  "qty": 2,
+                  "price": 24
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0044",
+              "customer": "Carla Mendes",
+              "items": [
+                {
+                  "sku": "BK-0877",
+                  "qty": 1,
+                  "price": 54.0
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 1,
+                  "price": 39.5
+                },
+                {
+                  "sku": "HM-0412",
+                  "qty": 4,
+                  "price": 12.75
                 }
               ]
             }
@@ -318,21 +567,50 @@
         "expected": {
           "invoices": [
             {
-              "number": "ORD-1",
+              "number": "ORD-2026-0042",
+              "billTo": "Ana Silva",
               "lines": [
                 {
-                  "sku": "A-1"
+                  "sku": "BK-1023",
+                  "quantity": 1,
+                  "unitPrice": 89.9
                 },
                 {
-                  "sku": "B-2"
+                  "sku": "EL-2201",
+                  "quantity": 3,
+                  "unitPrice": 39.5
                 }
               ]
             },
             {
-              "number": "ORD-2",
+              "number": "ORD-2026-0043",
+              "billTo": "Bruno Costa",
               "lines": [
                 {
-                  "sku": "C-3"
+                  "sku": "HM-0310",
+                  "quantity": 2,
+                  "unitPrice": 24
+                }
+              ]
+            },
+            {
+              "number": "ORD-2026-0044",
+              "billTo": "Carla Mendes",
+              "lines": [
+                {
+                  "sku": "BK-0877",
+                  "quantity": 1,
+                  "unitPrice": 54.0
+                },
+                {
+                  "sku": "EL-2201",
+                  "quantity": 1,
+                  "unitPrice": 39.5
+                },
+                {
+                  "sku": "HM-0412",
+                  "quantity": 4,
+                  "unitPrice": 12.75
                 }
               ]
             }
@@ -341,77 +619,192 @@
       },
       {
         "title": "Flatten nested lists",
-        "description": "Fewer wildcards in the target flatten the inner lists into one.",
+        "description": "Fewer wildcards in the target flatten the innermost lists: one list per warehouse, then one for all of them.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.orders[*].items[*].sku",
+              "source": "$.warehouses[*].code",
+              "target": "$.stock[*].warehouse"
+            },
+            {
+              "source": "$.warehouses[*].aisles[*].products[*].sku",
+              "target": "$.stock[*].skus[*]"
+            },
+            {
+              "source": "$.warehouses[*].aisles[*].products[*].sku",
               "target": "$.allSkus[*]"
             }
           ]
         },
         "input": {
-          "orders": [
+          "warehouses": [
             {
-              "items": [
+              "code": "SP-01",
+              "aisles": [
                 {
-                  "sku": "A-1"
+                  "aisle": "A",
+                  "products": [
+                    {
+                      "sku": "BK-1023"
+                    },
+                    {
+                      "sku": "BK-0877"
+                    }
+                  ]
                 },
                 {
-                  "sku": "B-2"
+                  "aisle": "B",
+                  "products": [
+                    {
+                      "sku": "EL-2201"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "items": [
+              "code": "RJ-02",
+              "aisles": [
                 {
-                  "sku": "C-3"
+                  "aisle": "A",
+                  "products": [
+                    {
+                      "sku": "HM-0310"
+                    },
+                    {
+                      "sku": "HM-0412"
+                    }
+                  ]
+                },
+                {
+                  "aisle": "C",
+                  "products": [
+                    {
+                      "sku": "EL-3300"
+                    },
+                    {
+                      "sku": "EL-3301"
+                    }
+                  ]
                 }
               ]
             }
           ]
         },
         "expected": {
+          "stock": [
+            {
+              "warehouse": "SP-01",
+              "skus": [
+                "BK-1023",
+                "BK-0877",
+                "EL-2201"
+              ]
+            },
+            {
+              "warehouse": "RJ-02",
+              "skus": [
+                "HM-0310",
+                "HM-0412",
+                "EL-3300",
+                "EL-3301"
+              ]
+            }
+          ],
           "allSkus": [
-            "A-1",
-            "B-2",
-            "C-3"
+            "BK-1023",
+            "BK-0877",
+            "EL-2201",
+            "HM-0310",
+            "HM-0412",
+            "EL-3300",
+            "EL-3301"
           ]
         }
       },
       {
         "title": "Input that is an array",
-        "description": "The root of the input can be a list.",
+        "description": "The root of the input can be a list, such as an export of employees.",
         "spec": {
           "pathMappings": [
             {
               "source": "$[*].name",
               "target": "$.people[*].fullName"
+            },
+            {
+              "source": "$[*].email",
+              "target": "$.people[*].contact.email"
+            },
+            {
+              "source": "$[*].department",
+              "target": "$.people[*].team"
+            },
+            {
+              "source": "$[?(@.department == 'Engineering')].name",
+              "target": "$.engineering"
             }
           ]
         },
         "input": [
           {
-            "name": "Ana"
+            "name": "Ana Silva",
+            "email": "ana@example.com",
+            "department": "Engineering",
+            "since": 2019
           },
           {
-            "name": "Bruno"
+            "name": "Bruno Costa",
+            "email": "bruno@example.com",
+            "department": "Sales",
+            "since": 2021
           },
           {
-            "name": "Carla"
+            "name": "Carla Mendes",
+            "email": "carla@example.com",
+            "department": "Engineering",
+            "since": 2023
+          },
+          {
+            "name": "Diego Rocha",
+            "email": "diego@example.com",
+            "department": "Finance",
+            "since": 2018
           }
         ],
         "expected": {
           "people": [
             {
-              "fullName": "Ana"
+              "fullName": "Ana Silva",
+              "contact": {
+                "email": "ana@example.com"
+              },
+              "team": "Engineering"
             },
             {
-              "fullName": "Bruno"
+              "fullName": "Bruno Costa",
+              "contact": {
+                "email": "bruno@example.com"
+              },
+              "team": "Sales"
             },
             {
-              "fullName": "Carla"
+              "fullName": "Carla Mendes",
+              "contact": {
+                "email": "carla@example.com"
+              },
+              "team": "Engineering"
+            },
+            {
+              "fullName": "Diego Rocha",
+              "contact": {
+                "email": "diego@example.com"
+              },
+              "team": "Finance"
             }
+          ],
+          "engineering": [
+            "Ana Silva",
+            "Carla Mendes"
           ]
         }
       }
@@ -426,8 +819,16 @@
         "spec": {
           "pathMappings": [
             {
-              "source": "$.id",
+              "source": "$.order.id",
               "target": "$.invoice.number"
+            },
+            {
+              "source": "$.order.customer",
+              "target": "$.invoice.billTo"
+            },
+            {
+              "source": "$.order.total",
+              "target": "$.invoice.amount"
             },
             {
               "target": "$.invoice.currency",
@@ -436,7 +837,13 @@
               }
             },
             {
-              "target": "$.invoice.version",
+              "target": "$.invoice.issuer.taxId",
+              "additionalTransform": {
+                "constantSourceValue": "12.345.678/0001-90"
+              }
+            },
+            {
+              "target": "$.invoice.schemaVersion",
               "additionalTransform": {
                 "constantSourceValue": 2
               }
@@ -450,60 +857,159 @@
           ]
         },
         "input": {
-          "id": "ORD-1"
+          "order": {
+            "id": "ORD-2026-0042",
+            "customer": "Ana Silva",
+            "total": 275.3,
+            "createdAt": "2026-03-14T09:12:45Z"
+          }
         },
         "expected": {
           "invoice": {
-            "number": "ORD-1",
+            "number": "ORD-2026-0042",
+            "billTo": "Ana Silva",
+            "amount": 275.3,
             "currency": "BRL",
-            "version": 2,
+            "issuer": {
+              "taxId": "12.345.678/0001-90"
+            },
+            "schemaVersion": 2,
             "draft": false
           }
         }
       },
       {
         "title": "Fill every element of a list",
-        "description": "A constant with [*] in its target fills each element the other mappings wrote.",
+        "description": "A constant with [*] in its target fills each element the other mappings wrote, at any depth.",
         "spec": {
           "pathMappings": [
             {
-              "target": "$.lines[*].unit",
+              "target": "$.invoices[*].currency",
+              "additionalTransform": {
+                "constantSourceValue": "BRL"
+              }
+            },
+            {
+              "target": "$.invoices[*].lines[*].unit",
               "additionalTransform": {
                 "constantSourceValue": "UN"
               }
             },
             {
-              "source": "$.items[*].sku",
-              "target": "$.lines[*].sku"
+              "source": "$.orders[*].id",
+              "target": "$.invoices[*].number"
+            },
+            {
+              "source": "$.orders[*].items[*].sku",
+              "target": "$.invoices[*].lines[*].sku"
+            },
+            {
+              "source": "$.orders[*].items[*].qty",
+              "target": "$.invoices[*].lines[*].quantity"
             }
           ]
         },
         "input": {
-          "items": [
+          "orders": [
             {
-              "sku": "A-1"
+              "id": "ORD-2026-0042",
+              "customer": "Ana Silva",
+              "items": [
+                {
+                  "sku": "BK-1023",
+                  "qty": 1,
+                  "price": 89.9
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 3,
+                  "price": 39.5
+                }
+              ]
             },
             {
-              "sku": "B-2"
+              "id": "ORD-2026-0043",
+              "customer": "Bruno Costa",
+              "items": [
+                {
+                  "sku": "HM-0310",
+                  "qty": 2,
+                  "price": 24
+                }
+              ]
             },
             {
-              "sku": "C-3"
+              "id": "ORD-2026-0044",
+              "customer": "Carla Mendes",
+              "items": [
+                {
+                  "sku": "BK-0877",
+                  "qty": 1,
+                  "price": 54.0
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 1,
+                  "price": 39.5
+                },
+                {
+                  "sku": "HM-0412",
+                  "qty": 4,
+                  "price": 12.75
+                }
+              ]
             }
           ]
         },
         "expected": {
-          "lines": [
+          "invoices": [
             {
-              "sku": "A-1",
-              "unit": "UN"
+              "number": "ORD-2026-0042",
+              "lines": [
+                {
+                  "sku": "BK-1023",
+                  "quantity": 1,
+                  "unit": "UN"
+                },
+                {
+                  "sku": "EL-2201",
+                  "quantity": 3,
+                  "unit": "UN"
+                }
+              ],
+              "currency": "BRL"
             },
             {
-              "sku": "B-2",
-              "unit": "UN"
+              "number": "ORD-2026-0043",
+              "lines": [
+                {
+                  "sku": "HM-0310",
+                  "quantity": 2,
+                  "unit": "UN"
+                }
+              ],
+              "currency": "BRL"
             },
             {
-              "sku": "C-3",
-              "unit": "UN"
+              "number": "ORD-2026-0044",
+              "lines": [
+                {
+                  "sku": "BK-0877",
+                  "quantity": 1,
+                  "unit": "UN"
+                },
+                {
+                  "sku": "EL-2201",
+                  "quantity": 1,
+                  "unit": "UN"
+                },
+                {
+                  "sku": "HM-0412",
+                  "quantity": 4,
+                  "unit": "UN"
+                }
+              ],
+              "currency": "BRL"
             }
           ]
         }
@@ -515,14 +1021,31 @@
     "examples": [
       {
         "title": "Translate codes",
-        "description": "Codes become labels; a code missing from the table is written unchanged.",
+        "description": "Codes become labels; a code missing from the table (the country AR) is written unchanged.",
         "spec": {
           "lookupTables": [
             {
               "tableName": "statuses",
               "tableData": {
                 "P": "PAID",
-                "C": "CANCELLED"
+                "C": "CANCELLED",
+                "W": "WAITING_PAYMENT"
+              }
+            },
+            {
+              "tableName": "paymentMethods",
+              "tableData": {
+                "CC": "Credit card",
+                "PX": "Pix",
+                "BL": "Boleto"
+              }
+            },
+            {
+              "tableName": "carriers",
+              "tableData": {
+                "COR": "Correios",
+                "JAD": "Jadlog",
+                "LOG": "Loggi"
               }
             },
             {
@@ -535,29 +1058,66 @@
           ],
           "pathMappings": [
             {
-              "source": "$.status",
-              "target": "$.status",
+              "source": "$.order.id",
+              "target": "$.order.id"
+            },
+            {
+              "source": "$.order.status",
+              "target": "$.order.status",
               "lookupTable": "statuses"
             },
             {
-              "source": "$.country",
-              "target": "$.country",
+              "source": "$.order.payment.method",
+              "target": "$.order.paymentMethod",
+              "lookupTable": "paymentMethods"
+            },
+            {
+              "source": "$.order.shipping.carrier",
+              "target": "$.order.carrier",
+              "lookupTable": "carriers"
+            },
+            {
+              "source": "$.order.shipping.country",
+              "target": "$.order.shipTo",
+              "lookupTable": "countries"
+            },
+            {
+              "source": "$.order.billing.country",
+              "target": "$.order.billTo",
               "lookupTable": "countries"
             }
           ]
         },
         "input": {
-          "status": "P",
-          "country": "AR"
+          "order": {
+            "id": "ORD-2026-0042",
+            "status": "W",
+            "payment": {
+              "method": "PX"
+            },
+            "shipping": {
+              "carrier": "JAD",
+              "country": "AR"
+            },
+            "billing": {
+              "country": "BR"
+            }
+          }
         },
         "expected": {
-          "status": "PAID",
-          "country": "AR"
+          "order": {
+            "id": "ORD-2026-0042",
+            "status": "WAITING_PAYMENT",
+            "paymentMethod": "Pix",
+            "carrier": "Jadlog",
+            "shipTo": "AR",
+            "billTo": "Brazil"
+          }
         }
       },
       {
         "title": "Lists and rich values",
-        "description": "A list is translated element by element; values can be objects or numbers.",
+        "description": "A list is translated element by element; table values can be objects, numbers or text.",
         "spec": {
           "lookupTables": [
             {
@@ -565,19 +1125,30 @@
               "tableData": {
                 "1": {
                   "name": "Basic",
-                  "price": 10
+                  "monthly": 10,
+                  "users": 1
                 },
                 "2": {
                   "name": "Pro",
-                  "price": 30
+                  "monthly": 30,
+                  "users": 5
+                },
+                "3": {
+                  "name": "Business",
+                  "monthly": 90,
+                  "users": 25
                 }
               }
             }
           ],
           "pathMappings": [
             {
+              "source": "$.subscriptions[*].customer",
+              "target": "$.billing[*].customer"
+            },
+            {
               "source": "$.subscriptions[*].plan",
-              "target": "$.plans[*]",
+              "target": "$.billing[*].plan",
               "lookupTable": "plans"
             }
           ]
@@ -585,29 +1156,56 @@
         "input": {
           "subscriptions": [
             {
+              "customer": "Ana Silva",
               "plan": 1
             },
             {
+              "customer": "Bruno Costa",
               "plan": 2
             },
             {
+              "customer": "Carla Mendes",
+              "plan": 3
+            },
+            {
+              "customer": "Diego Rocha",
               "plan": 1
             }
           ]
         },
         "expected": {
-          "plans": [
+          "billing": [
             {
-              "name": "Basic",
-              "price": 10
+              "customer": "Ana Silva",
+              "plan": {
+                "name": "Basic",
+                "monthly": 10,
+                "users": 1
+              }
             },
             {
-              "name": "Pro",
-              "price": 30
+              "customer": "Bruno Costa",
+              "plan": {
+                "name": "Pro",
+                "monthly": 30,
+                "users": 5
+              }
             },
             {
-              "name": "Basic",
-              "price": 10
+              "customer": "Carla Mendes",
+              "plan": {
+                "name": "Business",
+                "monthly": 90,
+                "users": 25
+              }
+            },
+            {
+              "customer": "Diego Rocha",
+              "plan": {
+                "name": "Basic",
+                "monthly": 10,
+                "users": 1
+              }
             }
           ]
         }
@@ -619,39 +1217,81 @@
     "examples": [
       {
         "title": "Missing path vs explicit null",
-        "description": "A path that matches nothing is skipped; an explicit null is written as null.",
+        "description": "A path that matches nothing (phone, birthDate) is skipped; an explicit null (email, complement) is written as null.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.email",
+              "source": "$.customer.id",
+              "target": "$.contact.id"
+            },
+            {
+              "source": "$.customer.name",
+              "target": "$.contact.name"
+            },
+            {
+              "source": "$.customer.email",
               "target": "$.contact.email"
             },
             {
-              "source": "$.phone",
+              "source": "$.customer.phone",
               "target": "$.contact.phone"
             },
             {
-              "source": "$.name",
-              "target": "$.contact.name"
+              "source": "$.customer.birthDate",
+              "target": "$.contact.birthDate"
+            },
+            {
+              "source": "$.customer.address.street",
+              "target": "$.contact.address.line1"
+            },
+            {
+              "source": "$.customer.address.complement",
+              "target": "$.contact.address.line2"
+            },
+            {
+              "source": "$.customer.address.city",
+              "target": "$.contact.address.city"
             }
           ]
         },
         "input": {
-          "name": "Ana",
-          "email": null
+          "customer": {
+            "id": "C-1001",
+            "name": "Ana Silva",
+            "email": null,
+            "address": {
+              "street": "Rua das Flores, 120",
+              "complement": null,
+              "city": "São Paulo"
+            }
+          }
         },
         "expected": {
           "contact": {
+            "id": "C-1001",
+            "name": "Ana Silva",
             "email": null,
-            "name": "Ana"
+            "address": {
+              "line1": "Rua das Flores, 120",
+              "line2": null,
+              "city": "São Paulo"
+            }
           }
         }
       },
       {
         "title": "Gaps keep their place",
-        "description": "An element without the field leaves a gap instead of shifting the next ones.",
+        "description": "An element without the field leaves a gap instead of shifting the next ones: the savings account has no balance yet.",
         "spec": {
           "pathMappings": [
+            {
+              "source": "$.accounts[*].id",
+              "target": "$.statement[*].account"
+            },
+            {
+              "source": "$.accounts[*].balance",
+              "target": "$.statement[*].balance"
+            },
             {
               "source": "$.accounts[*].balance",
               "target": "$.balances[*]"
@@ -661,21 +1301,49 @@
         "input": {
           "accounts": [
             {
-              "balance": 10
+              "id": "ACC-01",
+              "type": "checking",
+              "balance": 1520.75
             },
             {
-              "id": "no-balance"
+              "id": "ACC-02",
+              "type": "savings"
             },
             {
-              "balance": 30
+              "id": "ACC-03",
+              "type": "investment",
+              "balance": 32000
+            },
+            {
+              "id": "ACC-04",
+              "type": "checking",
+              "balance": -80.5
             }
           ]
         },
         "expected": {
+          "statement": [
+            {
+              "account": "ACC-01",
+              "balance": 1520.75
+            },
+            {
+              "account": "ACC-02"
+            },
+            {
+              "account": "ACC-03",
+              "balance": 32000
+            },
+            {
+              "account": "ACC-04",
+              "balance": -80.5
+            }
+          ],
           "balances": [
-            10,
+            1520.75,
             null,
-            30
+            32000,
+            -80.5
           ]
         }
       }
@@ -686,58 +1354,119 @@
     "examples": [
       {
         "title": "Prefix and suffix",
-        "description": "LHS_STRING_CONCAT puts the operand first, RHS_STRING_CONCAT puts it last.",
+        "description": "LHS_STRING_CONCAT puts the operand first, RHS_STRING_CONCAT puts it last, for each customer.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.name",
-              "target": "$.greeting",
+              "source": "$.customers[*].firstName",
+              "target": "$.letters[*].greeting",
               "additionalTransform": {
                 "operator": "LHS_STRING_CONCAT",
                 "constantSourceValue": "Dear "
               }
             },
             {
-              "source": "$.name",
-              "target": "$.exclaim",
+              "source": "$.customers[*].id",
+              "target": "$.letters[*].file",
               "additionalTransform": {
                 "operator": "RHS_STRING_CONCAT",
-                "constantSourceValue": "!"
+                "constantSourceValue": "-welcome.pdf"
               }
             }
           ]
         },
         "input": {
-          "name": "Ana"
+          "customers": [
+            {
+              "id": "C-1001",
+              "firstName": "Ana"
+            },
+            {
+              "id": "C-1002",
+              "firstName": "Bruno"
+            },
+            {
+              "id": "C-1003",
+              "firstName": "Carla"
+            }
+          ]
         },
         "expected": {
-          "greeting": "Dear Ana",
-          "exclaim": "Ana!"
+          "letters": [
+            {
+              "greeting": "Dear Ana",
+              "file": "C-1001-welcome.pdf"
+            },
+            {
+              "greeting": "Dear Bruno",
+              "file": "C-1002-welcome.pdf"
+            },
+            {
+              "greeting": "Dear Carla",
+              "file": "C-1003-welcome.pdf"
+            }
+          ]
         }
       },
       {
         "title": "Join two fields",
-        "description": "The operand can be another path of the input.",
+        "description": "The operand can be another path of the input, read at the same index of each element.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.phone.area",
-              "target": "$.phone",
+              "source": "$.contacts[*].name",
+              "target": "$.directory[*].name"
+            },
+            {
+              "source": "$.contacts[*].phone.area",
+              "target": "$.directory[*].phone",
               "additionalTransform": {
                 "operator": "RHS_STRING_CONCAT",
-                "sourcePath": "$.phone.number"
+                "sourcePath": "$.contacts[*].phone.number"
               }
             }
           ]
         },
         "input": {
-          "phone": {
-            "area": "(11) ",
-            "number": "98765-4321"
-          }
+          "contacts": [
+            {
+              "name": "Ana Silva",
+              "phone": {
+                "area": "(11) ",
+                "number": "98765-4321"
+              }
+            },
+            {
+              "name": "Bruno Costa",
+              "phone": {
+                "area": "(21) ",
+                "number": "99876-5432"
+              }
+            },
+            {
+              "name": "Carla Mendes",
+              "phone": {
+                "area": "(31) ",
+                "number": "3222-1100"
+              }
+            }
+          ]
         },
         "expected": {
-          "phone": "(11) 98765-4321"
+          "directory": [
+            {
+              "name": "Ana Silva",
+              "phone": "(11) 98765-4321"
+            },
+            {
+              "name": "Bruno Costa",
+              "phone": "(21) 99876-5432"
+            },
+            {
+              "name": "Carla Mendes",
+              "phone": "(31) 3222-1100"
+            }
+          ]
         }
       }
     ]
@@ -747,53 +1476,99 @@
     "examples": [
       {
         "title": "Arithmetic",
-        "description": "ADD, RHS_SUB, MUL and RHS_DIV, with a constant or another path.",
+        "description": "ADD, RHS_SUB, MUL and RHS_DIV on a cart, with a constant or another path.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.price",
-              "target": "$.plusShipping",
-              "additionalTransform": {
-                "operator": "ADD",
-                "constantSourceValue": 5
-              }
+              "source": "$.cart.items[*].sku",
+              "target": "$.lines[*].sku"
             },
             {
-              "source": "$.price",
-              "target": "$.discounted",
+              "source": "$.cart.items[*].price",
+              "target": "$.lines[*].netPrice",
               "additionalTransform": {
                 "operator": "RHS_SUB",
-                "sourcePath": "$.discount"
+                "sourcePath": "$.cart.items[*].discount"
               }
             },
             {
-              "source": "$.price",
-              "target": "$.total",
+              "source": "$.cart.items[*].price",
+              "target": "$.lines[*].total",
               "additionalTransform": {
                 "operator": "MUL",
-                "sourcePath": "$.qty"
+                "sourcePath": "$.cart.items[*].qty"
               }
             },
             {
-              "source": "$.price",
-              "target": "$.perUnit",
+              "source": "$.cart.shipping.fee",
+              "target": "$.shipping",
+              "additionalTransform": {
+                "operator": "ADD",
+                "sourcePath": "$.cart.shipping.insurance"
+              }
+            },
+            {
+              "source": "$.cart.payment.total",
+              "target": "$.installmentValue",
               "additionalTransform": {
                 "operator": "RHS_DIV",
-                "sourcePath": "$.qty"
+                "sourcePath": "$.cart.payment.installments"
               }
             }
           ]
         },
         "input": {
-          "price": 30,
-          "qty": 4,
-          "discount": 2.5
+          "cart": {
+            "items": [
+              {
+                "sku": "BK-1023",
+                "price": 89.9,
+                "qty": 1,
+                "discount": 10
+              },
+              {
+                "sku": "EL-2201",
+                "price": 39.5,
+                "qty": 3,
+                "discount": 0
+              },
+              {
+                "sku": "HM-0310",
+                "price": 24,
+                "qty": 2,
+                "discount": 4
+              }
+            ],
+            "shipping": {
+              "fee": 18.9,
+              "insurance": 2.5
+            },
+            "payment": {
+              "total": 300,
+              "installments": 4
+            }
+          }
         },
         "expected": {
-          "plusShipping": 35,
-          "discounted": 27.5,
-          "total": 120,
-          "perUnit": 7.5
+          "lines": [
+            {
+              "sku": "BK-1023",
+              "netPrice": 79.9,
+              "total": 89.9
+            },
+            {
+              "sku": "EL-2201",
+              "netPrice": 39.5,
+              "total": 118.5
+            },
+            {
+              "sku": "HM-0310",
+              "netPrice": 20,
+              "total": 48
+            }
+          ],
+          "shipping": 21.4,
+          "installmentValue": 75
         }
       },
       {
@@ -802,40 +1577,79 @@
         "spec": {
           "pathMappings": [
             {
-              "source": "$.price",
-              "target": "$.remaining",
+              "source": "$.products[*].sku",
+              "target": "$.stock[*].sku"
+            },
+            {
+              "source": "$.products[*].reserved",
+              "target": "$.stock[*].available",
               "additionalTransform": {
                 "operator": "LHS_SUB",
                 "constantSourceValue": 100
               }
             },
             {
-              "source": "$.qty",
-              "target": "$.share",
+              "source": "$.batch.boxes",
+              "target": "$.batch.unitsPerBox",
               "additionalTransform": {
                 "operator": "LHS_DIV",
-                "constantSourceValue": 100
+                "constantSourceValue": 200
               }
             },
             {
-              "source": "$.big",
-              "target": "$.doubled",
+              "source": "$.analytics.pageViews",
+              "target": "$.analytics.totalHits",
               "additionalTransform": {
                 "operator": "ADD",
-                "sourcePath": "$.big"
+                "sourcePath": "$.analytics.apiCalls"
               }
             }
           ]
         },
         "input": {
-          "price": 30,
-          "qty": 4,
-          "big": 2000000000
+          "products": [
+            {
+              "sku": "BK-1023",
+              "reserved": 30
+            },
+            {
+              "sku": "EL-2201",
+              "reserved": 72
+            },
+            {
+              "sku": "HM-0310",
+              "reserved": 5
+            }
+          ],
+          "batch": {
+            "boxes": 8
+          },
+          "analytics": {
+            "pageViews": 2000000000,
+            "apiCalls": 2147483000
+          }
         },
         "expected": {
-          "remaining": 70,
-          "share": 25,
-          "doubled": 4000000000
+          "stock": [
+            {
+              "sku": "BK-1023",
+              "available": 70
+            },
+            {
+              "sku": "EL-2201",
+              "available": 28
+            },
+            {
+              "sku": "HM-0310",
+              "available": 95
+            }
+          ],
+          "batch": {
+            "unitsPerBox": 25
+          },
+          "analytics": {
+            "totalHits": 4147483000
+          }
         }
       }
     ]
@@ -845,60 +1659,118 @@
     "examples": [
       {
         "title": "AND, OR, XOR",
-        "description": "Combine two flags, or a flag and a constant.",
+        "description": "Combine two flags of each order: done when paid and shipped, started when either, needs attention when only one is set.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.paid",
-              "target": "$.done",
+              "source": "$.orders[*].id",
+              "target": "$.status[*].order"
+            },
+            {
+              "source": "$.orders[*].paid",
+              "target": "$.status[*].done",
               "additionalTransform": {
                 "operator": "AND",
-                "sourcePath": "$.shipped"
+                "sourcePath": "$.orders[*].shipped"
               }
             },
             {
-              "source": "$.paid",
-              "target": "$.started",
+              "source": "$.orders[*].paid",
+              "target": "$.status[*].started",
               "additionalTransform": {
                 "operator": "OR",
-                "sourcePath": "$.shipped"
+                "sourcePath": "$.orders[*].shipped"
               }
             },
             {
-              "source": "$.paid",
-              "target": "$.changed",
+              "source": "$.orders[*].paid",
+              "target": "$.status[*].needsAttention",
               "additionalTransform": {
                 "operator": "XOR",
-                "constantSourceValue": true
+                "sourcePath": "$.orders[*].shipped"
               }
             }
           ]
         },
         "input": {
-          "paid": true,
-          "shipped": false
+          "orders": [
+            {
+              "id": "ORD-2026-0042",
+              "paid": true,
+              "shipped": true
+            },
+            {
+              "id": "ORD-2026-0043",
+              "paid": true,
+              "shipped": false
+            },
+            {
+              "id": "ORD-2026-0044",
+              "paid": false,
+              "shipped": false
+            },
+            {
+              "id": "ORD-2026-0045",
+              "paid": false,
+              "shipped": true
+            }
+          ]
         },
         "expected": {
-          "done": false,
-          "started": true,
-          "changed": false
+          "status": [
+            {
+              "order": "ORD-2026-0042",
+              "done": true,
+              "started": true,
+              "needsAttention": false
+            },
+            {
+              "order": "ORD-2026-0043",
+              "done": false,
+              "started": true,
+              "needsAttention": true
+            },
+            {
+              "order": "ORD-2026-0044",
+              "done": false,
+              "started": false,
+              "needsAttention": false
+            },
+            {
+              "order": "ORD-2026-0045",
+              "done": false,
+              "started": true,
+              "needsAttention": true
+            }
+          ]
         }
       },
       {
         "title": "Negate a list of flags",
-        "description": "NOT takes no operand; on a filtered list it applies to each element.",
+        "description": "NOT takes no operand; with wildcards or on a filtered list it applies to each element.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.paid",
-              "target": "$.pending",
+              "source": "$.store.open",
+              "target": "$.store.closed",
               "additionalTransform": {
                 "operator": "NOT"
               }
             },
             {
-              "source": "$.items[?(@.sku)].inStock",
-              "target": "$.missing",
+              "source": "$.products[*].sku",
+              "target": "$.catalog[*].sku"
+            },
+            {
+              "source": "$.products[*].inStock",
+              "target": "$.catalog[*].soldOut",
+              "additionalTransform": {
+                "operator": "NOT"
+              }
+            },
+            {
+              "source": "$.products[?(@.category == 'electronics')].inStock",
+              "target": "$.electronicsSoldOut",
               "additionalTransform": {
                 "operator": "NOT"
               }
@@ -906,22 +1778,56 @@
           ]
         },
         "input": {
-          "paid": true,
-          "items": [
+          "store": {
+            "open": true
+          },
+          "products": [
             {
-              "sku": "A-1",
-              "inStock": true
+              "sku": "BK-1023",
+              "inStock": true,
+              "category": "books"
             },
             {
-              "sku": "B-2",
-              "inStock": false
+              "sku": "EL-2201",
+              "inStock": false,
+              "category": "electronics"
+            },
+            {
+              "sku": "HM-0310",
+              "inStock": true,
+              "category": "home"
+            },
+            {
+              "sku": "EL-3300",
+              "inStock": false,
+              "category": "electronics"
             }
           ]
         },
         "expected": {
-          "pending": false,
-          "missing": [
-            false,
+          "store": {
+            "closed": false
+          },
+          "catalog": [
+            {
+              "sku": "BK-1023",
+              "soldOut": false
+            },
+            {
+              "sku": "EL-2201",
+              "soldOut": true
+            },
+            {
+              "sku": "HM-0310",
+              "soldOut": false
+            },
+            {
+              "sku": "EL-3300",
+              "soldOut": true
+            }
+          ],
+          "electronicsSoldOut": [
+            true,
             true
           ]
         }
@@ -933,12 +1839,23 @@
     "examples": [
       {
         "title": "ISO-8601 to epoch milliseconds",
-        "description": "TO_EPOCHMILLIS reads an ISO-8601 instant.",
+        "description": "TO_EPOCHMILLIS reads an ISO-8601 instant, with or without fractions of a second.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.createdAt",
-              "target": "$.createdAtMillis",
+              "source": "$.order.createdAt",
+              "target": "$.order.createdAtMillis",
+              "additionalTransform": {
+                "operator": "TO_EPOCHMILLIS"
+              }
+            },
+            {
+              "source": "$.tracking[*].event",
+              "target": "$.timeline[*].event"
+            },
+            {
+              "source": "$.tracking[*].at",
+              "target": "$.timeline[*].millis",
               "additionalTransform": {
                 "operator": "TO_EPOCHMILLIS"
               }
@@ -946,10 +1863,43 @@
           ]
         },
         "input": {
-          "createdAt": "2026-01-15T10:30:00Z"
+          "order": {
+            "id": "ORD-2026-0042",
+            "createdAt": "2026-03-14T09:12:45Z"
+          },
+          "tracking": [
+            {
+              "event": "picked",
+              "at": "2026-03-14T15:00:00Z"
+            },
+            {
+              "event": "shipped",
+              "at": "2026-03-15T08:30:12.500Z"
+            },
+            {
+              "event": "delivered",
+              "at": "2026-03-17T11:05:00Z"
+            }
+          ]
         },
         "expected": {
-          "createdAtMillis": 1768473000000
+          "order": {
+            "createdAtMillis": 1773479565000
+          },
+          "timeline": [
+            {
+              "event": "picked",
+              "millis": 1773500400000
+            },
+            {
+              "event": "shipped",
+              "millis": 1773563412500
+            },
+            {
+              "event": "delivered",
+              "millis": 1773745500000
+            }
+          ]
         }
       },
       {
@@ -958,8 +1908,16 @@
         "spec": {
           "pathMappings": [
             {
-              "source": "$.events[*].at",
-              "target": "$.events[*].when",
+              "source": "$.logs[*].level",
+              "target": "$.entries[*].level"
+            },
+            {
+              "source": "$.logs[*].message",
+              "target": "$.entries[*].message"
+            },
+            {
+              "source": "$.logs[*].ts",
+              "target": "$.entries[*].timestamp",
               "additionalTransform": {
                 "operator": "TO_ISO8601"
               }
@@ -967,22 +1925,50 @@
           ]
         },
         "input": {
-          "events": [
+          "logs": [
             {
-              "at": 1768473000000
+              "level": "INFO",
+              "message": "Order received",
+              "ts": 1773479565000
             },
             {
-              "at": 0
+              "level": "WARN",
+              "message": "Payment retry",
+              "ts": 1773479625250
+            },
+            {
+              "level": "INFO",
+              "message": "Payment approved",
+              "ts": 1773479700000
+            },
+            {
+              "level": "DEBUG",
+              "message": "Clock reset",
+              "ts": 0
             }
           ]
         },
         "expected": {
-          "events": [
+          "entries": [
             {
-              "when": "2026-01-15T10:30:00Z"
+              "level": "INFO",
+              "message": "Order received",
+              "timestamp": "2026-03-14T09:12:45Z"
             },
             {
-              "when": "1970-01-01T00:00:00Z"
+              "level": "WARN",
+              "message": "Payment retry",
+              "timestamp": "2026-03-14T09:13:45.250Z"
+            },
+            {
+              "level": "INFO",
+              "message": "Payment approved",
+              "timestamp": "2026-03-14T09:15:00Z"
+            },
+            {
+              "level": "DEBUG",
+              "message": "Clock reset",
+              "timestamp": "1970-01-01T00:00:00Z"
             }
           ]
         }
@@ -994,35 +1980,84 @@
     "examples": [
       {
         "title": "Invalid spec",
-        "description": "Every problem is reported at once, before anything runs.",
+        "description": "Every problem is reported at once, before anything runs: an unknown operator, a target with nothing to write, a target with more wildcards than its source and a missing lookup table.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.a",
-              "target": "$.b",
+              "source": "$.orders[*].id",
+              "target": "$.invoices[*].number"
+            },
+            {
+              "source": "$.orders[*].items[*].price",
+              "target": "$.invoices[*].lines[*].total",
               "additionalTransform": {
-                "operator": "FOO"
+                "operator": "MULTIPLY",
+                "sourcePath": "$.orders[*].items[*].qty"
               }
             },
             {
-              "source": "$.a",
-              "target": "$.c",
-              "lookupTable": "missing"
+              "target": "$.invoices[*].currency"
             },
             {
-              "target": "$.d"
+              "source": "$.orders[*].items[*].sku",
+              "target": "$.shipments[*].packages[*].items[*].sku"
             },
             {
-              "source": "$.items[*].sku",
-              "target": "$.x[*].y[*]"
+              "source": "$.orders[*].customer",
+              "target": "$.invoices[*].billTo",
+              "lookupTable": "customers"
             }
           ]
         },
         "input": {
-          "a": 1,
-          "items": [
+          "orders": [
             {
-              "sku": "A-1"
+              "id": "ORD-2026-0042",
+              "customer": "Ana Silva",
+              "items": [
+                {
+                  "sku": "BK-1023",
+                  "qty": 1,
+                  "price": 89.9
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 3,
+                  "price": 39.5
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0043",
+              "customer": "Bruno Costa",
+              "items": [
+                {
+                  "sku": "HM-0310",
+                  "qty": 2,
+                  "price": 24
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0044",
+              "customer": "Carla Mendes",
+              "items": [
+                {
+                  "sku": "BK-0877",
+                  "qty": 1,
+                  "price": 54.0
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 1,
+                  "price": 39.5
+                },
+                {
+                  "sku": "HM-0412",
+                  "qty": 4,
+                  "price": 12.75
+                }
+              ]
             }
           ]
         },
@@ -1035,22 +2070,41 @@
       },
       {
         "title": "Valid spec, bad input",
-        "description": "The spec is fine, but this input has text where a number is needed.",
+        "description": "The spec is fine, but one item has its price as text (\"24,00\") where a number is needed.",
         "spec": {
           "pathMappings": [
             {
-              "source": "$.price",
-              "target": "$.total",
+              "source": "$.items[*].sku",
+              "target": "$.lines[*].sku"
+            },
+            {
+              "source": "$.items[*].price",
+              "target": "$.lines[*].total",
               "additionalTransform": {
                 "operator": "MUL",
-                "sourcePath": "$.qty"
+                "sourcePath": "$.items[*].qty"
               }
             }
           ]
         },
         "input": {
-          "price": "30",
-          "qty": 2
+          "items": [
+            {
+              "sku": "BK-1023",
+              "price": 89.9,
+              "qty": 1
+            },
+            {
+              "sku": "EL-2201",
+              "price": 39.5,
+              "qty": 3
+            },
+            {
+              "sku": "HM-0310",
+              "price": "24,00",
+              "qty": 2
+            }
+          ]
         },
         "expectedErrors": [
           "WRONG_VALUE_TYPE"
