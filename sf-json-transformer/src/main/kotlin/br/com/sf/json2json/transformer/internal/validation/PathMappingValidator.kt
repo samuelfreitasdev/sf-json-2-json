@@ -15,6 +15,8 @@ internal class PathMappingValidator : MappingRule {
         val syntaxErrors = listOfNotNull(source, mapping.target).flatMap(::invalidPath)
         // The other rules compile the paths again, so they only run on valid ones.
         if (source == null) return syntaxErrors + missingValue(mapping)
+        if (mapping.constant != null)
+            return syntaxErrors + ValidationError.of(ErrorCode.CONSTANT_WITH_SOURCE, mapping.target)
         if (syntaxErrors.isNotEmpty()) return syntaxErrors
 
         return targetNotWritable(mapping.target) + validateWildcardRules(source, mapping.target)
@@ -65,10 +67,15 @@ internal class PathMappingValidator : MappingRule {
         return errors
     }
 
-    /** Without a source, the mapping writes its constant; it has nothing to write without one. */
+    /** Without a source, the mapping writes its constant, which must be a scalar. */
     private fun missingValue(input: PathMapping): List<ValidationError> =
-        if (input.additionalTransform?.constantSourceValue != null) emptyList()
-        else listOf(ValidationError.of(ErrorCode.MISSING_SOURCE, input.target))
+        when {
+            input.constant == null ->
+                listOf(ValidationError.of(ErrorCode.MISSING_SOURCE, input.target))
+            !ScalarTypeValidator.isScalar(input.constant) ->
+                listOf(ValidationError.of(ErrorCode.CONSTANT_NOT_SCALAR))
+            else -> emptyList()
+        }
 
     private fun invalidPath(path: String): List<ValidationError> =
         try {

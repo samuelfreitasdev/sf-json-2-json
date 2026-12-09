@@ -6,6 +6,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** operators have the names used elsewhere (SQL, Excel, MongoDB, JavaScript), and
+  the operand order is in the name instead of an `LHS_`/`RHS_` prefix: `RHS_STRING_CONCAT` is
+  `CONCAT`, `LHS_STRING_CONCAT` is `PREPEND`, `RHS_SUB` is `SUBTRACT`, `LHS_SUB` is
+  `SUBTRACT_FROM`, `MUL` is `MULTIPLY`, `RHS_DIV` is `DIVIDE`, `LHS_DIV` is `DIVIDE_INTO`,
+  `TO_EPOCHMILLIS` is `TO_EPOCH_MILLIS` and `TO_ISO8601` is `TO_ISO_8601`
+  ([#62](https://github.com/samuelfreitasdev/sf-json-2-json/pull/62)).
+- **Breaking:** a mapping writes a constant with `"constant": X` instead of
+  `"additionalTransform": { "constantSourceValue": X }`, and an operation is
+  `"operation": { "operator", "operand" | "operandPath" }` instead of
+  `"additionalTransform": { "operator", "constantSourceValue" | "sourcePath" }`. In the model,
+  `SourceTransform` is `Operation` and `PathMapping` has `constant` and `operation`. A mapping
+  with both a source and a constant is rejected (`CONSTANT_WITH_SOURCE`); before, the constant
+  was ignored. `EMPTY_ADDITIONAL_TRANSFORM` and `OPERAND_WITHOUT_OPERATOR` are gone, as nothing
+  can raise them any more. The app rewrites the specs it has stored when it starts
+  ([#62](https://github.com/samuelfreitasdev/sf-json-2-json/pull/62)).
+
 ### Fixed
 
 - Arithmetic on decimals gives the exact decimal result instead of a binary approximation:

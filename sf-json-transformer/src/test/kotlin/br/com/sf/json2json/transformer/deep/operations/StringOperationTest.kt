@@ -23,12 +23,12 @@ class StringOperationTest : DeepTransformationTest() {
                 PathMapping(
                     "$ACCOUNTS.id",
                     "$.rhs[*]",
-                    additionalTransform = op("RHS_STRING_CONCAT", "-x"),
+                    operation = op("CONCAT", "-x"),
                 ),
                 PathMapping(
                     "$ACCOUNTS.id",
                     "$.lhs[*]",
-                    additionalTransform = op("LHS_STRING_CONCAT", "BR:"),
+                    operation = op("PREPEND", "BR:"),
                 ),
             )
 
@@ -45,8 +45,7 @@ class StringOperationTest : DeepTransformationTest() {
                 PathMapping(
                     "$ACCOUNTS.id",
                     "$.r[*].c[*].ci[*].b[*].a[*].label",
-                    additionalTransform =
-                        op("RHS_STRING_CONCAT", sourcePath = "$ACCOUNTS.currency"),
+                    operation = op("CONCAT", operandPath = "$ACCOUNTS.currency"),
                 ),
             )
 

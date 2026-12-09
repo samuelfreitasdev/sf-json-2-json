@@ -59,9 +59,8 @@ internal class TransformationExecutor(
                 configuration,
             )
 
-        // Process additional transformations
         srcValue =
-            processAdditionalTransformations(
+            applyOperation(
                 srcValue,
                 pathMapping,
                 jsonContext,
@@ -85,37 +84,30 @@ internal class TransformationExecutor(
         writes: MutableList<TracedWrite>? = null,
     ) {
         val trace = writes?.let { WriteTrace(it, pathMapping, output) }
-        val value = pathMapping.additionalTransform?.constantSourceValue
+        val value = pathMapping.constant
         for (target in pathManipulationService.elementPaths(pathMapping.target, output)) {
             deeplySet(output, JsonPath.compile(target), value)
             trace?.wrote(target)
         }
     }
 
-    private fun processAdditionalTransformations(
+    private fun applyOperation(
         srcValue: Any?,
         pathMapping: PathMapping,
         jsonContext: DocumentContext,
         srcValueIsConstant: Boolean,
     ): Any? {
-        if (srcValueIsConstant || pathMapping.additionalTransform == null) {
-            return srcValue
-        }
-
-        val additionalSourceValue =
-            sourceValueExtractor.extractAdditionalSourceValue(
-                pathMapping.additionalTransform,
-                jsonContext,
-            )
+        val operation = pathMapping.operation
+        if (srcValueIsConstant || operation == null) return srcValue
 
         // The spec validation already rejected unknown operators.
-        val operator = pathMapping.additionalTransform?.operator?.let { operators[it] }
-        if (operator == null) return srcValue
-        if (additionalSourceValue == null && !operator.unary) return MISSING_OPERAND
+        val operator = operators[operation.operator] ?: return srcValue
+        val operand = sourceValueExtractor.extractOperand(operation, jsonContext)
+        if (operand == null && !operator.unary) return MISSING_OPERAND
 
         // A list (from a deep scan, a filter or a list value) is operated on element by element,
         // as a lookup translates it.
-        fun apply(value: Any?) = operator.apply(value, additionalSourceValue)
+        fun apply(value: Any?) = operator.apply(value, operand)
         return if (srcValue is List<*>) srcValue.map(::apply) else apply(srcValue)
     }
 
@@ -153,7 +145,7 @@ internal class TransformationExecutor(
     }
 
     private companion object {
-        /** What [processAdditionalTransformations] returns when the operand is missing. */
+        /** What [applyOperation] returns when the operand is missing. */
         val MISSING_OPERAND = Any()
     }
 
@@ -165,7 +157,7 @@ internal class TransformationExecutor(
     ) {
         private val sources = sourcePathTracer.paths(pathMapping.source, jsonContext)
         private val operands =
-            sourcePathTracer.paths(pathMapping.additionalTransform?.sourcePath, jsonContext)
+            sourcePathTracer.paths(pathMapping.operation?.operandPath, jsonContext)
 
         fun wrote(target: String) {
             writes += TracedWrite(sources, sourcePathTracer.normalize(target), operands)

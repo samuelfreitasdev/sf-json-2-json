@@ -23,75 +23,75 @@
     ],
     "pathMappings": [
       { "source": "$.order.id", "target": "$.invoice.number" },
-      { "target": "$.invoice.currency", "additionalTransform": { "constantSourceValue": "BRL" } },
+      { "target": "$.invoice.currency", "constant": "BRL" },
       { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" },
       {
         "source": "$.order.createdAt",
         "target": "$.invoice.issuedAt",
-        "additionalTransform": { "operator": "TO_EPOCHMILLIS" }
+        "operation": { "operator": "TO_EPOCH_MILLIS" }
       },
       {
         "source": "$.order.customer.first",
         "target": "$.invoice.customer.name",
-        "additionalTransform": { "operator": "RHS_STRING_CONCAT", "sourcePath": "$.order.customer.last" }
+        "operation": { "operator": "CONCAT", "operandPath": "$.order.customer.last" }
       },
       {
         "source": "$.order.customer.first",
         "target": "$.invoice.customer.greeting",
-        "additionalTransform": { "operator": "LHS_STRING_CONCAT", "constantSourceValue": "Sra. " }
+        "operation": { "operator": "PREPEND", "operand": "Sra. " }
       },
       { "source": "$.order.customer.email", "target": "$.invoice.customer.email" },
       { "source": "$.order.customer.phone", "target": "$.invoice.customer.phone" },
       {
         "source": "$.order.customer.vip",
         "target": "$.invoice.flags.vipAndBlocked",
-        "additionalTransform": { "operator": "AND", "sourcePath": "$.order.customer.blocked" }
+        "operation": { "operator": "AND", "operandPath": "$.order.customer.blocked" }
       },
       {
         "source": "$.order.customer.vip",
         "target": "$.invoice.flags.vipOrBlocked",
-        "additionalTransform": { "operator": "OR", "sourcePath": "$.order.customer.blocked" }
+        "operation": { "operator": "OR", "operandPath": "$.order.customer.blocked" }
       },
       {
         "source": "$.order.customer.vip",
         "target": "$.invoice.flags.review",
-        "additionalTransform": { "operator": "XOR", "sourcePath": "$.order.customer.blocked" }
+        "operation": { "operator": "XOR", "operandPath": "$.order.customer.blocked" }
       },
       {
         "source": "$.order.customer.blocked",
         "target": "$.invoice.flags.allowed",
-        "additionalTransform": { "operator": "NOT" }
+        "operation": { "operator": "NOT" }
       },
       {
         "source": "$.order.subtotal",
         "target": "$.invoice.totals.net",
-        "additionalTransform": { "operator": "RHS_SUB", "sourcePath": "$.order.discount" }
+        "operation": { "operator": "SUBTRACT", "operandPath": "$.order.discount" }
       },
       {
         "source": "$.order.discount",
         "target": "$.invoice.totals.discountLeft",
-        "additionalTransform": { "operator": "LHS_SUB", "constantSourceValue": 100.0 }
+        "operation": { "operator": "SUBTRACT_FROM", "operand": 100.0 }
       },
       {
         "source": "$.order.shipping",
         "target": "$.invoice.totals.shipping",
-        "additionalTransform": { "operator": "ADD", "constantSourceValue": 5 }
+        "operation": { "operator": "ADD", "operand": 5 }
       },
       {
         "source": "$.order.subtotal",
         "target": "$.invoice.totals.installment",
-        "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 4.0 }
+        "operation": { "operator": "DIVIDE", "operand": 4.0 }
       },
       {
         "source": "$.order.subtotal",
         "target": "$.invoice.totals.budgetRatio",
-        "additionalTransform": { "operator": "LHS_DIV", "constantSourceValue": 1000.0 }
+        "operation": { "operator": "DIVIDE_INTO", "operand": 1000.0 }
       },
       { "source": "$.order.items[*].sku", "target": "$.invoice.lines[*].sku" },
       {
         "source": "$.order.items[*].price",
         "target": "$.invoice.lines[*].total",
-        "additionalTransform": { "operator": "MUL", "sourcePath": "$.order.items[*].qty" }
+        "operation": { "operator": "MULTIPLY", "operandPath": "$.order.items[*].qty" }
       },
       {
         "source": "$.order.items[*].category",

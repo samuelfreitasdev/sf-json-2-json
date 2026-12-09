@@ -155,6 +155,6 @@ class SpecificationControllerTest : ApiTest() {
             """{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }"""
         private const val SPEC_NOT_READABLE =
             """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
-                 "additionalTransform": { "operator": "POW", "constantSourceValue": 2 } } ] }"""
+                 "operation": { "operator": "POW", "operand": 2 } } ] }"""
     }
 }

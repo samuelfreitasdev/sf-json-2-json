@@ -13,14 +13,13 @@ public final class br/com/sf/json2json/transformer/DefaultJsonPathConfiguration 
 public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
 	public static final field AMBIGUOUS_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field CONSTANT_NOT_SCALAR Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field CONSTANT_WITH_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field DUPLICATE_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field EMPTY_ADDITIONAL_TRANSFORM Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field INVALID_PATH Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field INVALID_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field OPERAND_WITHOUT_OPERATOR Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field OPERATION_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field OPERATOR_WITHOUT_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field RULE_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;

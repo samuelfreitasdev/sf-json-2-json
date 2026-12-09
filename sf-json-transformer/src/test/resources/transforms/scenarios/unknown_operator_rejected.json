@@ -20,9 +20,9 @@
       {
         "source": "$.a[*]",
         "target": "$.x[*]",
-        "additionalTransform": {
+        "operation": {
           "operator": "POW",
-          "constantSourceValue": 2
+          "operand": 2
         }
       }
     ]

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import br.com.sf.json2json.core.transformer.model.PathMapping;
-import br.com.sf.json2json.core.transformer.model.SourceTransform;
+import br.com.sf.json2json.core.transformer.model.Operation;
 import br.com.sf.json2json.core.transformer.model.TransformationModel;
 import java.util.List;
 import java.util.Map;
@@ -34,8 +34,7 @@ class JavaUsageTest {
                         List.of(),
                         List.of(
                                 new PathMapping("$.a", "$.b"),
-                                new PathMapping(
-                                        null, "$.c", null, new SourceTransform(null, null, "fixed"))));
+                                new PathMapping(null, "$.c", null, null, "fixed")));
 
         Map<String, Object> output = new JsonTransformer().compile(model).transform(Map.of("a", 1));
 
@@ -61,7 +60,7 @@ class JavaUsageTest {
         TransformationModel model =
                 new TransformationModel(
                         List.of(),
-                        List.of(new PathMapping("$.name", "$.name", null, new SourceTransform("UPPER"))));
+                        List.of(new PathMapping("$.name", "$.name", null, new Operation("UPPER"))));
 
         assertEquals(
                 Map.of("name", "ANA"), transformer.compile(model).transform(Map.of("name", "ana")));
@@ -72,7 +71,7 @@ class JavaUsageTest {
         TransformationModel invalid =
                 new TransformationModel(
                         List.of(),
-                        List.of(new PathMapping("$.a", "$.b", null, new SourceTransform("FOO"))));
+                        List.of(new PathMapping("$.a", "$.b", null, new Operation("FOO"))));
 
         SpecValidationException error =
                 assertThrows(

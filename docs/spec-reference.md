@@ -19,15 +19,16 @@ output document; a constant that fills a list runs after the others (see [Consta
 | `source`              | JSONPath read from the input. Optional when the mapping writes a constant. |
 | `target`              | JSONPath written in the output; missing objects and arrays are created.    |
 | `lookupTable`         | Name of a table in `lookupTables` that translates the source value.        |
-| `additionalTransform` | A constant, or an [operation](operations.md) on the source value.          |
+| `constant`            | A value written as is, in place of `source` (see [Constants](#constants)). |
+| `operation`           | An [operation](operations.md) on the source value.                         |
 
-| `additionalTransform` field | Meaning                                                             |
-|-----------------------------|---------------------------------------------------------------------|
-| `constantSourceValue`       | A constant: written as is, or used as the operand of `operator`.    |
-| `sourcePath`                | A JSONPath in the input whose value is the operand of `operator`.   |
-| `operator`                  | One of the [operations](operations.md).                             |
+| `operation` field | Meaning                                             |
+|-------------------|-----------------------------------------------------|
+| `operator`        | One of the [operations](operations.md).             |
+| `operand`         | A constant operand.                                 |
+| `operandPath`     | A JSONPath in the input whose value is the operand. |
 
-`constantSourceValue` and `sourcePath` are mutually exclusive.
+`operand` and `operandPath` are mutually exclusive, and unary operators take neither.
 
 ## Paths
 
@@ -64,7 +65,7 @@ With `[*]` on both sides, each element is written at the same index:
 A mapping without `source` writes its constant:
 
 ```json
-{ "target": "$.invoice.currency", "additionalTransform": { "constantSourceValue": "BRL" } }
+{ "target": "$.invoice.currency", "constant": "BRL" }
 ```
 
 Constants are scalars: text, a number or a boolean.
@@ -73,7 +74,7 @@ A target with wildcards fills every element the other mappings put in the output
 wherever the constant sits in the spec: these mappings run after all the others.
 
 ```json
-{ "target": "$.invoice.items[*].lines[*].unit", "additionalTransform": { "constantSourceValue": "UN" } }
+{ "target": "$.invoice.items[*].lines[*].unit", "constant": "UN" }
 ```
 
 Every line of every item gets `"unit": "UN"`; an item without `lines` gets nothing, and nothing is
@@ -116,10 +117,10 @@ then the lookup tables. It is rejected when:
 
 - a path is not valid JSONPath, or a target is neither a definite path nor a wildcard array;
 - a target has more wildcards than its source;
-- a mapping has neither a source nor a constant;
-- an operator is unknown, a binary operator has no operand, a unary operator has one, an
-  operator has no source, or an operand path has no operator;
-- a constant is not a scalar, or `constantSourceValue` and `sourcePath` are both set;
+- a mapping has neither a source nor a constant, or has both;
+- an operator is unknown, a binary operator has no operand, a unary operator has one, or an
+  operator has no source;
+- a constant or an operand is not a scalar, or `operand` and `operandPath` are both set;
 - a lookup table has no name, an invalid or too long name, a duplicate name, or a mapping names a
   table that does not exist.
 

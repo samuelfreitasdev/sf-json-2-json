@@ -67,7 +67,7 @@ class TransformationControllerTest : ApiTest() {
     fun `explains an invalid specification as a bad request`() {
         val spec =
             """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
-                 "additionalTransform": { "operator": "FOO", "constantSourceValue": 1 } } ] }"""
+                 "operation": { "operator": "FOO", "operand": 1 } } ] }"""
 
         transform("""{ "specification": $spec, "input": { "a": 1 } }""")
             .expectStatus()
@@ -87,7 +87,7 @@ class TransformationControllerTest : ApiTest() {
     fun `explains a mapping that fails on the input as a bad request`() {
         val spec =
             """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
-                 "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 0 } } ] }"""
+                 "operation": { "operator": "DIVIDE", "operand": 0 } } ] }"""
 
         transform("""{ "specification": $spec, "input": { "a": 1 } }""")
             .expectStatus()

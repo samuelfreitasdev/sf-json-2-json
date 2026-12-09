@@ -13,12 +13,12 @@
       {
         "source": "$.items[*].price",
         "target": "$.taxes[*]",
-        "additionalTransform": { "operator": "MUL", "sourcePath": "$.items[*].taxRate" }
+        "operation": { "operator": "MULTIPLY", "operandPath": "$.items[*].taxRate" }
       },
       {
         "source": "$.fees.a",
         "target": "$.fees",
-        "additionalTransform": { "operator": "ADD", "sourcePath": "$.fees.b" }
+        "operation": { "operator": "ADD", "operandPath": "$.fees.b" }
       }
     ]
   },

@@ -1,7 +1,6 @@
 package br.com.sf.json2json.transformer.depth
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.depth.support.NestedLists
@@ -22,8 +21,7 @@ class DepthSweepTest {
     private fun transform(data: List<Map<String, Any?>>, mappings: List<PathMapping>) =
         transformer.transform(mapOf("data" to data), TransformationModel(pathMappings = mappings))
 
-    private fun constant(target: String) =
-        PathMapping(null, target, additionalTransform = SourceTransform(constantSourceValue = "X"))
+    private fun constant(target: String) = PathMapping(null, target, constant = "X")
 
     @TestFactory
     fun `copies every element of every level to the same place`() = depths.map { depth ->

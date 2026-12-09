@@ -1,15 +1,14 @@
 # Operations
 
 An operation combines the value read at `source` with an operand, then writes the result to
-`target`. The operand is a constant (`constantSourceValue`) or the value at another path
-(`sourcePath`). Unary operations take no operand. When the operand path is missing, the mapping
+`target`. The operand is a constant (`operand`) or the value at another path (`operandPath`). Unary operations take no operand. When the operand path is missing, the mapping
 is skipped, as it is when the source is missing; under wildcards that element is left as a gap.
 
 ```json
 {
   "source": "$.order.items[*].price",
   "target": "$.invoice.lines[*].total",
-  "additionalTransform": { "operator": "MUL", "sourcePath": "$.order.items[*].qty" }
+  "operation": { "operator": "MULTIPLY", "operandPath": "$.order.items[*].qty" }
 }
 ```
 
@@ -31,21 +30,25 @@ The examples below run on this input:
 
 ### Text
 
-| Operator            | Result               | Example                                               | Output       |
-|---------------------|----------------------|-------------------------------------------------------|--------------|
-| `LHS_STRING_CONCAT` | operand + source     | `$.name` with `constantSourceValue: "Dear "`          | `"Dear Ana"` |
-| `RHS_STRING_CONCAT` | source + operand     | `$.name` with `constantSourceValue: "!"`              | `"Ana!"`     |
+| Operator  | Result           | Example                             | Output       |
+|-----------|------------------|-------------------------------------|--------------|
+| `CONCAT`  | source + operand | `$.name` with `operand: "!"`        | `"Ana!"`     |
+| `PREPEND` | operand + source | `$.name` with `operand: "Dear "`    | `"Dear Ana"` |
 
 ### Numbers
 
-| Operator  | Result             | Example                                 | Output |
-|-----------|--------------------|-----------------------------------------|--------|
-| `ADD`     | source + operand   | `$.price` with `constantSourceValue: 5` | `35`   |
-| `MUL`     | source × operand   | `$.price` with `sourcePath: "$.qty"`    | `120`  |
-| `RHS_SUB` | source − operand   | `$.price` with `sourcePath: "$.discount"` | `27.5` |
-| `LHS_SUB` | operand − source   | `$.price` with `constantSourceValue: 100` | `70`   |
-| `RHS_DIV` | source ÷ operand   | `$.price` with `sourcePath: "$.qty"`    | `7.5`  |
-| `LHS_DIV` | operand ÷ source   | `$.qty` with `constantSourceValue: 100` | `25`   |
+| Operator        | Result           | Example                                | Output |
+|-----------------|------------------|----------------------------------------|--------|
+| `ADD`           | source + operand | `$.price` with `operand: 5`            | `35`   |
+| `SUBTRACT`      | source − operand | `$.price` with `operandPath: "$.discount"` | `27.5` |
+| `SUBTRACT_FROM` | operand − source | `$.price` with `operand: 100`          | `70`   |
+| `MULTIPLY`      | source × operand | `$.price` with `operandPath: "$.qty"`  | `120`  |
+| `DIVIDE`        | source ÷ operand | `$.price` with `operandPath: "$.qty"`  | `7.5`  |
+| `DIVIDE_INTO`   | operand ÷ source | `$.qty` with `operand: 100`            | `25`   |
+
+The source comes first. The operations named for the other order put the operand first:
+`PREPEND` ("prepend `Dear `"), `SUBTRACT_FROM` ("subtract the price from 100") and `DIVIDE_INTO`
+("divide the quantity into 100").
 
 - Whole numbers stay whole when the result is exact; otherwise the result is a decimal
   (`30 / 4` is `7.5`, not `7`).
@@ -62,25 +65,25 @@ The examples below run on this input:
 
 | Operator | Result                  | Example                                       | Output  |
 |----------|-------------------------|-----------------------------------------------|---------|
-| `AND`    | source and operand      | `$.paid` with `sourcePath: "$.shipped"`       | `false` |
-| `OR`     | source or operand       | `$.paid` with `sourcePath: "$.shipped"`       | `true`  |
-| `XOR`    | exactly one is true     | `$.paid` with `constantSourceValue: true`     | `false` |
+| `AND`    | source and operand      | `$.paid` with `operandPath: "$.shipped"`       | `false` |
+| `OR`     | source or operand       | `$.paid` with `operandPath: "$.shipped"`       | `true`  |
+| `XOR`    | exactly one is true     | `$.paid` with `operand: true`     | `false` |
 | `NOT`    | negation (unary)        | `$.paid`                                      | `false` |
 
 ### Dates
 
 | Operator         | Input                                      | Example       | Output                   |
 |------------------|--------------------------------------------|---------------|--------------------------|
-| `TO_EPOCHMILLIS` | ISO-8601 instant text (unary)              | `$.createdAt` | `1768473000000`          |
-| `TO_ISO8601`     | whole number of epoch milliseconds (unary) | `$.epoch`     | `"2026-01-15T10:30:00Z"` |
+| `TO_EPOCH_MILLIS` | ISO-8601 instant text (unary)              | `$.createdAt` | `1768473000000`          |
+| `TO_ISO_8601`     | whole number of epoch milliseconds (unary) | `$.epoch`     | `"2026-01-15T10:30:00Z"` |
 
-`TO_ISO8601` writes a UTC instant, so it is the inverse of `TO_EPOCHMILLIS` and gives the same
+`TO_ISO_8601` writes a UTC instant, so it is the inverse of `TO_EPOCH_MILLIS` and gives the same
 output on any machine.
 
 ## Types
 
 Each operator works on one type, and the source and the operand must both have it: `ADD` on a
-text value, or `LHS_STRING_CONCAT` on a number, fails with
+text value, or `PREPEND` on a number, fails with
 `Invalid operator 'ADD', expected 'numeric' but found 'string'.`. A number that should be
 concatenated needs a lookup table or a source that is already text.
 

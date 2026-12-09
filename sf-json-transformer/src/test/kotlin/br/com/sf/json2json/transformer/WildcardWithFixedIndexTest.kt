@@ -1,7 +1,6 @@
 package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -28,8 +27,7 @@ class WildcardWithFixedIndexTest {
     private val names = PathMapping("$.regions[*].name", "$.out[*].name")
     private val codes = PathMapping("$.regions[*].agencies[*].code", "$.out[*].agencies[*].code")
 
-    private fun flag(target: String) =
-        PathMapping(null, target, additionalTransform = SourceTransform(constantSourceValue = "X"))
+    private fun flag(target: String) = PathMapping(null, target, constant = "X")
 
     private fun transform(vararg mappings: PathMapping) =
         transformer.transform(regions, TransformationModel(pathMappings = mappings.toList()))

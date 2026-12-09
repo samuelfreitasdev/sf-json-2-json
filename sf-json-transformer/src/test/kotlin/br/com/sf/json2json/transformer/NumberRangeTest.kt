@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import java.math.BigDecimal
 import java.math.BigInteger
@@ -24,8 +24,7 @@ class NumberRangeTest {
             PathMapping(
                 "$.a",
                 "$.r",
-                additionalTransform =
-                    SourceTransform(operator = operator, constantSourceValue = operand),
+                operation = Operation(operator = operator, operand = operand),
             )
         return transformer
             .transform(mapOf("a" to value), TransformationModel(pathMappings = listOf(mapping)))[
@@ -44,12 +43,12 @@ class NumberRangeTest {
 
     @Test
     fun `subtracts two Ints past Int range into a Long`() {
-        assertEquals(-4_000_000_000L, apply(-2_000_000_000, "RHS_SUB", 2_000_000_000))
+        assertEquals(-4_000_000_000L, apply(-2_000_000_000, "SUBTRACT", 2_000_000_000))
     }
 
     @Test
     fun `multiplies two Ints past Int range into a Long`() {
-        assertEquals(10_000_000_000L, apply(100_000, "MUL", 100_000))
+        assertEquals(10_000_000_000L, apply(100_000, "MULTIPLY", 100_000))
     }
 
     @Test
@@ -78,18 +77,18 @@ class NumberRangeTest {
 
     @Test
     fun `divides a whole number larger than Long exactly`() {
-        assertEquals(big, apply(big * BigInteger.TWO, "RHS_DIV", 2))
+        assertEquals(big, apply(big * BigInteger.TWO, "DIVIDE", 2))
     }
 
     @Test
     fun `multiplies past Double range into a BigDecimal`() {
-        val result = apply(1e308, "MUL", 10) as BigDecimal
+        val result = apply(1e308, "MULTIPLY", 10) as BigDecimal
 
         assertEquals(0, BigDecimal("1E+309").compareTo(result), "$result")
     }
 
     @Test
     fun `keeps a whole division that is not exact as a fraction`() {
-        assertEquals(2.5, apply(10, "RHS_DIV", 4))
+        assertEquals(2.5, apply(10, "DIVIDE", 4))
     }
 }

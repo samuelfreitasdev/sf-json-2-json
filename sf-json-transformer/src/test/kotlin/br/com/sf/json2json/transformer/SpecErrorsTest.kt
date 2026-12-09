@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.model.LookupTable
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import java.util.ResourceBundle
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,8 +24,7 @@ class SpecErrorsTest {
                         PathMapping(
                             "$.a",
                             "$.c",
-                            additionalTransform =
-                                SourceTransform(operator = "POW", constantSourceValue = 2),
+                            operation = Operation(operator = "POW", operand = 2),
                         ),
                         PathMapping("$.a", "$.d", lookupTable = "missing"),
                     ),

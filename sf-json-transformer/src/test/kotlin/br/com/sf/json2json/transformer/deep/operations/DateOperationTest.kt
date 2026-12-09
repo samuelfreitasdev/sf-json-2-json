@@ -19,7 +19,7 @@ class DateOperationTest : DeepTransformationTest() {
                 PathMapping(
                     "$ACCOUNTS.openedAt",
                     "$.epochs[*]",
-                    additionalTransform = op("TO_EPOCHMILLIS"),
+                    operation = op("TO_EPOCH_MILLIS"),
                 ),
             )
 
@@ -35,12 +35,12 @@ class DateOperationTest : DeepTransformationTest() {
                 PathMapping(
                     "$ACCOUNTS.openedAt",
                     "$.epochs[*]",
-                    additionalTransform = op("TO_EPOCHMILLIS"),
+                    operation = op("TO_EPOCH_MILLIS"),
                 ),
             )
         val result =
             transform(
-                PathMapping("$.epochs[*]", "$.dates[*]", additionalTransform = op("TO_ISO8601")),
+                PathMapping("$.epochs[*]", "$.dates[*]", operation = op("TO_ISO_8601")),
                 input = epochs.jsonString(),
             )
 

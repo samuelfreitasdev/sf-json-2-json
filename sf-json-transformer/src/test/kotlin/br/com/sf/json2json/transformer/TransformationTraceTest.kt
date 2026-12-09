@@ -2,8 +2,8 @@ package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.MappingTrace
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TracedWrite
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -77,8 +77,7 @@ class TransformationTraceTest {
 
     @Test
     fun `traces a constant as a write with no source`() {
-        val brl = SourceTransform(constantSourceValue = "BRL")
-        val traced = trace(PathMapping(null, "$.currency", null, brl))
+        val traced = trace(PathMapping(null, "$.currency", constant = "BRL"))
 
         assertEquals(
             listOf(TracedWrite(emptyList(), "$['currency']")),
@@ -88,10 +87,9 @@ class TransformationTraceTest {
 
     @Test
     fun `traces a constant filling a list once per element, at the constant's own index`() {
-        val brl = SourceTransform(constantSourceValue = "BRL")
         val traced =
             trace(
-                PathMapping(null, "$.lines[*].currency", null, brl),
+                PathMapping(null, "$.lines[*].currency", constant = "BRL"),
                 PathMapping("$.order.items[*].price", "$.lines[*].price"),
             )
 
@@ -104,7 +102,7 @@ class TransformationTraceTest {
 
     @Test
     fun `traces the other operand of an operation`() {
-        val timesQty = SourceTransform(operator = "MUL", sourcePath = "$.order.items[*].qty")
+        val timesQty = Operation(operator = "MULTIPLY", operandPath = "$.order.items[*].qty")
         val traced = trace(PathMapping("$.order.items[*].price", "$.totals[*]", null, timesQty))
 
         assertEquals(

@@ -5,14 +5,14 @@
 | Operator | Value type | Arity | Result |
 |---|---|---|---|
 | `ADD` | `NUMBER` | binary | `source + operand` |
-| `RHS_SUB` / `LHS_SUB` | `NUMBER` | binary | `source - operand` / `operand - source` |
-| `MUL` | `NUMBER` | binary | `source * operand` |
-| `RHS_DIV` / `LHS_DIV` | `NUMBER` | binary | `source / operand` / `operand / source`; whole only when exact |
-| `RHS_STRING_CONCAT` / `LHS_STRING_CONCAT` | `TEXT` | binary | `source + operand` / `operand + source` |
+| `SUBTRACT` / `SUBTRACT_FROM` | `NUMBER` | binary | `source - operand` / `operand - source` |
+| `MULTIPLY` | `NUMBER` | binary | `source * operand` |
+| `DIVIDE` / `DIVIDE_INTO` | `NUMBER` | binary | `source / operand` / `operand / source`; whole only when exact |
+| `CONCAT` / `PREPEND` | `TEXT` | binary | `source + operand` / `operand + source` |
 | `AND` / `OR` / `XOR` | `BOOLEAN` | binary | boolean logic |
 | `NOT` | `BOOLEAN` | unary | `!source` |
-| `TO_EPOCHMILLIS` | `TEXT` | unary | ISO-8601 instant → epoch millis (`Long`) |
-| `TO_ISO8601` | `WHOLE_NUMBER` | unary | epoch millis → UTC ISO-8601 instant |
+| `TO_EPOCH_MILLIS` | `TEXT` | unary | ISO-8601 instant → epoch millis (`Long`) |
+| `TO_ISO_8601` | `WHOLE_NUMBER` | unary | epoch millis → UTC ISO-8601 instant |
 
 ## Value types (`ValueType`)
 
@@ -27,6 +27,6 @@
 
 | Moment | Where | What |
 |---|---|---|
-| Spec validation | `AdditionalTransformValidator` | the name is in the registry; unary ⇒ no operand; binary ⇒ one operand; operand path ⇒ operator |
+| Spec validation | `OperationValidator` | the name is in the registry; unary ⇒ no operand; binary ⇒ one operand; an operator needs a source |
 | Each value | `Operator.apply` | source and operand have the value type (`WRONG_VALUE_TYPE`) |
 | Each value | the operator's `require(...)` | domain rules (non-zero divisor, parsable date…), as `Operation X failed: …` |

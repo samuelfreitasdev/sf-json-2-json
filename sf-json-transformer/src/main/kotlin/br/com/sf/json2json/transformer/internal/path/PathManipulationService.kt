@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.internal.path
 
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.transformer.internal.run.TransformationExecutor
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -32,11 +32,10 @@ internal class PathManipulationService {
     ): List<PathMapping> = expandArrayPaths(PathMapping(source = srcPath, target = dstPath), source)
 
     /**
-     * Expands [mapping] like [expandArrayPaths] and carries its lookup table and additional
-     * transform to every expanded mapping. The `[*]` of an operand path (`additionalTransform.
-     * sourcePath`) take the leading source indexes, so `$[*].items[*].price` times
-     * `$[*].items[*].qty` multiplies the fields of the same item, and `$[*].rate` reads the rate of
-     * the item's parent.
+     * Expands [mapping] like [expandArrayPaths] and carries its lookup table and operation to every
+     * expanded mapping. The `[*]` of an operand path (`operation.operandPath`) take the leading
+     * source indexes, so `$[*].items[*].price` times `$[*].items[*].qty` multiplies the fields of
+     * the same item, and `$[*].rate` reads the rate of the item's parent.
      */
     fun expandArrayPaths(mapping: PathMapping, source: DocumentContext): List<PathMapping> {
         val srcPath = mapping.source ?: return listOf(mapping)
@@ -76,16 +75,16 @@ internal class PathManipulationService {
             mapping.copy(
                 source = concretePath,
                 target = replaceWildcards(dstPathTrimmed, targetIndexes),
-                additionalTransform = mapping.additionalTransform?.withOperandAt(indexes),
+                operation = mapping.operation?.withOperandAt(indexes),
             )
         }
     }
 
-    private fun SourceTransform.withOperandAt(indexes: List<Int>): SourceTransform {
-        val operand = sourcePath ?: return this
+    private fun Operation.withOperandAt(indexes: List<Int>): Operation {
+        val operand = operandPath ?: return this
         val wildcards = countWildcards(operand)
         if (wildcards == 0 || wildcards > indexes.size) return this
-        return copy(sourcePath = replaceWildcards(operand, indexes.take(wildcards)))
+        return copy(operandPath = replaceWildcards(operand, indexes.take(wildcards)))
     }
 
     /**

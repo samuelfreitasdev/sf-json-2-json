@@ -22,8 +22,8 @@ enum class ErrorCode {
     TARGET_HAS_MORE_WILDCARDS,
     /** A mapping has neither a source nor a constant. */
     MISSING_SOURCE,
-    /** An `additionalTransform` has no operator, no operand and no constant. */
-    EMPTY_ADDITIONAL_TRANSFORM,
+    /** A mapping has both a source and a constant. */
+    CONSTANT_WITH_SOURCE,
     /** An operator name no operator has. */
     UNKNOWN_OPERATOR,
     /** An operator on a mapping without a source. */
@@ -32,11 +32,9 @@ enum class ErrorCode {
     UNARY_OPERATOR_WITH_OPERAND,
     /** A binary operator without its operand. */
     MISSING_OPERAND,
-    /** Both `constantSourceValue` and `sourcePath` are set. */
+    /** Both `operand` and `operandPath` are set. */
     AMBIGUOUS_OPERAND,
-    /** An operand path without an operator to use it. */
-    OPERAND_WITHOUT_OPERATOR,
-    /** A constant that is an object or a list. */
+    /** A constant or an operand that is an object or a list. */
     CONSTANT_NOT_SCALAR,
     MISSING_TABLE_NAME,
     INVALID_TABLE_NAME,

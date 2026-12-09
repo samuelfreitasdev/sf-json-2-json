@@ -1,7 +1,6 @@
 package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -52,7 +51,7 @@ class ConstantInListTest {
         PathMapping(
             null,
             target,
-            additionalTransform = SourceTransform(constantSourceValue = value),
+            constant = value,
         )
 
     private fun transform(vararg mappings: PathMapping) =

@@ -12,32 +12,32 @@
     {
       "source": "$.a",
       "target": "$.sum",
-      "additionalTransform": { "operator": "ADD", "sourcePath": "$.b" }
+      "operation": { "operator": "ADD", "operandPath": "$.b" }
     },
     {
       "source": "$.a",
       "target": "$.rhsSub",
-      "additionalTransform": { "operator": "RHS_SUB", "constantSourceValue": 4 }
+      "operation": { "operator": "SUBTRACT", "operand": 4 }
     },
     {
       "source": "$.a",
       "target": "$.lhsSub",
-      "additionalTransform": { "operator": "LHS_SUB", "constantSourceValue": 4 }
+      "operation": { "operator": "SUBTRACT_FROM", "operand": 4 }
     },
     {
       "source": "$.name",
       "target": "$.greeting",
-      "additionalTransform": { "operator": "LHS_STRING_CONCAT", "constantSourceValue": "hi " }
+      "operation": { "operator": "PREPEND", "operand": "hi " }
     },
     {
       "source": "$.active",
       "target": "$.inactive",
-      "additionalTransform": { "operator": "NOT" }
+      "operation": { "operator": "NOT" }
     },
     {
       "source": "$.createdAt",
       "target": "$.createdAtEpoch",
-      "additionalTransform": { "operator": "TO_EPOCHMILLIS" }
+      "operation": { "operator": "TO_EPOCH_MILLIS" }
     },
     {
       "source": "$.country",

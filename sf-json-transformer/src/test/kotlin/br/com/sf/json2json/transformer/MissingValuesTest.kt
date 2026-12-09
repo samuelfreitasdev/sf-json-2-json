@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -20,7 +20,7 @@ class MissingValuesTest {
         PathMapping(
             source,
             target,
-            additionalTransform = SourceTransform(operator = "MUL", sourcePath = operand),
+            operation = Operation(operator = "MULTIPLY", operandPath = operand),
         )
 
     @Test

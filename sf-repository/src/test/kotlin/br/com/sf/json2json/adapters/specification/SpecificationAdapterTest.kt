@@ -3,7 +3,6 @@ package br.com.sf.json2json.adapters.specification
 import br.com.sf.json2json.adapters.specification.support.RepositoryTest
 import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.domain.exception.SpecificationAlreadyExistsException
 import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
@@ -36,7 +35,7 @@ class SpecificationAdapterTest : RepositoryTest() {
                             PathMapping(source = "$.a", target = "$.b", lookupTable = "codes"),
                             PathMapping(
                                 target = "$.c",
-                                additionalTransform = SourceTransform(constantSourceValue = 10),
+                                constant = 10,
                             ),
                         ),
                 )
