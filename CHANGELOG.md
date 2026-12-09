@@ -2,12 +2,13 @@
 
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
-will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it is published.
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-The first version is still in development. Until 1.0.0 is released, this section describes what
-the project does today: when a feature changes or is removed, its entry is rewritten or deleted.
+## [1.0.0] - 2026-12-09
+
+The first release.
 
 ### Added
 
@@ -65,10 +66,10 @@ the project does today: when a feature changes or is removed, its entry is rewri
   built-in rules, reporting with `RULE_FAILED`
   ([#17](https://github.com/samuelfreitasdev/sf-json-2-json/pull/17)).
 - Runs on Java 21 or newer: compiled for Java 21 and tested on 21 and 25.
-- Packaged for Maven Central under `br.com.samuelfreitas.json2json`, version `1.0.0-SNAPSHOT`: sources
+- Packaged for Maven Central under `br.com.samuelfreitas.json2json`: sources
   and javadoc jars (KDoc rendered by Dokka), signed artifacts and a POM that lists only the
-  Kotlin stdlib, Jackson 3, JsonPath and kotlin-logging. A `Publish` workflow releases on a
-  `vx.y.z` tag once the repository is public.
+  Kotlin stdlib, Jackson 3, JsonPath and kotlin-logging. A `Publish` workflow publishes on a
+  `vx.y.z` tag.
 
 **Service** (`sf-app`)
 
@@ -107,3 +108,6 @@ the project does today: when a feature changes or is removed, its entry is rewri
   the `Makefile` also sets up, builds and runs the project from the sources.
 - Apache License 2.0, contributing guide, code of conduct, security policy, issue and pull
   request templates; git flow with **CI** (`./gradlew build` on JDK 21 and 25) and **PR rules** checks.
+
+[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/releases/tag/v1.0.0

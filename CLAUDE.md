@@ -134,16 +134,16 @@ Say in the PR when one of these is knowingly bent.
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-- **Until 1.0.0 is released**, `## [Unreleased]` describes what the project does today, under
-  `### Added`, for library users. A PR that adds a feature adds a line; one that changes or
-  removes a feature rewrites or deletes its line. Nothing was released, so there are no
-  `Changed`/`Removed`/`Fixed` entries and no **Breaking:** marks.
+- `## [Unreleased]` lists what changed since the last release, for library users, under the
+  usual sections (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`). Mark a
+  change that breaks users with **Breaking:**. 1.0.0 was the first release; its section lists
+  everything the project did then.
 - A PR that only refactors, fixes behaviour the changelog already describes, or touches tests or
   the build without changing what users get adds nothing.
 - End a line added by a PR with its link, e.g.
   `([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15))`.
-- On release, rename `[Unreleased]` to the version and date and start a new empty one. From then
-  on, record each change in the usual sections and mark breaking ones with **Breaking:**.
+- On release, rename `[Unreleased]` to the version and date, start a new empty one, and update
+  the compare links at the bottom of the file.
 
 ## Pull requests
 
