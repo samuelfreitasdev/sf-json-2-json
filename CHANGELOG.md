@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Arithmetic on decimals gives the exact decimal result instead of a binary approximation:
+  `24 × 0.1` is `2.4`, not `2.4000000000000004`. A division that never ends is rounded to 16
+  significant digits ([#61](https://github.com/samuelfreitasdev/sf-json-2-json/pull/61)).
+
 ## [1.0.0] - 2026-12-09
 
 The first release.
