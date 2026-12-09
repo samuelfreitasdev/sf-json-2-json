@@ -50,7 +50,7 @@ a draft.
 - **Highlight** shows what a mapping touched: in **Hover** mode, point at a mapping in the spec;
   in **Click** mode, click it to pin it. The values it read are marked in the input (operands with
   a dashed border), the values it wrote are marked in the output, and the badge in the spec header
-  sums it up (`#5 2 values + 2 operands → 2 positions`). The screenshot shows the `MUL` mapping:
+  sums it up (`#5 2 values + 2 operands → 2 positions`). The screenshot shows the `MULTIPLY` mapping:
   each price times its quantity.
 
 In motion: the **Invoice from an order** example, with **Hover** on. Each mapping lights up what

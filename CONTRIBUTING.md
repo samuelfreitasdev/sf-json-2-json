@@ -72,8 +72,8 @@ and `expected` (or `expectedError`) to
 
 - **A built-in operation** is one `Operator` entry in `OperatorRegistry.builtInOperators()`
   (`internal/operator`): its name, whether it takes an operand, the `ValueType` it works on and
-  the operation. Validation, type checks and operand order come from that entry; `LHS_`
-  operators are their `RHS_` twin `swapped()`. Numbers go through `Arithmetic`. The
+  the operation. Validation, type checks and operand order come from that entry; `PREPEND`,
+  `SUBTRACT_FROM` and `DIVIDE_INTO` are their twin `swapped()`. Numbers go through `Arithmetic`. The
   [`create-operation`](.claude/skills/create-operation/SKILL.md) guide lists every step, from
   the tests to the docs.
 - **A built-in spec rule** is a `SpecRule` over the whole spec, or a `MappingRule` for one

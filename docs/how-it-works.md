@@ -99,7 +99,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["path mapping"] --> B{"source?"}
-    B -- "none, constant only" --> C["value = constantSourceValue"]
+    B -- "none, constant only" --> C["value = constant"]
     B -- "path" --> D["SourceValueExtractor.read(source)"]
     D -- "nothing matched" --> SKIP["skip: target not written"]
     D -- "explicit null" --> N{"NullValuePolicy"}
@@ -108,7 +108,7 @@ flowchart TD
     D -- "value" --> LK["LookupService<br/>translate through lookupTable"]
     LK --> OP{"operator?"}
     OP -- "no" --> T
-    OP -- "yes" --> OPD["read the operand:<br/>constantSourceValue or sourcePath"]
+    OP -- "yes" --> OPD["read the operand:<br/>operand or operandPath"]
     OPD --> F["OperatorRegistry → Operator.apply<br/>check the types, then operate<br/>(per element for a list)"]
     OPD -- "operand path missing" --> SKIP
     F --> T["write at target<br/>JsonPathUtils.deeplySet creates missing parents"]
@@ -152,7 +152,7 @@ flowchart LR
   instead of shifting the next ones.
 - **Fewer wildcards in the target**: the leading indexes are kept and the last target wildcard
   becomes a counter, which flattens the inner lists (`$.orders[*].items[*].sku` → `$.allSkus[*]`).
-- **Operand paths** (`additionalTransform.sourcePath`) take the leading source indexes too, so
+- **Operand paths** (`operation.operandPath`) take the leading source indexes too, so
   `$.items[*].qty` is read from the same item as `$.items[*].price`.
 - Sources that cannot be aligned with their matches (deep scan, filters) are not expanded: they
   are read as one list and written element by element.
@@ -194,7 +194,8 @@ Each operator is one `Operator` in `OperatorRegistry` (the built-in ones plus th
 `JsonTransformer.builder().operator(...)`): its name, whether it takes an operand, the
 `ValueType` it works on, and the operation. The spec validation looks operator names up in the
 registry, and `Operator.apply` checks the types before operating, so there is one place to read
-or change. `LHS_` operators are their `RHS_` twin with the operands swapped (`swapped()`).
+or change. `PREPEND`, `SUBTRACT_FROM` and `DIVIDE_INTO` are `CONCAT`, `SUBTRACT` and `DIVIDE` with the
+operands swapped (`swapped()`).
 Numbers go through `Arithmetic`, which keeps results exact and widens them when needed
 (`Int` → `Long` → `BigInteger`, `Double` → `BigDecimal`).
 
@@ -202,7 +203,7 @@ Numbers go through `Arithmetic`, which keeps results exact and widens them when 
 
 ```mermaid
 flowchart LR
-    SPEC["TransformationModel"] --> R1["MappingRule.of(<br/>PathMappingValidator,<br/>AdditionalTransformValidator)<br/>each mapping in turn"]
+    SPEC["TransformationModel"] --> R1["MappingRule.of(<br/>PathMappingValidator,<br/>OperationValidator)<br/>each mapping in turn"]
     SPEC --> R2["LookupTableValidator"]
     SPEC --> R3["rules added with<br/>builder().rule(...)"]
     R1 & R2 & R3 --> ERRS["List of ValidationError<br/>(ErrorCode + description)"]

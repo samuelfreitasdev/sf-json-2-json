@@ -72,7 +72,7 @@ class WildcardIndexTest : DeepTransformationTest() {
                 PathMapping(
                     "$accounts[*].balance",
                     "$.a[*].b",
-                    additionalTransform = op("ADD", 10),
+                    operation = op("ADD", 10),
                 ),
             )
 

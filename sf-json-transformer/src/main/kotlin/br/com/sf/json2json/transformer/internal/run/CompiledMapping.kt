@@ -38,13 +38,8 @@ internal class CompiledMapping(val index: Int, val mapping: PathMapping) {
                 it.kind == Kind.LIST_FILL
             } // stable: spec order within each group
 
-        private fun isListFill(mapping: PathMapping): Boolean {
-            val transform = mapping.additionalTransform ?: return false
-            return mapping.source == null &&
-                transform.constantSourceValue != null &&
-                transform.operator == null &&
-                isArrayWildCard(mapping.target)
-        }
+        private fun isListFill(mapping: PathMapping): Boolean =
+            mapping.source == null && isArrayWildCard(mapping.target)
 
         private fun isWildcardExpansion(mapping: PathMapping): Boolean {
             val source = mapping.source ?: return false

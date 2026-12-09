@@ -23,9 +23,9 @@ class SpecJsonTest {
                 {
                   "source": "$.price",
                   "target": "$.total",
-                  "additionalTransform": { "operator": "MUL", "sourcePath": "$.qty" }
+                  "operation": { "operator": "MULTIPLY", "operandPath": "$.qty" }
                 },
-                { "target": "$.currency", "additionalTransform": { "constantSourceValue": "BRL" } }
+                { "target": "$.currency", "constant": "BRL" }
               ]
             }
             """
@@ -48,12 +48,11 @@ class SpecJsonTest {
                         PathMapping(
                             source = "$.price",
                             target = "$.total",
-                            additionalTransform =
-                                SourceTransform(operator = "MUL", sourcePath = "$.qty"),
+                            operation = Operation(operator = "MULTIPLY", operandPath = "$.qty"),
                         ),
                         PathMapping(
                             target = "$.currency",
-                            additionalTransform = SourceTransform(constantSourceValue = "BRL"),
+                            constant = "BRL",
                         ),
                     ),
             ),
@@ -85,7 +84,7 @@ class SpecJsonTest {
                             "$.status",
                             "$.state",
                             "statuses",
-                            SourceTransform("RHS_STRING_CONCAT", constantSourceValue = "!"),
+                            Operation("CONCAT", operand = "!"),
                         ),
                     ),
             )

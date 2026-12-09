@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer.deep.support
 
 import br.com.sf.json2json.core.transformer.model.LookupTable
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
 import br.com.sf.json2json.transformer.JsonTransformer
@@ -38,11 +38,11 @@ abstract class DeepTransformationTest {
         return JsonPath.parse(transformer.compile(specJson).transform(input), configuration)
     }
 
-    protected fun op(operator: String, constant: Any? = null, sourcePath: String? = null) =
-        SourceTransform(
+    protected fun op(operator: String, constant: Any? = null, operandPath: String? = null) =
+        Operation(
             operator = operator,
-            constantSourceValue = constant,
-            sourcePath = sourcePath,
+            operand = constant,
+            operandPath = operandPath,
         )
 
     /** Asserts that building the spec or running it fails with a library error. */

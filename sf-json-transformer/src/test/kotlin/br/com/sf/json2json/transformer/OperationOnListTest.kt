@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.model.LookupTable
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
@@ -28,7 +28,7 @@ class OperationOnListTest {
         PathMapping(
             source,
             target,
-            additionalTransform = SourceTransform(operator = "ADD", constantSourceValue = 1),
+            operation = Operation(operator = "ADD", operand = 1),
         )
 
     private fun transform(vararg mappings: PathMapping, tables: List<LookupTable> = emptyList()) =
@@ -57,8 +57,7 @@ class OperationOnListTest {
             PathMapping(
                 "$.tags",
                 "$.r",
-                additionalTransform =
-                    SourceTransform(operator = "RHS_STRING_CONCAT", constantSourceValue = "!"),
+                operation = Operation(operator = "CONCAT", operand = "!"),
             )
 
         assertEquals(mapOf("r" to listOf("x!", "y!")), transform(mapping))
@@ -72,7 +71,7 @@ class OperationOnListTest {
                 "$..code",
                 "$.r[*]",
                 lookupTable = "codes",
-                additionalTransform = SourceTransform(operator = "ADD", constantSourceValue = 1),
+                operation = Operation(operator = "ADD", operand = 1),
             )
 
         assertEquals(mapOf("r" to listOf(11)), transform(mapping, tables = listOf(table)))

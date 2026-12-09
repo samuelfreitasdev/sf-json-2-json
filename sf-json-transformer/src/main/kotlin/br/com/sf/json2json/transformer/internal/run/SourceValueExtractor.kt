@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.internal.run
 
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.transformer.ErrorCode
 import br.com.sf.json2json.transformer.TransformationException
 import br.com.sf.json2json.transformer.internal.validation.ScalarTypeValidator
@@ -19,50 +19,19 @@ internal class SourceValueExtractor {
         jsonContext: DocumentContext,
         configuration: Configuration,
     ): SourceValueResult {
-        val srcPath = pathMapping.source
-        val additionalTransform = pathMapping.additionalTransform
-
-        // The spec validation already rejected incomplete or ambiguous mappings.
-        val constantSourceValue = additionalTransform?.constantSourceValue
-        val operator = additionalTransform?.operator
-
-        return when {
-            isConstantValueMapping(srcPath, constantSourceValue, operator) -> {
-                SourceValueResult(constantSourceValue, true)
-            }
-            srcPath != null -> {
-                extractFromJsonPath(srcPath, jsonContext, configuration)
-            }
-            else -> SourceValueResult(null, false)
-        }
+        // The spec validation already checked that a mapping without a source has a constant.
+        val srcPath = pathMapping.source ?: return SourceValueResult(pathMapping.constant, true)
+        return extractFromJsonPath(srcPath, jsonContext, configuration)
     }
 
-    fun extractAdditionalSourceValue(
-        additionalTransform: SourceTransform?,
-        jsonContext: DocumentContext,
-    ): Any? {
-        if (additionalTransform == null) return null
-
-        return when {
-            additionalTransform.constantSourceValue != null ->
-                additionalTransform.constantSourceValue
-            additionalTransform.sourcePath != null -> {
-                try {
-                    jsonContext.read<Any?>(JsonPath.compile(additionalTransform.sourcePath))
-                } catch (_: PathNotFoundException) {
-                    null // Ignore missing values in source document
-                }
-            }
-            else -> null
+    /** The operand of [operation]: its constant, or the value at its path (`null` if missing). */
+    fun extractOperand(operation: Operation, jsonContext: DocumentContext): Any? {
+        val path = operation.operandPath ?: return operation.operand
+        return try {
+            jsonContext.read<Any?>(JsonPath.compile(path))
+        } catch (_: PathNotFoundException) {
+            null
         }
-    }
-
-    private fun isConstantValueMapping(
-        srcPath: String?,
-        constantSourceValue: Any?,
-        operator: String?,
-    ): Boolean {
-        return srcPath == null && constantSourceValue != null && operator == null
     }
 
     private fun extractFromJsonPath(

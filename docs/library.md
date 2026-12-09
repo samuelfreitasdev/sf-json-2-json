@@ -59,7 +59,7 @@ TransformationModel model =
 ```
 
 The model classes have constructors without their optional fields (`new PathMapping(source,
-target)`, `new SourceTransform("NOT")`), and Kotlin properties read as getters
+target)`, `new Operation("NOT")`), and Kotlin properties read as getters
 (`error.getErrors()`, `error.getCode()`).
 
 ## Options
@@ -118,7 +118,7 @@ val transformer =
   operator declares (`NUMBER`, `WHOLE_NUMBER`, `TEXT`, `BOOLEAN`), or the mapping fails with
   `WRONG_VALUE_TYPE`; reject other inputs with `require(...)`, which fails with
   `OPERATION_FAILED` and your message. `swapped("NAME")` gives the same operation with source and
-  operand swapped, as `LHS_SUB` is to `RHS_SUB`. A name already taken makes `build()` throw
+  operand swapped, as `SUBTRACT_FROM` is to `SUBTRACT`. A name already taken makes `build()` throw
   `IllegalArgumentException`.
 - **Rules** (`SpecRule`) check the whole `TransformationModel` on each `compile` and return its
   problems, usually with the `RULE_FAILED` code and your own description. They run after the

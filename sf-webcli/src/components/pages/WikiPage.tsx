@@ -170,7 +170,7 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
   "lookupTables": [{ "tableName": "statuses", "tableData": { "P": "PAID" } }],
   "pathMappings": [
     { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" },
-    { "target": "$.invoice.currency", "additionalTransform": { "constantSourceValue": "BRL" } }
+    { "target": "$.invoice.currency", "constant": "BRL" }
   ]
 }`}</Code>
           <p>
@@ -195,17 +195,17 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
           title="Operations"
           hint={
             <>
-              <code>additionalTransform</code> combines the source value with an operand
+              <code>operation</code> combines the source value with an operand
             </>
           }
         >
           <p>
             An operation combines the value read at <code>source</code> with an operand, then
             writes the result to <code>target</code>. The operand is a constant (
-            <code>constantSourceValue</code>) or the value at another path (
-            <code>sourcePath</code>); unary operations take none. <code>RHS_</code> puts the
-            operand on the right of the source value (<code>source - operand</code>),{' '}
-            <code>LHS_</code> on the left (<code>operand - source</code>). An operand path with
+            <code>operand</code>) or the value at another path (<code>operandPath</code>); unary
+            operations take none. The source comes first (<code>SUBTRACT</code> is{' '}
+            <code>source - operand</code>), except in the operations named for the other order:{' '}
+            <code>PREPEND</code>, <code>SUBTRACT_FROM</code> and <code>DIVIDE_INTO</code>. An operand path with
             wildcards is read at the indexes of each source element. When the operand path is
             missing, the mapping is skipped, as it is when the source is missing.
           </p>

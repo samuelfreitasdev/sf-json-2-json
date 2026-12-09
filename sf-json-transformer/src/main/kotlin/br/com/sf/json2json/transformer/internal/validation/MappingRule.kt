@@ -20,6 +20,6 @@ internal fun interface MappingRule {
 /** The library's rules, in the order their errors are reported. */
 internal fun builtInRules(operators: OperatorRegistry): List<SpecRule> =
     listOf(
-        MappingRule.of(PathMappingValidator(), AdditionalTransformValidator(operators)),
+        MappingRule.of(PathMappingValidator(), OperationValidator(operators)),
         LookupTableValidator(),
     )

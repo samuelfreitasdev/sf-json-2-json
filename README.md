@@ -46,17 +46,17 @@ Spec:
   "pathMappings": [
     { "source": "$.order.id", "target": "$.invoice.number" },
     { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" },
-    { "target": "$.invoice.currency", "additionalTransform": { "constantSourceValue": "BRL" } },
+    { "target": "$.invoice.currency", "constant": "BRL" },
     {
       "source": "$.order.customer.first",
       "target": "$.invoice.greeting",
-      "additionalTransform": { "operator": "LHS_STRING_CONCAT", "constantSourceValue": "Dear " }
+      "operation": { "operator": "PREPEND", "operand": "Dear " }
     },
     { "source": "$.order.items[*].sku", "target": "$.invoice.lines[*].sku" },
     {
       "source": "$.order.items[*].price",
       "target": "$.invoice.lines[*].total",
-      "additionalTransform": { "operator": "MUL", "sourcePath": "$.order.items[*].qty" }
+      "operation": { "operator": "MULTIPLY", "operandPath": "$.order.items[*].qty" }
     }
   ]
 }
@@ -120,15 +120,15 @@ lists every command.
 
 ## Operations
 
-| Kind    | Operators                                                       |
-|---------|-----------------------------------------------------------------|
-| Text    | `LHS_STRING_CONCAT`, `RHS_STRING_CONCAT`                        |
-| Numbers | `ADD`, `MUL`, `LHS_SUB`, `RHS_SUB`, `LHS_DIV`, `RHS_DIV`        |
-| Boolean | `AND`, `OR`, `XOR`, `NOT`                                       |
-| Dates   | `TO_EPOCHMILLIS`, `TO_ISO8601`                                  |
+| Kind    | Operators                                                               |
+|---------|-------------------------------------------------------------------------|
+| Text    | `CONCAT`, `PREPEND`                                                     |
+| Numbers | `ADD`, `SUBTRACT`, `SUBTRACT_FROM`, `MULTIPLY`, `DIVIDE`, `DIVIDE_INTO` |
+| Boolean | `AND`, `OR`, `XOR`, `NOT`                                               |
+| Dates   | `TO_EPOCH_MILLIS`, `TO_ISO_8601`                                        |
 
-`RHS_` puts the operand on the right of the source value (`source - operand`), `LHS_` on the left
-(`operand - source`). [Operations](docs/operations.md) has an example of each.
+The source value comes first (`SUBTRACT` is `source - operand`); `PREPEND`, `SUBTRACT_FROM` and
+`DIVIDE_INTO` put the operand first (`operand - source`). [Operations](docs/operations.md) has an example of each.
 
 ## Documentation
 

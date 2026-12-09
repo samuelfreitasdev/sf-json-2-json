@@ -6,17 +6,17 @@
       {
         "source": "$.issuedAt",
         "target": "$.issued",
-        "additionalTransform": { "operator": "TO_ISO8601" }
+        "operation": { "operator": "TO_ISO_8601" }
       },
       {
         "source": "$.paidAt",
         "target": "$.paid",
-        "additionalTransform": { "operator": "TO_ISO8601" }
+        "operation": { "operator": "TO_ISO_8601" }
       },
       {
         "source": "$.start",
         "target": "$.epoch",
-        "additionalTransform": { "operator": "TO_ISO8601" }
+        "operation": { "operator": "TO_ISO_8601" }
       }
     ]
   },

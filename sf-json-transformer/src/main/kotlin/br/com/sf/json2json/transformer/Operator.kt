@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
 /**
- * An operator a spec can name in a mapping's `additionalTransform.operator`: its [name], whether it
- * is [unary], the [type] of value it works on, and what it does.
+ * An operator a spec can name in a mapping's `operation.operator`: its [name], whether it is
+ * [unary], the [type] of value it works on, and what it does.
  *
  * The source and, for a binary operator, the operand must both have [type]: otherwise the mapping
  * fails with `WRONG_VALUE_TYPE` before the operation runs. An operation that rejects its input with
@@ -33,7 +33,7 @@ internal constructor(
     }
 
     /**
-     * This operation with its operands swapped, under another [name]: `LHS_SUB` is `RHS_SUB`
+     * This operation with its operands swapped, under another [name]: `SUBTRACT_FROM` is `SUBTRACT`
      * swapped, `operand - source`.
      */
     fun swapped(name: String) =

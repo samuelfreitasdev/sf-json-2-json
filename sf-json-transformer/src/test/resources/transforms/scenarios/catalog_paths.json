@@ -17,7 +17,7 @@
       {
         "source": "$[*].price.amount",
         "target": "$.products[*].net",
-        "additionalTransform": { "operator": "RHS_SUB", "constantSourceValue": 0.5 }
+        "operation": { "operator": "SUBTRACT", "operand": 0.5 }
       },
       { "source": "$[0].meta['a b']['c.d']", "target": "$.special['x y']['k.v']" },
       { "source": "$[?(@.price.amount > 8)].sku", "target": "$.expensive[*]" },

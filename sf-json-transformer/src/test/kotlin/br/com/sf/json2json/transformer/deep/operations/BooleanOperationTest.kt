@@ -19,10 +19,10 @@ class BooleanOperationTest : DeepTransformationTest() {
         val active = source.list(a).map { it as Boolean }
         val result =
             transform(
-                PathMapping(a, "$.and[*]", additionalTransform = op("AND", false)),
-                PathMapping(a, "$.or[*]", additionalTransform = op("OR", true)),
-                PathMapping(a, "$.xor[*]", additionalTransform = op("XOR", true)),
-                PathMapping(a, "$.not[*]", additionalTransform = op("NOT")),
+                PathMapping(a, "$.and[*]", operation = op("AND", false)),
+                PathMapping(a, "$.or[*]", operation = op("OR", true)),
+                PathMapping(a, "$.xor[*]", operation = op("XOR", true)),
+                PathMapping(a, "$.not[*]", operation = op("NOT")),
             )
 
         assertAll(

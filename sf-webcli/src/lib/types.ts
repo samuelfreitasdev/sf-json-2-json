@@ -8,11 +8,12 @@ export interface PathMapping {
   source?: string | null;
   target: string;
   lookupTable?: string | null;
-  additionalTransform?: {
-    operator?: string | null;
-    sourcePath?: string | null;
-    constantSourceValue?: unknown;
+  operation?: {
+    operator: string;
+    operand?: unknown;
+    operandPath?: string | null;
   } | null;
+  constant?: unknown;
 }
 
 export interface LookupTable {

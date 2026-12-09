@@ -6,17 +6,17 @@
       {
         "source": "$.total",
         "target": "$.quarter",
-        "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 4 }
+        "operation": { "operator": "DIVIDE", "operand": 4 }
       },
       {
         "source": "$.count",
         "target": "$.half",
-        "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 2 }
+        "operation": { "operator": "DIVIDE", "operand": 2 }
       },
       {
         "source": "$.items[*].qty",
         "target": "$.shares[*]",
-        "additionalTransform": { "operator": "LHS_DIV", "constantSourceValue": 14 }
+        "operation": { "operator": "DIVIDE_INTO", "operand": 14 }
       }
     ]
   },

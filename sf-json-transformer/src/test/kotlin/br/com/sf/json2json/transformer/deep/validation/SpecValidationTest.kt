@@ -1,7 +1,6 @@
 package br.com.sf.json2json.transformer.deep.validation
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import org.junit.jupiter.api.DisplayName
@@ -26,26 +25,13 @@ class SpecValidationTest : DeepTransformationTest() {
     }
 
     @Test
-    fun `rejects a transform that has both a constant and a sourcePath`() {
+    fun `rejects a transform that has both an operand and an operand path`() {
         assertRejected {
             transform(
                 PathMapping(
                     "$ACCOUNTS.balance",
                     "$.x[*]",
-                    additionalTransform = op("ADD", constant = 1, sourcePath = feePath),
-                ),
-            )
-        }
-    }
-
-    @Test
-    fun `rejects a transform that has a sourcePath but no operator`() {
-        assertRejected {
-            transform(
-                PathMapping(
-                    "$ACCOUNTS.balance",
-                    "$.x[*]",
-                    additionalTransform = SourceTransform(sourcePath = feePath),
+                    operation = op("ADD", constant = 1, operandPath = feePath),
                 ),
             )
         }
