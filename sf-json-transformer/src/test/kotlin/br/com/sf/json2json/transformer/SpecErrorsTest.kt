@@ -56,6 +56,15 @@ class SpecErrorsTest {
     }
 
     @Test
+    fun `reports an operation without an operator as an unreadable spec`() {
+        val spec = """{"pathMappings": [{"source": "$.a", "target": "$.b", "operation": {}}]}"""
+
+        val error = assertThrows<SpecValidationException> { JsonTransformer().compile(spec) }
+
+        assertEquals(listOf(ErrorCode.SPEC_NOT_READABLE), error.errors.map { it.code })
+    }
+
+    @Test
     fun `has a message for every error code`() {
         val bundle = ResourceBundle.getBundle("jsonpath_transformer_resource_bundle")
 
