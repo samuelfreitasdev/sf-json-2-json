@@ -2,71 +2,112 @@
 
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
-will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it is published.
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-09
+
+The first release.
+
 ### Added
 
-- Scenario tests that run whole specs combining many mappings and operations against an
-  expected output or error; a new case is a new JSON file under
-  `src/test/resources/transforms/scenarios` ([#29](https://github.com/samuelfreitasdev/sf-json-2-json/pull/29)).
-- An operand path with wildcards in `additionalTransform.sourcePath` is read at the indexes of
-  each source element: `$.a[*].b[*].price` times `$.a[*].b[*].qty` multiplies the fields of the
-  same item, and `$.a[*].rate` uses the rate of the item's parent. Before, the operand was read
-  as a whole list and the operation failed
-  ([#28](https://github.com/samuelfreitasdev/sf-json-2-json/pull/28)).
-- **Breaking:** an explicit `null` in the source is written to the target by default.
-  `NullValuePolicy.OMIT` on `JsonPathTransformationProvider` keeps the old behaviour of skipping
-  it ([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15)).
-- Deep-scan (`$..x`) and filter sources can be written to a target with one wildcard, as a flat
-  list ([#14](https://github.com/samuelfreitasdev/sf-json-2-json/pull/14)).
-- Transformation tests over five or more levels of nesting, with a generated `deep_bank.json`
-  fixture of about 2,700 accounts, grouped by behaviour area
-  ([#10](https://github.com/samuelfreitasdev/sf-json-2-json/pull/10),
-  [#11](https://github.com/samuelfreitasdev/sf-json-2-json/pull/11),
-  [#18](https://github.com/samuelfreitasdev/sf-json-2-json/pull/18)).
-- Design principles, code-size, test-naming and changelog conventions in `CLAUDE.md`, module
-  `CLAUDE.md` files, a `create-operation` skill and a hook that formats Kotlin files
-  ([#19](https://github.com/samuelfreitasdev/sf-json-2-json/pull/19),
-  [#20](https://github.com/samuelfreitasdev/sf-json-2-json/pull/20),
-  [#26](https://github.com/samuelfreitasdev/sf-json-2-json/pull/26)).
-- Mappings with wildcards on several levels (e.g. `$[*].agency.ids[*]` → `$.agency[*].codes[*]`):
-  a target with the same number of wildcards keeps every index, a target with fewer wildcards
-  merges the innermost levels into one list per parent
-  ([#6](https://github.com/samuelfreitasdev/sf-json-2-json/pull/6)).
-- Gradle wrapper jar committed, so the project builds with `./gradlew` out of the box
-  ([#2](https://github.com/samuelfreitasdev/sf-json-2-json/pull/2)).
-- `CLAUDE.md` with architecture, build commands and conventions
-  ([#8](https://github.com/samuelfreitasdev/sf-json-2-json/pull/8)).
+**Library** (`sf-core` and `sf-json-transformer`)
 
-### Changed
-
-- `sf-json-transformer` is part of the Gradle build again and depends on Jackson 2.x, which
-  JsonPath requires ([#3](https://github.com/samuelfreitasdev/sf-json-2-json/pull/3)).
-- Code formatted with Spotless/ktfmt ([#4](https://github.com/samuelfreitasdev/sf-json-2-json/pull/4)).
-- Transformation tests rewritten against bank-account fixtures
-  ([#7](https://github.com/samuelfreitasdev/sf-json-2-json/pull/7)).
-
-### Fixed
-
-- A mapping that references a lookup table is rejected at validation when the spec declares
-  no lookup tables at all, instead of failing during the transformation ([#29](https://github.com/samuelfreitasdev/sf-json-2-json/pull/29)).
-- A single-wildcard mapping (`$.a[*].n` → `$.r[*].n`) keeps each element at its source index
-  when some elements lack the field, instead of shifting the next ones; operations and lookups
-  apply to each element. Gaps in a list of values are `null` instead of `{}`
-  ([#27](https://github.com/samuelfreitasdev/sf-json-2-json/pull/27)).
-- Division by zero and other rejected operands raise `TransformationException` instead of
-  leaking `IllegalArgumentException` ([#12](https://github.com/samuelfreitasdev/sf-json-2-json/pull/12)).
-- A target with more wildcards than its source is rejected at validation instead of producing
-  wrong output ([#13](https://github.com/samuelfreitasdev/sf-json-2-json/pull/13)).
-- Object leaves under wildcards are copied instead of failing with `SOURCE_NOT_SCALAR`
-  ([#16](https://github.com/samuelfreitasdev/sf-json-2-json/pull/16)).
-- Target keys with spaces, dots or quotes (`$['a b']['c.d']`) are written correctly
+- Declarative JSON-to-JSON transformation: each mapping reads a JSONPath from the source and writes
+  it to a JSONPath in the target, optionally through a lookup table or an operation, or writes a
+  constant.
+- Paths at any depth, filters (`[?(@.x > 1)]`), deep scan (`$..x`) and source functions
+  (`$.sum(...)`, `first()`); a function with nothing to work on, like a path that matches nothing,
+  writes nothing. Target keys may hold spaces, dots or quotes (`$['a b']['c.d']`).
+- Wildcards: a mapping keeps each element at its source index, also when some elements lack the
+  field; a target with as many wildcards as the source keeps every index, one with fewer merges
+  the innermost levels into one list per parent, and a deep-scan or filter source fills a
+  one-wildcard target as a flat list. Objects under wildcards are copied whole.
+- Lookup tables translate a value into any JSON value (text, number, boolean, object or list);
+  number and boolean sources match keys by their text (`1` matches `"1"`).
+- Operations: text concatenation, arithmetic (exact at any size: results that outgrow their type
+  widen, up to big integers and big decimals; a division keeps the fraction unless it is exact;
+  [#10](https://github.com/samuelfreitasdev/sf-json-2-json/pull/10)),
+  boolean logic, and date conversion between ISO-8601 instants and epoch milliseconds
+  (`TO_ISO8601` writes UTC, e.g. `2026-01-15T10:30:00Z`)
+  ([#2](https://github.com/samuelfreitasdev/sf-json-2-json/pull/2)). An operand path with
+  wildcards is read at the indexes of each source element, so `price` times `qty` multiplies the
+  fields of the same item. A missing operand skips the mapping, a source read as a list (deep
+  scan, filter or list value) is operated on element by element, and an empty list is copied like
+  an empty object ([#11](https://github.com/samuelfreitasdev/sf-json-2-json/pull/11)).
+- A constant whose target has wildcards (`$.items[*].lines[*].unit`) fills every element the
+  other mappings put in the output, at any depth and wherever it sits in the spec.
+  ([#7](https://github.com/samuelfreitasdev/sf-json-2-json/pull/7))
+- An explicit `null` in the source is written to the target; `NullValuePolicy.OMIT` skips it.
+- The whole spec is validated before anything runs and every problem is reported, one per line
+  as `CODE: description`. `SpecValidationException.errors` lists them with an
+  `ErrorCode`, and the REST API returns them as `errors`
+  ([#14](https://github.com/samuelfreitasdev/sf-json-2-json/pull/14)); a mapping that fails at run
+  time raises `TransformationException` with an `ErrorCode` (`code` in the REST API), naming the
+  path, or the type the operator expects and the one it got. Both extend `Json2JsonException`
+  ([#15](https://github.com/samuelfreitasdev/sf-json-2-json/pull/15)).
+- A trace of what each mapping read and wrote (`trace`), with paths normalized as
+  `$['a'][0]['b']`.
+- Java usage: the model classes (`TransformationModel`, `PathMapping`, `SourceTransform`,
+  `LookupTable`) have overloaded constructors without their optional fields, and operators and
+  rules are plain lambdas ([#21](https://github.com/samuelfreitasdev/sf-json-2-json/pull/21)).
+- Kotlin API: `JsonTransformer` (options through `JsonTransformer.builder()`) compiles a spec
+  once into a thread-safe `CompiledSpec`, which transforms a `Map`, a `List` or JSON text; it
+  also implements the `EntityTransformerApi` port (`transform`, `trace`, `validate`), usable from
+  Java ([#16](https://github.com/samuelfreitasdev/sf-json-2-json/pull/16)). Only the entry
+  points, the model, the exceptions and the extension types are public, all in package
+  `br.com.sf.json2json.transformer` (the rest is under `…transformer.internal`); the public API
+  is recorded in `api/*.api` and checked by the build
+  ([#18](https://github.com/samuelfreitasdev/sf-json-2-json/pull/18)).
+- Extending the library: `JsonTransformer.builder().operator(...)` adds operators
+  (`Operator.unary`/`Operator.binary`, with a `ValueType` and `swapped`), validated and
+  type-checked like the built-in ones, and `.rule(...)` adds `SpecRule`s that run after the
+  built-in rules, reporting with `RULE_FAILED`
   ([#17](https://github.com/samuelfreitasdev/sf-json-2-json/pull/17)).
-- Specifications can be parsed again: the default configuration uses a Kotlin-aware
-  `ObjectMapper`, so the spec data classes are deserialized
-  ([#5](https://github.com/samuelfreitasdev/sf-json-2-json/pull/5),
-  [#9](https://github.com/samuelfreitasdev/sf-json-2-json/pull/9)).
-- Writing to a target no longer fails when the configuration does not suppress JsonPath
-  exceptions ([#5](https://github.com/samuelfreitasdev/sf-json-2-json/pull/5)).
+- Runs on Java 21 or newer: compiled for Java 21 and tested on 21 and 25.
+- Packaged for Maven Central under `br.com.samuelfreitas.json2json`: sources
+  and javadoc jars (KDoc rendered by Dokka), signed artifacts and a POM that lists only the
+  Kotlin stdlib, Jackson 3, JsonPath and kotlin-logging. A `Publish` workflow publishes on a
+  `vx.y.z` tag.
+
+**Service** (`sf-app`)
+
+- REST API that stores specifications in PostgreSQL (R2DBC, Flyway migrations) with an optional
+  description; saving an existing name creates a new active version. Invalid specs are rejected
+  on save.
+- `POST /api/transform` and `/api/transform/trace` run a draft spec on an input, and
+  `POST /api/specification/{name}/transform` runs the active version of a saved one. Errors are
+  RFC 9457 problems (400, 404, 409).
+
+**Web client** (`sf-webcli`)
+
+- Specs list with search, an editor with version history, and a Debugger with input, spec and
+  output side by side: a JSON editor with highlighting, folding and inline errors, runs on
+  Cmd/Ctrl+Enter or while typing, and highlights what the mapping under the mouse read and wrote.
+  Light and dark themes. Built by Gradle and served by `sf-app` at `http://localhost:8080`.
+- Debugger examples: ready-made input and spec pairs per topic (paths, wildcards, deep nesting
+  down to four levels of lists, constants, lookup tables, missing values, text, numbers,
+  boolean, dates and errors), on realistic documents (orders, customers, stock, accounts, logs),
+  loaded from the **Examples** menu
+  ([#20](https://github.com/samuelfreitasdev/sf-json-2-json/pull/20),
+  [#56](https://github.com/samuelfreitasdev/sf-json-2-json/pull/56),
+  [#57](https://github.com/samuelfreitasdev/sf-json-2-json/pull/57)).
+- In-app documentation in sections that open and close, each with its examples (input, spec and
+  output side by side), one example per operator, and **Open in Debugger** to run any of them
+  ([#55](https://github.com/samuelfreitasdev/sf-json-2-json/pull/55)).
+
+**Project**
+
+- User documentation in `docs/` (spec reference, operations, Kotlin API, web UI, REST API,
+  running and debugging, how the engine works)
+  ([#1](https://github.com/samuelfreitasdev/sf-json-2-json/pull/1)).
+- Tests: whole-spec scenarios, transformations over five or more levels of nesting, the
+  `sf-core` model, the API and the repository adapter against PostgreSQL (Testcontainers).
+- `make up` builds the app in Docker and runs it with PostgreSQL, with nothing else installed;
+  the `Makefile` also sets up, builds and runs the project from the sources.
+- Apache License 2.0, contributing guide, code of conduct, security policy, issue and pull
+  request templates; git flow with **CI** (`./gradlew build` on JDK 21 and 25) and **PR rules** checks.
+
+[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/releases/tag/v1.0.0

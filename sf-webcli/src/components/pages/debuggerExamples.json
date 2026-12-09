@@ -1,0 +1,2714 @@
+[
+  {
+    "name": "Getting started",
+    "examples": [
+      {
+        "title": "Invoice from an order",
+        "description": "Lookups, a constant, a concatenation and a per-item product, from a web order.",
+        "spec": {
+          "lookupTables": [
+            {
+              "tableName": "statuses",
+              "tableData": {
+                "P": "PAID",
+                "C": "CANCELLED",
+                "W": "WAITING_PAYMENT"
+              }
+            },
+            {
+              "tableName": "paymentMethods",
+              "tableData": {
+                "CC": "Credit card",
+                "PX": "Pix",
+                "BL": "Boleto"
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.order.id",
+              "target": "$.invoice.number"
+            },
+            {
+              "source": "$.order.createdAt",
+              "target": "$.invoice.issuedAt"
+            },
+            {
+              "source": "$.order.status",
+              "target": "$.invoice.status",
+              "lookupTable": "statuses"
+            },
+            {
+              "target": "$.invoice.currency",
+              "additionalTransform": {
+                "constantSourceValue": "BRL"
+              }
+            },
+            {
+              "source": "$.order.customer.first",
+              "target": "$.invoice.customer.greeting",
+              "additionalTransform": {
+                "operator": "LHS_STRING_CONCAT",
+                "constantSourceValue": "Dear "
+              }
+            },
+            {
+              "source": "$.order.customer.email",
+              "target": "$.invoice.customer.email"
+            },
+            {
+              "source": "$.order.shipping.city",
+              "target": "$.invoice.shipTo.city"
+            },
+            {
+              "source": "$.order.shipping.state",
+              "target": "$.invoice.shipTo.state"
+            },
+            {
+              "source": "$.order.items[*].sku",
+              "target": "$.invoice.lines[*].sku"
+            },
+            {
+              "source": "$.order.items[*].description",
+              "target": "$.invoice.lines[*].description"
+            },
+            {
+              "source": "$.order.items[*].price",
+              "target": "$.invoice.lines[*].total",
+              "additionalTransform": {
+                "operator": "MUL",
+                "sourcePath": "$.order.items[*].qty"
+              }
+            },
+            {
+              "source": "$.order.payment.method",
+              "target": "$.invoice.payment.method",
+              "lookupTable": "paymentMethods"
+            },
+            {
+              "source": "$.order.payment.total",
+              "target": "$.invoice.payment.installmentValue",
+              "additionalTransform": {
+                "operator": "RHS_DIV",
+                "sourcePath": "$.order.payment.installments"
+              }
+            }
+          ]
+        },
+        "input": {
+          "order": {
+            "id": "ORD-2026-0042",
+            "status": "P",
+            "createdAt": "2026-03-14T09:12:45Z",
+            "channel": "web",
+            "customer": {
+              "id": "C-1001",
+              "first": "Ana",
+              "last": "Silva",
+              "email": "ana.silva@example.com",
+              "phone": "+55 11 98765-4321"
+            },
+            "shipping": {
+              "street": "Rua das Flores, 120",
+              "city": "São Paulo",
+              "state": "SP",
+              "postalCode": "01310-100",
+              "carrier": "CORREIOS",
+              "fee": 18.9
+            },
+            "items": [
+              {
+                "sku": "BK-1023",
+                "description": "Clean Architecture",
+                "category": "books",
+                "price": 89.9,
+                "qty": 1
+              },
+              {
+                "sku": "EL-2201",
+                "description": "USB-C cable 2m",
+                "category": "electronics",
+                "price": 39.5,
+                "qty": 3
+              },
+              {
+                "sku": "HM-0310",
+                "description": "Ceramic mug",
+                "category": "home",
+                "price": 24,
+                "qty": 2
+              }
+            ],
+            "payment": {
+              "method": "CC",
+              "installments": 5,
+              "total": 275.3
+            }
+          }
+        },
+        "expected": {
+          "invoice": {
+            "number": "ORD-2026-0042",
+            "issuedAt": "2026-03-14T09:12:45Z",
+            "status": "PAID",
+            "currency": "BRL",
+            "customer": {
+              "greeting": "Dear Ana",
+              "email": "ana.silva@example.com"
+            },
+            "shipTo": {
+              "city": "São Paulo",
+              "state": "SP"
+            },
+            "lines": [
+              {
+                "sku": "BK-1023",
+                "description": "Clean Architecture",
+                "total": 89.9
+              },
+              {
+                "sku": "EL-2201",
+                "description": "USB-C cable 2m",
+                "total": 118.5
+              },
+              {
+                "sku": "HM-0310",
+                "description": "Ceramic mug",
+                "total": 48
+              }
+            ],
+            "payment": {
+              "method": "Credit card",
+              "installmentValue": 55.06
+            }
+          }
+        }
+      },
+      {
+        "title": "Rename and reshape",
+        "description": "A flat record from a legacy CRM, renamed and nested into a new model.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.customer_id",
+              "target": "$.customer.id"
+            },
+            {
+              "source": "$.first_name",
+              "target": "$.customer.name.given"
+            },
+            {
+              "source": "$.last_name",
+              "target": "$.customer.name.family"
+            },
+            {
+              "source": "$.email_address",
+              "target": "$.customer.contact.email"
+            },
+            {
+              "source": "$.phone_number",
+              "target": "$.customer.contact.phone"
+            },
+            {
+              "source": "$.street",
+              "target": "$.customer.address.street"
+            },
+            {
+              "source": "$.city",
+              "target": "$.customer.address.city"
+            },
+            {
+              "source": "$.state",
+              "target": "$.customer.address.state"
+            },
+            {
+              "source": "$.zip",
+              "target": "$.customer.address.postalCode"
+            },
+            {
+              "source": "$.created_at",
+              "target": "$.customer.since"
+            },
+            {
+              "source": "$.is_active",
+              "target": "$.customer.active"
+            },
+            {
+              "source": "$.tags",
+              "target": "$.customer.segments"
+            }
+          ]
+        },
+        "input": {
+          "customer_id": 1001,
+          "first_name": "Ana",
+          "last_name": "Silva",
+          "email_address": "ana.silva@example.com",
+          "phone_number": "+55 11 98765-4321",
+          "street": "Rua das Flores, 120",
+          "city": "São Paulo",
+          "state": "SP",
+          "zip": "01310-100",
+          "created_at": "2019-08-02T14:00:00Z",
+          "is_active": true,
+          "tags": [
+            "vip",
+            "newsletter"
+          ]
+        },
+        "expected": {
+          "customer": {
+            "id": 1001,
+            "name": {
+              "given": "Ana",
+              "family": "Silva"
+            },
+            "contact": {
+              "email": "ana.silva@example.com",
+              "phone": "+55 11 98765-4321"
+            },
+            "address": {
+              "street": "Rua das Flores, 120",
+              "city": "São Paulo",
+              "state": "SP",
+              "postalCode": "01310-100"
+            },
+            "since": "2019-08-02T14:00:00Z",
+            "active": true,
+            "segments": [
+              "vip",
+              "newsletter"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "Paths",
+    "examples": [
+      {
+        "title": "Indexes and odd keys",
+        "description": "First, second and last element, and keys with spaces, dots or dashes in bracket notation.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.items[0].sku",
+              "target": "$.summary.firstSku"
+            },
+            {
+              "source": "$.items[1].description",
+              "target": "$.summary.secondItem"
+            },
+            {
+              "source": "$.items[-1].sku",
+              "target": "$.summary.lastSku"
+            },
+            {
+              "source": "$.customer['first name']",
+              "target": "$.contact['given name']"
+            },
+            {
+              "source": "$.customer['e-mail']",
+              "target": "$.contact.email"
+            },
+            {
+              "source": "$['shipping address']['zip code']",
+              "target": "$.contact.postalCode"
+            },
+            {
+              "source": "$['meta.version']",
+              "target": "$.version"
+            },
+            {
+              "source": "$['x-request-id']",
+              "target": "$.trace.requestId"
+            }
+          ]
+        },
+        "input": {
+          "x-request-id": "9f1c-77ab",
+          "meta.version": 3,
+          "customer": {
+            "first name": "Ana",
+            "last name": "Silva",
+            "e-mail": "ana.silva@example.com"
+          },
+          "shipping address": {
+            "city": "São Paulo",
+            "zip code": "01310-100"
+          },
+          "items": [
+            {
+              "sku": "BK-1023",
+              "description": "Clean Architecture"
+            },
+            {
+              "sku": "EL-2201",
+              "description": "USB-C cable 2m"
+            },
+            {
+              "sku": "HM-0310",
+              "description": "Ceramic mug"
+            },
+            {
+              "sku": "HM-0412",
+              "description": "Glass jar"
+            }
+          ]
+        },
+        "expected": {
+          "summary": {
+            "firstSku": "BK-1023",
+            "secondItem": "USB-C cable 2m",
+            "lastSku": "HM-0412"
+          },
+          "contact": {
+            "given name": "Ana",
+            "email": "ana.silva@example.com",
+            "postalCode": "01310-100"
+          },
+          "version": 3,
+          "trace": {
+            "requestId": "9f1c-77ab"
+          }
+        }
+      },
+      {
+        "title": "Filters, deep scan and functions",
+        "description": "Select with filters, find every sku with `..` (bundles included), aggregate with functions.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.items[?(@.qty > 1)].sku",
+              "target": "$.bulkSkus"
+            },
+            {
+              "source": "$.items[?(@.category == 'books')].sku",
+              "target": "$.books"
+            },
+            {
+              "source": "$.items[?(@.price < 50)].sku",
+              "target": "$.under50"
+            },
+            {
+              "source": "$..sku",
+              "target": "$.allSkus"
+            },
+            {
+              "source": "$.sum($.items[*].price)",
+              "target": "$.totals.price"
+            },
+            {
+              "source": "$.max($.items[*].price)",
+              "target": "$.totals.highestPrice"
+            },
+            {
+              "source": "$.items.length()",
+              "target": "$.totals.lines"
+            }
+          ]
+        },
+        "input": {
+          "items": [
+            {
+              "sku": "BK-1023",
+              "category": "books",
+              "price": 89.9,
+              "qty": 1
+            },
+            {
+              "sku": "EL-2201",
+              "category": "electronics",
+              "price": 39.5,
+              "qty": 3
+            },
+            {
+              "sku": "HM-0310",
+              "category": "home",
+              "price": 24,
+              "qty": 2
+            },
+            {
+              "sku": "BK-0877",
+              "category": "books",
+              "price": 54.0,
+              "qty": 1
+            },
+            {
+              "sku": "KIT-01",
+              "category": "bundle",
+              "price": 120,
+              "qty": 1,
+              "contents": [
+                {
+                  "sku": "EL-3300"
+                },
+                {
+                  "sku": "EL-3301"
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "bulkSkus": [
+            "EL-2201",
+            "HM-0310"
+          ],
+          "books": [
+            "BK-1023",
+            "BK-0877"
+          ],
+          "under50": [
+            "EL-2201",
+            "HM-0310"
+          ],
+          "allSkus": [
+            "BK-1023",
+            "EL-2201",
+            "HM-0310",
+            "BK-0877",
+            "KIT-01",
+            "EL-3300",
+            "EL-3301"
+          ],
+          "totals": {
+            "price": 327.4,
+            "highestPrice": 120.0,
+            "lines": 5
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "Arrays and wildcards",
+    "examples": [
+      {
+        "title": "Element by element",
+        "description": "With [*] on both sides, each element keeps its index, at any depth: one invoice per order, one line per item.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.orders[*].id",
+              "target": "$.invoices[*].number"
+            },
+            {
+              "source": "$.orders[*].customer",
+              "target": "$.invoices[*].billTo"
+            },
+            {
+              "source": "$.orders[*].items[*].sku",
+              "target": "$.invoices[*].lines[*].sku"
+            },
+            {
+              "source": "$.orders[*].items[*].qty",
+              "target": "$.invoices[*].lines[*].quantity"
+            },
+            {
+              "source": "$.orders[*].items[*].price",
+              "target": "$.invoices[*].lines[*].unitPrice"
+            }
+          ]
+        },
+        "input": {
+          "orders": [
+            {
+              "id": "ORD-2026-0042",
+              "customer": "Ana Silva",
+              "items": [
+                {
+                  "sku": "BK-1023",
+                  "qty": 1,
+                  "price": 89.9
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 3,
+                  "price": 39.5
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0043",
+              "customer": "Bruno Costa",
+              "items": [
+                {
+                  "sku": "HM-0310",
+                  "qty": 2,
+                  "price": 24
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0044",
+              "customer": "Carla Mendes",
+              "items": [
+                {
+                  "sku": "BK-0877",
+                  "qty": 1,
+                  "price": 54.0
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 1,
+                  "price": 39.5
+                },
+                {
+                  "sku": "HM-0412",
+                  "qty": 4,
+                  "price": 12.75
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "invoices": [
+            {
+              "number": "ORD-2026-0042",
+              "billTo": "Ana Silva",
+              "lines": [
+                {
+                  "sku": "BK-1023",
+                  "quantity": 1,
+                  "unitPrice": 89.9
+                },
+                {
+                  "sku": "EL-2201",
+                  "quantity": 3,
+                  "unitPrice": 39.5
+                }
+              ]
+            },
+            {
+              "number": "ORD-2026-0043",
+              "billTo": "Bruno Costa",
+              "lines": [
+                {
+                  "sku": "HM-0310",
+                  "quantity": 2,
+                  "unitPrice": 24
+                }
+              ]
+            },
+            {
+              "number": "ORD-2026-0044",
+              "billTo": "Carla Mendes",
+              "lines": [
+                {
+                  "sku": "BK-0877",
+                  "quantity": 1,
+                  "unitPrice": 54.0
+                },
+                {
+                  "sku": "EL-2201",
+                  "quantity": 1,
+                  "unitPrice": 39.5
+                },
+                {
+                  "sku": "HM-0412",
+                  "quantity": 4,
+                  "unitPrice": 12.75
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "title": "Flatten nested lists",
+        "description": "Fewer wildcards in the target flatten the innermost lists: one list per warehouse, then one for all of them.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.warehouses[*].code",
+              "target": "$.stock[*].warehouse"
+            },
+            {
+              "source": "$.warehouses[*].aisles[*].products[*].sku",
+              "target": "$.stock[*].skus[*]"
+            },
+            {
+              "source": "$.warehouses[*].aisles[*].products[*].sku",
+              "target": "$.allSkus[*]"
+            }
+          ]
+        },
+        "input": {
+          "warehouses": [
+            {
+              "code": "SP-01",
+              "aisles": [
+                {
+                  "aisle": "A",
+                  "products": [
+                    {
+                      "sku": "BK-1023"
+                    },
+                    {
+                      "sku": "BK-0877"
+                    }
+                  ]
+                },
+                {
+                  "aisle": "B",
+                  "products": [
+                    {
+                      "sku": "EL-2201"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "RJ-02",
+              "aisles": [
+                {
+                  "aisle": "A",
+                  "products": [
+                    {
+                      "sku": "HM-0310"
+                    },
+                    {
+                      "sku": "HM-0412"
+                    }
+                  ]
+                },
+                {
+                  "aisle": "C",
+                  "products": [
+                    {
+                      "sku": "EL-3300"
+                    },
+                    {
+                      "sku": "EL-3301"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "stock": [
+            {
+              "warehouse": "SP-01",
+              "skus": [
+                "BK-1023",
+                "BK-0877",
+                "EL-2201"
+              ]
+            },
+            {
+              "warehouse": "RJ-02",
+              "skus": [
+                "HM-0310",
+                "HM-0412",
+                "EL-3300",
+                "EL-3301"
+              ]
+            }
+          ],
+          "allSkus": [
+            "BK-1023",
+            "BK-0877",
+            "EL-2201",
+            "HM-0310",
+            "HM-0412",
+            "EL-3300",
+            "EL-3301"
+          ]
+        }
+      },
+      {
+        "title": "Input that is an array",
+        "description": "The root of the input can be a list, such as an export of employees.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$[*].name",
+              "target": "$.people[*].fullName"
+            },
+            {
+              "source": "$[*].email",
+              "target": "$.people[*].contact.email"
+            },
+            {
+              "source": "$[*].department",
+              "target": "$.people[*].team"
+            },
+            {
+              "source": "$[?(@.department == 'Engineering')].name",
+              "target": "$.engineering"
+            }
+          ]
+        },
+        "input": [
+          {
+            "name": "Ana Silva",
+            "email": "ana@example.com",
+            "department": "Engineering",
+            "since": 2019
+          },
+          {
+            "name": "Bruno Costa",
+            "email": "bruno@example.com",
+            "department": "Sales",
+            "since": 2021
+          },
+          {
+            "name": "Carla Mendes",
+            "email": "carla@example.com",
+            "department": "Engineering",
+            "since": 2023
+          },
+          {
+            "name": "Diego Rocha",
+            "email": "diego@example.com",
+            "department": "Finance",
+            "since": 2018
+          }
+        ],
+        "expected": {
+          "people": [
+            {
+              "fullName": "Ana Silva",
+              "contact": {
+                "email": "ana@example.com"
+              },
+              "team": "Engineering"
+            },
+            {
+              "fullName": "Bruno Costa",
+              "contact": {
+                "email": "bruno@example.com"
+              },
+              "team": "Sales"
+            },
+            {
+              "fullName": "Carla Mendes",
+              "contact": {
+                "email": "carla@example.com"
+              },
+              "team": "Engineering"
+            },
+            {
+              "fullName": "Diego Rocha",
+              "contact": {
+                "email": "diego@example.com"
+              },
+              "team": "Finance"
+            }
+          ],
+          "engineering": [
+            "Ana Silva",
+            "Carla Mendes"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Deep nesting",
+    "examples": [
+      {
+        "title": "Four levels, element by element",
+        "description": "Companies, departments, teams and members: every level keeps its indexes, so each member lands in its own team, department and company.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.companies[*].name",
+              "target": "$.org[*].company"
+            },
+            {
+              "source": "$.companies[*].departments[*].code",
+              "target": "$.org[*].units[*].unit"
+            },
+            {
+              "source": "$.companies[*].departments[*].teams[*].name",
+              "target": "$.org[*].units[*].squads[*].squad"
+            },
+            {
+              "source": "$.companies[*].departments[*].teams[*].members[*].name",
+              "target": "$.org[*].units[*].squads[*].people[*].name"
+            },
+            {
+              "source": "$.companies[*].departments[*].teams[*].members[*].role",
+              "target": "$.org[*].units[*].squads[*].people[*].role"
+            }
+          ]
+        },
+        "input": {
+          "companies": [
+            {
+              "id": "ACME-BR",
+              "name": "Acme Brasil",
+              "departments": [
+                {
+                  "code": "ENG",
+                  "teams": [
+                    {
+                      "name": "Payments",
+                      "members": [
+                        {
+                          "id": "E-101",
+                          "name": "Ana Silva",
+                          "role": "Tech lead"
+                        },
+                        {
+                          "id": "E-102",
+                          "name": "Bruno Costa",
+                          "role": "Backend"
+                        },
+                        {
+                          "id": "E-103",
+                          "name": "Carla Mendes",
+                          "role": "Frontend"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Platform",
+                      "members": [
+                        {
+                          "id": "E-104",
+                          "name": "Diego Rocha",
+                          "role": "SRE"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "code": "OPS",
+                  "teams": [
+                    {
+                      "name": "Support",
+                      "members": [
+                        {
+                          "id": "E-201",
+                          "name": "Elisa Prado",
+                          "role": "Agent"
+                        },
+                        {
+                          "id": "E-202",
+                          "name": "Fábio Lima",
+                          "role": "Agent"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ACME-PT",
+              "name": "Acme Portugal",
+              "departments": [
+                {
+                  "code": "ENG",
+                  "teams": [
+                    {
+                      "name": "Mobile",
+                      "members": [
+                        {
+                          "id": "E-301",
+                          "name": "Gil Antunes",
+                          "role": "iOS"
+                        },
+                        {
+                          "id": "E-302",
+                          "name": "Helena Sousa",
+                          "role": "Android"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "org": [
+            {
+              "company": "Acme Brasil",
+              "units": [
+                {
+                  "unit": "ENG",
+                  "squads": [
+                    {
+                      "squad": "Payments",
+                      "people": [
+                        {
+                          "name": "Ana Silva",
+                          "role": "Tech lead"
+                        },
+                        {
+                          "name": "Bruno Costa",
+                          "role": "Backend"
+                        },
+                        {
+                          "name": "Carla Mendes",
+                          "role": "Frontend"
+                        }
+                      ]
+                    },
+                    {
+                      "squad": "Platform",
+                      "people": [
+                        {
+                          "name": "Diego Rocha",
+                          "role": "SRE"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "unit": "OPS",
+                  "squads": [
+                    {
+                      "squad": "Support",
+                      "people": [
+                        {
+                          "name": "Elisa Prado",
+                          "role": "Agent"
+                        },
+                        {
+                          "name": "Fábio Lima",
+                          "role": "Agent"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "company": "Acme Portugal",
+              "units": [
+                {
+                  "unit": "ENG",
+                  "squads": [
+                    {
+                      "squad": "Mobile",
+                      "people": [
+                        {
+                          "name": "Gil Antunes",
+                          "role": "iOS"
+                        },
+                        {
+                          "name": "Helena Sousa",
+                          "role": "Android"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "title": "Flatten four levels",
+        "description": "Sellers, orders, shipments and packages: keep the seller and flatten the three inner levels into one list of tracking codes, then flatten everything into one list.",
+        "spec": {
+          "lookupTables": [
+            {
+              "tableName": "carriers",
+              "tableData": {
+                "COR": "Correios",
+                "JAD": "Jadlog",
+                "LOG": "Loggi"
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.sellers[*].name",
+              "target": "$.tracking[*].seller"
+            },
+            {
+              "source": "$.sellers[*].orders[*].shipments[*].packages[*].tracking",
+              "target": "$.tracking[*].codes[*]"
+            },
+            {
+              "source": "$.sellers[*].orders[*].shipments[*].packages[*].tracking",
+              "target": "$.allCodes[*]"
+            },
+            {
+              "source": "$.sellers[*].orders[*].shipments[*].carrier",
+              "target": "$.carriers[*]",
+              "lookupTable": "carriers"
+            }
+          ]
+        },
+        "input": {
+          "sellers": [
+            {
+              "id": "S-01",
+              "name": "Livraria Central",
+              "orders": [
+                {
+                  "id": "ORD-9001",
+                  "shipments": [
+                    {
+                      "carrier": "COR",
+                      "packages": [
+                        {
+                          "tracking": "BR100200300"
+                        },
+                        {
+                          "tracking": "BR100200301"
+                        }
+                      ]
+                    },
+                    {
+                      "carrier": "JAD",
+                      "packages": [
+                        {
+                          "tracking": "JD5550001"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ORD-9002",
+                  "shipments": [
+                    {
+                      "carrier": "COR",
+                      "packages": [
+                        {
+                          "tracking": "BR100200355"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "S-02",
+              "name": "Casa & Cozinha",
+              "orders": [
+                {
+                  "id": "ORD-9101",
+                  "shipments": [
+                    {
+                      "carrier": "LOG",
+                      "packages": [
+                        {
+                          "tracking": "LG77001"
+                        },
+                        {
+                          "tracking": "LG77002"
+                        },
+                        {
+                          "tracking": "LG77003"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "tracking": [
+            {
+              "seller": "Livraria Central",
+              "codes": [
+                "BR100200300",
+                "BR100200301",
+                "JD5550001",
+                "BR100200355"
+              ]
+            },
+            {
+              "seller": "Casa & Cozinha",
+              "codes": [
+                "LG77001",
+                "LG77002",
+                "LG77003"
+              ]
+            }
+          ],
+          "allCodes": [
+            "BR100200300",
+            "BR100200301",
+            "JD5550001",
+            "BR100200355",
+            "LG77001",
+            "LG77002",
+            "LG77003"
+          ],
+          "carriers": [
+            "Correios",
+            "Jadlog",
+            "Correios",
+            "Loggi"
+          ]
+        }
+      },
+      {
+        "title": "Operations, lookups and constants at depth",
+        "description": "Regions, stores, orders and items: the total multiplies each item by its own qty, statuses are translated, loyalty points use the multiplier of the item's store (a parent), a constant fills every line, and the gift without qty leaves a gap.",
+        "spec": {
+          "lookupTables": [
+            {
+              "tableName": "statuses",
+              "tableData": {
+                "S": "SHIPPED",
+                "R": "RETURNED",
+                "P": "PENDING"
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.regions[*].code",
+              "target": "$.report[*].region"
+            },
+            {
+              "source": "$.regions[*].stores[*].id",
+              "target": "$.report[*].stores[*].store"
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].id",
+              "target": "$.report[*].stores[*].orders[*].order"
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].items[*].sku",
+              "target": "$.report[*].stores[*].orders[*].lines[*].sku"
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].items[*].price",
+              "target": "$.report[*].stores[*].orders[*].lines[*].total",
+              "additionalTransform": {
+                "operator": "MUL",
+                "sourcePath": "$.regions[*].stores[*].orders[*].items[*].qty"
+              }
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].items[*].status",
+              "target": "$.report[*].stores[*].orders[*].lines[*].status",
+              "lookupTable": "statuses"
+            },
+            {
+              "source": "$.regions[*].stores[*].orders[*].items[*].price",
+              "target": "$.report[*].stores[*].orders[*].lines[*].points",
+              "additionalTransform": {
+                "operator": "MUL",
+                "sourcePath": "$.regions[*].stores[*].pointsPerReal"
+              }
+            },
+            {
+              "target": "$.report[*].stores[*].orders[*].lines[*].unit",
+              "additionalTransform": {
+                "constantSourceValue": "UN"
+              }
+            }
+          ]
+        },
+        "input": {
+          "regions": [
+            {
+              "code": "SE",
+              "stores": [
+                {
+                  "id": "SP-PAULISTA",
+                  "pointsPerReal": 2,
+                  "orders": [
+                    {
+                      "id": "ORD-7001",
+                      "items": [
+                        {
+                          "sku": "BK-1023",
+                          "price": 89.9,
+                          "qty": 1,
+                          "status": "S"
+                        },
+                        {
+                          "sku": "EL-2201",
+                          "price": 39.5,
+                          "qty": 3,
+                          "status": "S"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "ORD-7002",
+                      "items": [
+                        {
+                          "sku": "HM-0310",
+                          "price": 24,
+                          "qty": 2,
+                          "status": "R"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "RJ-CENTRO",
+                  "pointsPerReal": 1,
+                  "orders": [
+                    {
+                      "id": "ORD-7101",
+                      "items": [
+                        {
+                          "sku": "BK-0877",
+                          "price": 54.0,
+                          "qty": 2,
+                          "status": "S"
+                        },
+                        {
+                          "sku": "GIFT-01",
+                          "price": 0,
+                          "status": "S"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "code": "S",
+              "stores": [
+                {
+                  "id": "POA-MOINHOS",
+                  "pointsPerReal": 3,
+                  "orders": [
+                    {
+                      "id": "ORD-7201",
+                      "items": [
+                        {
+                          "sku": "EL-3300",
+                          "price": 199.0,
+                          "qty": 1,
+                          "status": "P"
+                        },
+                        {
+                          "sku": "EL-3301",
+                          "price": 15.5,
+                          "qty": 4,
+                          "status": "S"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "report": [
+            {
+              "region": "SE",
+              "stores": [
+                {
+                  "store": "SP-PAULISTA",
+                  "orders": [
+                    {
+                      "order": "ORD-7001",
+                      "lines": [
+                        {
+                          "sku": "BK-1023",
+                          "total": 89.9,
+                          "status": "SHIPPED",
+                          "points": 179.8,
+                          "unit": "UN"
+                        },
+                        {
+                          "sku": "EL-2201",
+                          "total": 118.5,
+                          "status": "SHIPPED",
+                          "points": 79.0,
+                          "unit": "UN"
+                        }
+                      ]
+                    },
+                    {
+                      "order": "ORD-7002",
+                      "lines": [
+                        {
+                          "sku": "HM-0310",
+                          "total": 48,
+                          "status": "RETURNED",
+                          "points": 48,
+                          "unit": "UN"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "store": "RJ-CENTRO",
+                  "orders": [
+                    {
+                      "order": "ORD-7101",
+                      "lines": [
+                        {
+                          "sku": "BK-0877",
+                          "total": 108.0,
+                          "status": "SHIPPED",
+                          "points": 54.0,
+                          "unit": "UN"
+                        },
+                        {
+                          "sku": "GIFT-01",
+                          "status": "SHIPPED",
+                          "points": 0,
+                          "unit": "UN"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "region": "S",
+              "stores": [
+                {
+                  "store": "POA-MOINHOS",
+                  "orders": [
+                    {
+                      "order": "ORD-7201",
+                      "lines": [
+                        {
+                          "sku": "EL-3300",
+                          "total": 199.0,
+                          "status": "PENDING",
+                          "points": 597.0,
+                          "unit": "UN"
+                        },
+                        {
+                          "sku": "EL-3301",
+                          "total": 62.0,
+                          "status": "SHIPPED",
+                          "points": 46.5,
+                          "unit": "UN"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Constants",
+    "examples": [
+      {
+        "title": "Fixed values",
+        "description": "A mapping without a source writes its constant: text, a number or a boolean.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.order.id",
+              "target": "$.invoice.number"
+            },
+            {
+              "source": "$.order.customer",
+              "target": "$.invoice.billTo"
+            },
+            {
+              "source": "$.order.total",
+              "target": "$.invoice.amount"
+            },
+            {
+              "target": "$.invoice.currency",
+              "additionalTransform": {
+                "constantSourceValue": "BRL"
+              }
+            },
+            {
+              "target": "$.invoice.issuer.taxId",
+              "additionalTransform": {
+                "constantSourceValue": "12.345.678/0001-90"
+              }
+            },
+            {
+              "target": "$.invoice.schemaVersion",
+              "additionalTransform": {
+                "constantSourceValue": 2
+              }
+            },
+            {
+              "target": "$.invoice.draft",
+              "additionalTransform": {
+                "constantSourceValue": false
+              }
+            }
+          ]
+        },
+        "input": {
+          "order": {
+            "id": "ORD-2026-0042",
+            "customer": "Ana Silva",
+            "total": 275.3,
+            "createdAt": "2026-03-14T09:12:45Z"
+          }
+        },
+        "expected": {
+          "invoice": {
+            "number": "ORD-2026-0042",
+            "billTo": "Ana Silva",
+            "amount": 275.3,
+            "currency": "BRL",
+            "issuer": {
+              "taxId": "12.345.678/0001-90"
+            },
+            "schemaVersion": 2,
+            "draft": false
+          }
+        }
+      },
+      {
+        "title": "Fill every element of a list",
+        "description": "A constant with [*] in its target fills each element the other mappings wrote, at any depth.",
+        "spec": {
+          "pathMappings": [
+            {
+              "target": "$.invoices[*].currency",
+              "additionalTransform": {
+                "constantSourceValue": "BRL"
+              }
+            },
+            {
+              "target": "$.invoices[*].lines[*].unit",
+              "additionalTransform": {
+                "constantSourceValue": "UN"
+              }
+            },
+            {
+              "source": "$.orders[*].id",
+              "target": "$.invoices[*].number"
+            },
+            {
+              "source": "$.orders[*].items[*].sku",
+              "target": "$.invoices[*].lines[*].sku"
+            },
+            {
+              "source": "$.orders[*].items[*].qty",
+              "target": "$.invoices[*].lines[*].quantity"
+            }
+          ]
+        },
+        "input": {
+          "orders": [
+            {
+              "id": "ORD-2026-0042",
+              "customer": "Ana Silva",
+              "items": [
+                {
+                  "sku": "BK-1023",
+                  "qty": 1,
+                  "price": 89.9
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 3,
+                  "price": 39.5
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0043",
+              "customer": "Bruno Costa",
+              "items": [
+                {
+                  "sku": "HM-0310",
+                  "qty": 2,
+                  "price": 24
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0044",
+              "customer": "Carla Mendes",
+              "items": [
+                {
+                  "sku": "BK-0877",
+                  "qty": 1,
+                  "price": 54.0
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 1,
+                  "price": 39.5
+                },
+                {
+                  "sku": "HM-0412",
+                  "qty": 4,
+                  "price": 12.75
+                }
+              ]
+            }
+          ]
+        },
+        "expected": {
+          "invoices": [
+            {
+              "number": "ORD-2026-0042",
+              "lines": [
+                {
+                  "sku": "BK-1023",
+                  "quantity": 1,
+                  "unit": "UN"
+                },
+                {
+                  "sku": "EL-2201",
+                  "quantity": 3,
+                  "unit": "UN"
+                }
+              ],
+              "currency": "BRL"
+            },
+            {
+              "number": "ORD-2026-0043",
+              "lines": [
+                {
+                  "sku": "HM-0310",
+                  "quantity": 2,
+                  "unit": "UN"
+                }
+              ],
+              "currency": "BRL"
+            },
+            {
+              "number": "ORD-2026-0044",
+              "lines": [
+                {
+                  "sku": "BK-0877",
+                  "quantity": 1,
+                  "unit": "UN"
+                },
+                {
+                  "sku": "EL-2201",
+                  "quantity": 1,
+                  "unit": "UN"
+                },
+                {
+                  "sku": "HM-0412",
+                  "quantity": 4,
+                  "unit": "UN"
+                }
+              ],
+              "currency": "BRL"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Lookup tables",
+    "examples": [
+      {
+        "title": "Translate codes",
+        "description": "Codes become labels; a code missing from the table (the country AR) is written unchanged.",
+        "spec": {
+          "lookupTables": [
+            {
+              "tableName": "statuses",
+              "tableData": {
+                "P": "PAID",
+                "C": "CANCELLED",
+                "W": "WAITING_PAYMENT"
+              }
+            },
+            {
+              "tableName": "paymentMethods",
+              "tableData": {
+                "CC": "Credit card",
+                "PX": "Pix",
+                "BL": "Boleto"
+              }
+            },
+            {
+              "tableName": "carriers",
+              "tableData": {
+                "COR": "Correios",
+                "JAD": "Jadlog",
+                "LOG": "Loggi"
+              }
+            },
+            {
+              "tableName": "countries",
+              "tableData": {
+                "BR": "Brazil",
+                "PT": "Portugal"
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.order.id",
+              "target": "$.order.id"
+            },
+            {
+              "source": "$.order.status",
+              "target": "$.order.status",
+              "lookupTable": "statuses"
+            },
+            {
+              "source": "$.order.payment.method",
+              "target": "$.order.paymentMethod",
+              "lookupTable": "paymentMethods"
+            },
+            {
+              "source": "$.order.shipping.carrier",
+              "target": "$.order.carrier",
+              "lookupTable": "carriers"
+            },
+            {
+              "source": "$.order.shipping.country",
+              "target": "$.order.shipTo",
+              "lookupTable": "countries"
+            },
+            {
+              "source": "$.order.billing.country",
+              "target": "$.order.billTo",
+              "lookupTable": "countries"
+            }
+          ]
+        },
+        "input": {
+          "order": {
+            "id": "ORD-2026-0042",
+            "status": "W",
+            "payment": {
+              "method": "PX"
+            },
+            "shipping": {
+              "carrier": "JAD",
+              "country": "AR"
+            },
+            "billing": {
+              "country": "BR"
+            }
+          }
+        },
+        "expected": {
+          "order": {
+            "id": "ORD-2026-0042",
+            "status": "WAITING_PAYMENT",
+            "paymentMethod": "Pix",
+            "carrier": "Jadlog",
+            "shipTo": "AR",
+            "billTo": "Brazil"
+          }
+        }
+      },
+      {
+        "title": "Lists and rich values",
+        "description": "A list is translated element by element; table values can be objects, numbers or text.",
+        "spec": {
+          "lookupTables": [
+            {
+              "tableName": "plans",
+              "tableData": {
+                "1": {
+                  "name": "Basic",
+                  "monthly": 10,
+                  "users": 1
+                },
+                "2": {
+                  "name": "Pro",
+                  "monthly": 30,
+                  "users": 5
+                },
+                "3": {
+                  "name": "Business",
+                  "monthly": 90,
+                  "users": 25
+                }
+              }
+            }
+          ],
+          "pathMappings": [
+            {
+              "source": "$.subscriptions[*].customer",
+              "target": "$.billing[*].customer"
+            },
+            {
+              "source": "$.subscriptions[*].plan",
+              "target": "$.billing[*].plan",
+              "lookupTable": "plans"
+            }
+          ]
+        },
+        "input": {
+          "subscriptions": [
+            {
+              "customer": "Ana Silva",
+              "plan": 1
+            },
+            {
+              "customer": "Bruno Costa",
+              "plan": 2
+            },
+            {
+              "customer": "Carla Mendes",
+              "plan": 3
+            },
+            {
+              "customer": "Diego Rocha",
+              "plan": 1
+            }
+          ]
+        },
+        "expected": {
+          "billing": [
+            {
+              "customer": "Ana Silva",
+              "plan": {
+                "name": "Basic",
+                "monthly": 10,
+                "users": 1
+              }
+            },
+            {
+              "customer": "Bruno Costa",
+              "plan": {
+                "name": "Pro",
+                "monthly": 30,
+                "users": 5
+              }
+            },
+            {
+              "customer": "Carla Mendes",
+              "plan": {
+                "name": "Business",
+                "monthly": 90,
+                "users": 25
+              }
+            },
+            {
+              "customer": "Diego Rocha",
+              "plan": {
+                "name": "Basic",
+                "monthly": 10,
+                "users": 1
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Missing values and null",
+    "examples": [
+      {
+        "title": "Missing path vs explicit null",
+        "description": "A path that matches nothing (phone, birthDate) is skipped; an explicit null (email, complement) is written as null.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.customer.id",
+              "target": "$.contact.id"
+            },
+            {
+              "source": "$.customer.name",
+              "target": "$.contact.name"
+            },
+            {
+              "source": "$.customer.email",
+              "target": "$.contact.email"
+            },
+            {
+              "source": "$.customer.phone",
+              "target": "$.contact.phone"
+            },
+            {
+              "source": "$.customer.birthDate",
+              "target": "$.contact.birthDate"
+            },
+            {
+              "source": "$.customer.address.street",
+              "target": "$.contact.address.line1"
+            },
+            {
+              "source": "$.customer.address.complement",
+              "target": "$.contact.address.line2"
+            },
+            {
+              "source": "$.customer.address.city",
+              "target": "$.contact.address.city"
+            }
+          ]
+        },
+        "input": {
+          "customer": {
+            "id": "C-1001",
+            "name": "Ana Silva",
+            "email": null,
+            "address": {
+              "street": "Rua das Flores, 120",
+              "complement": null,
+              "city": "São Paulo"
+            }
+          }
+        },
+        "expected": {
+          "contact": {
+            "id": "C-1001",
+            "name": "Ana Silva",
+            "email": null,
+            "address": {
+              "line1": "Rua das Flores, 120",
+              "line2": null,
+              "city": "São Paulo"
+            }
+          }
+        }
+      },
+      {
+        "title": "Gaps keep their place",
+        "description": "An element without the field leaves a gap instead of shifting the next ones: the savings account has no balance yet.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.accounts[*].id",
+              "target": "$.statement[*].account"
+            },
+            {
+              "source": "$.accounts[*].balance",
+              "target": "$.statement[*].balance"
+            },
+            {
+              "source": "$.accounts[*].balance",
+              "target": "$.balances[*]"
+            }
+          ]
+        },
+        "input": {
+          "accounts": [
+            {
+              "id": "ACC-01",
+              "type": "checking",
+              "balance": 1520.75
+            },
+            {
+              "id": "ACC-02",
+              "type": "savings"
+            },
+            {
+              "id": "ACC-03",
+              "type": "investment",
+              "balance": 32000
+            },
+            {
+              "id": "ACC-04",
+              "type": "checking",
+              "balance": -80.5
+            }
+          ]
+        },
+        "expected": {
+          "statement": [
+            {
+              "account": "ACC-01",
+              "balance": 1520.75
+            },
+            {
+              "account": "ACC-02"
+            },
+            {
+              "account": "ACC-03",
+              "balance": 32000
+            },
+            {
+              "account": "ACC-04",
+              "balance": -80.5
+            }
+          ],
+          "balances": [
+            1520.75,
+            null,
+            32000,
+            -80.5
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Text",
+    "examples": [
+      {
+        "title": "Prefix and suffix",
+        "description": "LHS_STRING_CONCAT puts the operand first, RHS_STRING_CONCAT puts it last, for each customer.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.customers[*].firstName",
+              "target": "$.letters[*].greeting",
+              "additionalTransform": {
+                "operator": "LHS_STRING_CONCAT",
+                "constantSourceValue": "Dear "
+              }
+            },
+            {
+              "source": "$.customers[*].id",
+              "target": "$.letters[*].file",
+              "additionalTransform": {
+                "operator": "RHS_STRING_CONCAT",
+                "constantSourceValue": "-welcome.pdf"
+              }
+            }
+          ]
+        },
+        "input": {
+          "customers": [
+            {
+              "id": "C-1001",
+              "firstName": "Ana"
+            },
+            {
+              "id": "C-1002",
+              "firstName": "Bruno"
+            },
+            {
+              "id": "C-1003",
+              "firstName": "Carla"
+            }
+          ]
+        },
+        "expected": {
+          "letters": [
+            {
+              "greeting": "Dear Ana",
+              "file": "C-1001-welcome.pdf"
+            },
+            {
+              "greeting": "Dear Bruno",
+              "file": "C-1002-welcome.pdf"
+            },
+            {
+              "greeting": "Dear Carla",
+              "file": "C-1003-welcome.pdf"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Join two fields",
+        "description": "The operand can be another path of the input, read at the same index of each element.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.contacts[*].name",
+              "target": "$.directory[*].name"
+            },
+            {
+              "source": "$.contacts[*].phone.area",
+              "target": "$.directory[*].phone",
+              "additionalTransform": {
+                "operator": "RHS_STRING_CONCAT",
+                "sourcePath": "$.contacts[*].phone.number"
+              }
+            }
+          ]
+        },
+        "input": {
+          "contacts": [
+            {
+              "name": "Ana Silva",
+              "phone": {
+                "area": "(11) ",
+                "number": "98765-4321"
+              }
+            },
+            {
+              "name": "Bruno Costa",
+              "phone": {
+                "area": "(21) ",
+                "number": "99876-5432"
+              }
+            },
+            {
+              "name": "Carla Mendes",
+              "phone": {
+                "area": "(31) ",
+                "number": "3222-1100"
+              }
+            }
+          ]
+        },
+        "expected": {
+          "directory": [
+            {
+              "name": "Ana Silva",
+              "phone": "(11) 98765-4321"
+            },
+            {
+              "name": "Bruno Costa",
+              "phone": "(21) 99876-5432"
+            },
+            {
+              "name": "Carla Mendes",
+              "phone": "(31) 3222-1100"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Numbers",
+    "examples": [
+      {
+        "title": "Arithmetic",
+        "description": "ADD, RHS_SUB, MUL and RHS_DIV on a cart, with a constant or another path.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.cart.items[*].sku",
+              "target": "$.lines[*].sku"
+            },
+            {
+              "source": "$.cart.items[*].price",
+              "target": "$.lines[*].netPrice",
+              "additionalTransform": {
+                "operator": "RHS_SUB",
+                "sourcePath": "$.cart.items[*].discount"
+              }
+            },
+            {
+              "source": "$.cart.items[*].price",
+              "target": "$.lines[*].total",
+              "additionalTransform": {
+                "operator": "MUL",
+                "sourcePath": "$.cart.items[*].qty"
+              }
+            },
+            {
+              "source": "$.cart.shipping.fee",
+              "target": "$.shipping",
+              "additionalTransform": {
+                "operator": "ADD",
+                "sourcePath": "$.cart.shipping.insurance"
+              }
+            },
+            {
+              "source": "$.cart.payment.total",
+              "target": "$.installmentValue",
+              "additionalTransform": {
+                "operator": "RHS_DIV",
+                "sourcePath": "$.cart.payment.installments"
+              }
+            }
+          ]
+        },
+        "input": {
+          "cart": {
+            "items": [
+              {
+                "sku": "BK-1023",
+                "price": 89.9,
+                "qty": 1,
+                "discount": 10
+              },
+              {
+                "sku": "EL-2201",
+                "price": 39.5,
+                "qty": 3,
+                "discount": 0
+              },
+              {
+                "sku": "HM-0310",
+                "price": 24,
+                "qty": 2,
+                "discount": 4
+              }
+            ],
+            "shipping": {
+              "fee": 18.9,
+              "insurance": 2.5
+            },
+            "payment": {
+              "total": 300,
+              "installments": 4
+            }
+          }
+        },
+        "expected": {
+          "lines": [
+            {
+              "sku": "BK-1023",
+              "netPrice": 79.9,
+              "total": 89.9
+            },
+            {
+              "sku": "EL-2201",
+              "netPrice": 39.5,
+              "total": 118.5
+            },
+            {
+              "sku": "HM-0310",
+              "netPrice": 20,
+              "total": 48
+            }
+          ],
+          "shipping": 21.4,
+          "installmentValue": 75
+        }
+      },
+      {
+        "title": "Operand order and big numbers",
+        "description": "LHS_ puts the operand first; results stay exact past the size of an Int.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.products[*].sku",
+              "target": "$.stock[*].sku"
+            },
+            {
+              "source": "$.products[*].reserved",
+              "target": "$.stock[*].available",
+              "additionalTransform": {
+                "operator": "LHS_SUB",
+                "constantSourceValue": 100
+              }
+            },
+            {
+              "source": "$.batch.boxes",
+              "target": "$.batch.unitsPerBox",
+              "additionalTransform": {
+                "operator": "LHS_DIV",
+                "constantSourceValue": 200
+              }
+            },
+            {
+              "source": "$.analytics.pageViews",
+              "target": "$.analytics.totalHits",
+              "additionalTransform": {
+                "operator": "ADD",
+                "sourcePath": "$.analytics.apiCalls"
+              }
+            }
+          ]
+        },
+        "input": {
+          "products": [
+            {
+              "sku": "BK-1023",
+              "reserved": 30
+            },
+            {
+              "sku": "EL-2201",
+              "reserved": 72
+            },
+            {
+              "sku": "HM-0310",
+              "reserved": 5
+            }
+          ],
+          "batch": {
+            "boxes": 8
+          },
+          "analytics": {
+            "pageViews": 2000000000,
+            "apiCalls": 2147483000
+          }
+        },
+        "expected": {
+          "stock": [
+            {
+              "sku": "BK-1023",
+              "available": 70
+            },
+            {
+              "sku": "EL-2201",
+              "available": 28
+            },
+            {
+              "sku": "HM-0310",
+              "available": 95
+            }
+          ],
+          "batch": {
+            "unitsPerBox": 25
+          },
+          "analytics": {
+            "totalHits": 4147483000
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "Boolean",
+    "examples": [
+      {
+        "title": "AND, OR, XOR",
+        "description": "Combine two flags of each order: done when paid and shipped, started when either, needs attention when only one is set.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.orders[*].id",
+              "target": "$.status[*].order"
+            },
+            {
+              "source": "$.orders[*].paid",
+              "target": "$.status[*].done",
+              "additionalTransform": {
+                "operator": "AND",
+                "sourcePath": "$.orders[*].shipped"
+              }
+            },
+            {
+              "source": "$.orders[*].paid",
+              "target": "$.status[*].started",
+              "additionalTransform": {
+                "operator": "OR",
+                "sourcePath": "$.orders[*].shipped"
+              }
+            },
+            {
+              "source": "$.orders[*].paid",
+              "target": "$.status[*].needsAttention",
+              "additionalTransform": {
+                "operator": "XOR",
+                "sourcePath": "$.orders[*].shipped"
+              }
+            }
+          ]
+        },
+        "input": {
+          "orders": [
+            {
+              "id": "ORD-2026-0042",
+              "paid": true,
+              "shipped": true
+            },
+            {
+              "id": "ORD-2026-0043",
+              "paid": true,
+              "shipped": false
+            },
+            {
+              "id": "ORD-2026-0044",
+              "paid": false,
+              "shipped": false
+            },
+            {
+              "id": "ORD-2026-0045",
+              "paid": false,
+              "shipped": true
+            }
+          ]
+        },
+        "expected": {
+          "status": [
+            {
+              "order": "ORD-2026-0042",
+              "done": true,
+              "started": true,
+              "needsAttention": false
+            },
+            {
+              "order": "ORD-2026-0043",
+              "done": false,
+              "started": true,
+              "needsAttention": true
+            },
+            {
+              "order": "ORD-2026-0044",
+              "done": false,
+              "started": false,
+              "needsAttention": false
+            },
+            {
+              "order": "ORD-2026-0045",
+              "done": false,
+              "started": true,
+              "needsAttention": true
+            }
+          ]
+        }
+      },
+      {
+        "title": "Negate a list of flags",
+        "description": "NOT takes no operand; with wildcards or on a filtered list it applies to each element.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.store.open",
+              "target": "$.store.closed",
+              "additionalTransform": {
+                "operator": "NOT"
+              }
+            },
+            {
+              "source": "$.products[*].sku",
+              "target": "$.catalog[*].sku"
+            },
+            {
+              "source": "$.products[*].inStock",
+              "target": "$.catalog[*].soldOut",
+              "additionalTransform": {
+                "operator": "NOT"
+              }
+            },
+            {
+              "source": "$.products[?(@.category == 'electronics')].inStock",
+              "target": "$.electronicsSoldOut",
+              "additionalTransform": {
+                "operator": "NOT"
+              }
+            }
+          ]
+        },
+        "input": {
+          "store": {
+            "open": true
+          },
+          "products": [
+            {
+              "sku": "BK-1023",
+              "inStock": true,
+              "category": "books"
+            },
+            {
+              "sku": "EL-2201",
+              "inStock": false,
+              "category": "electronics"
+            },
+            {
+              "sku": "HM-0310",
+              "inStock": true,
+              "category": "home"
+            },
+            {
+              "sku": "EL-3300",
+              "inStock": false,
+              "category": "electronics"
+            }
+          ]
+        },
+        "expected": {
+          "store": {
+            "closed": false
+          },
+          "catalog": [
+            {
+              "sku": "BK-1023",
+              "soldOut": false
+            },
+            {
+              "sku": "EL-2201",
+              "soldOut": true
+            },
+            {
+              "sku": "HM-0310",
+              "soldOut": false
+            },
+            {
+              "sku": "EL-3300",
+              "soldOut": true
+            }
+          ],
+          "electronicsSoldOut": [
+            true,
+            true
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Dates",
+    "examples": [
+      {
+        "title": "ISO-8601 to epoch milliseconds",
+        "description": "TO_EPOCHMILLIS reads an ISO-8601 instant, with or without fractions of a second.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.order.createdAt",
+              "target": "$.order.createdAtMillis",
+              "additionalTransform": {
+                "operator": "TO_EPOCHMILLIS"
+              }
+            },
+            {
+              "source": "$.tracking[*].event",
+              "target": "$.timeline[*].event"
+            },
+            {
+              "source": "$.tracking[*].at",
+              "target": "$.timeline[*].millis",
+              "additionalTransform": {
+                "operator": "TO_EPOCHMILLIS"
+              }
+            }
+          ]
+        },
+        "input": {
+          "order": {
+            "id": "ORD-2026-0042",
+            "createdAt": "2026-03-14T09:12:45Z"
+          },
+          "tracking": [
+            {
+              "event": "picked",
+              "at": "2026-03-14T15:00:00Z"
+            },
+            {
+              "event": "shipped",
+              "at": "2026-03-15T08:30:12.500Z"
+            },
+            {
+              "event": "delivered",
+              "at": "2026-03-17T11:05:00Z"
+            }
+          ]
+        },
+        "expected": {
+          "order": {
+            "createdAtMillis": 1773479565000
+          },
+          "timeline": [
+            {
+              "event": "picked",
+              "millis": 1773500400000
+            },
+            {
+              "event": "shipped",
+              "millis": 1773563412500
+            },
+            {
+              "event": "delivered",
+              "millis": 1773745500000
+            }
+          ]
+        }
+      },
+      {
+        "title": "Epoch milliseconds to ISO-8601",
+        "description": "TO_ISO8601 writes a UTC instant, for each element of a list too.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.logs[*].level",
+              "target": "$.entries[*].level"
+            },
+            {
+              "source": "$.logs[*].message",
+              "target": "$.entries[*].message"
+            },
+            {
+              "source": "$.logs[*].ts",
+              "target": "$.entries[*].timestamp",
+              "additionalTransform": {
+                "operator": "TO_ISO8601"
+              }
+            }
+          ]
+        },
+        "input": {
+          "logs": [
+            {
+              "level": "INFO",
+              "message": "Order received",
+              "ts": 1773479565000
+            },
+            {
+              "level": "WARN",
+              "message": "Payment retry",
+              "ts": 1773479625250
+            },
+            {
+              "level": "INFO",
+              "message": "Payment approved",
+              "ts": 1773479700000
+            },
+            {
+              "level": "DEBUG",
+              "message": "Clock reset",
+              "ts": 0
+            }
+          ]
+        },
+        "expected": {
+          "entries": [
+            {
+              "level": "INFO",
+              "message": "Order received",
+              "timestamp": "2026-03-14T09:12:45Z"
+            },
+            {
+              "level": "WARN",
+              "message": "Payment retry",
+              "timestamp": "2026-03-14T09:13:45.250Z"
+            },
+            {
+              "level": "INFO",
+              "message": "Payment approved",
+              "timestamp": "2026-03-14T09:15:00Z"
+            },
+            {
+              "level": "DEBUG",
+              "message": "Clock reset",
+              "timestamp": "1970-01-01T00:00:00Z"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "Errors",
+    "examples": [
+      {
+        "title": "Invalid spec",
+        "description": "Every problem is reported at once, before anything runs: an unknown operator, a target with nothing to write, a target with more wildcards than its source and a missing lookup table.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.orders[*].id",
+              "target": "$.invoices[*].number"
+            },
+            {
+              "source": "$.orders[*].items[*].price",
+              "target": "$.invoices[*].lines[*].total",
+              "additionalTransform": {
+                "operator": "MULTIPLY",
+                "sourcePath": "$.orders[*].items[*].qty"
+              }
+            },
+            {
+              "target": "$.invoices[*].currency"
+            },
+            {
+              "source": "$.orders[*].items[*].sku",
+              "target": "$.shipments[*].packages[*].items[*].sku"
+            },
+            {
+              "source": "$.orders[*].customer",
+              "target": "$.invoices[*].billTo",
+              "lookupTable": "customers"
+            }
+          ]
+        },
+        "input": {
+          "orders": [
+            {
+              "id": "ORD-2026-0042",
+              "customer": "Ana Silva",
+              "items": [
+                {
+                  "sku": "BK-1023",
+                  "qty": 1,
+                  "price": 89.9
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 3,
+                  "price": 39.5
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0043",
+              "customer": "Bruno Costa",
+              "items": [
+                {
+                  "sku": "HM-0310",
+                  "qty": 2,
+                  "price": 24
+                }
+              ]
+            },
+            {
+              "id": "ORD-2026-0044",
+              "customer": "Carla Mendes",
+              "items": [
+                {
+                  "sku": "BK-0877",
+                  "qty": 1,
+                  "price": 54.0
+                },
+                {
+                  "sku": "EL-2201",
+                  "qty": 1,
+                  "price": 39.5
+                },
+                {
+                  "sku": "HM-0412",
+                  "qty": 4,
+                  "price": 12.75
+                }
+              ]
+            }
+          ]
+        },
+        "expectedErrors": [
+          "UNKNOWN_OPERATOR",
+          "MISSING_SOURCE",
+          "TARGET_HAS_MORE_WILDCARDS",
+          "UNKNOWN_LOOKUP_TABLE"
+        ]
+      },
+      {
+        "title": "Valid spec, bad input",
+        "description": "The spec is fine, but one item has its price as text (\"24,00\") where a number is needed.",
+        "spec": {
+          "pathMappings": [
+            {
+              "source": "$.items[*].sku",
+              "target": "$.lines[*].sku"
+            },
+            {
+              "source": "$.items[*].price",
+              "target": "$.lines[*].total",
+              "additionalTransform": {
+                "operator": "MUL",
+                "sourcePath": "$.items[*].qty"
+              }
+            }
+          ]
+        },
+        "input": {
+          "items": [
+            {
+              "sku": "BK-1023",
+              "price": 89.9,
+              "qty": 1
+            },
+            {
+              "sku": "EL-2201",
+              "price": 39.5,
+              "qty": 3
+            },
+            {
+              "sku": "HM-0310",
+              "price": "24,00",
+              "qty": 2
+            }
+          ]
+        },
+        "expectedErrors": [
+          "WRONG_VALUE_TYPE"
+        ]
+      }
+    ]
+  }
+]

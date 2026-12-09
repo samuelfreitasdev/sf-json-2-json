@@ -1,0 +1,12 @@
+# Keep the build context to the sources: build outputs and downloads are made again in the image.
+# .git stays in: sf-app's git-properties plugin reads it for /actuator/info.
+**/build
+**/.gradle
+**/.kotlin
+**/node_modules
+sf-webcli/dist
+.idea
+.run
+*.iml
+.claude
+commit-history

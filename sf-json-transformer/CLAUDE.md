@@ -4,24 +4,40 @@ The JSONPath transformation engine. Root conventions in [`../CLAUDE.md`](../CLAU
 
 ## Internals
 
-Package root: `br.com.sf.json2json.transformer.api`
+Public package `br.com.sf.json2json.transformer`: only the public API lives there —
+`JsonTransformer` (and its `Builder`), `CompiledSpec`, `DefaultJsonPathConfiguration`,
+`NullValuePolicy`, the extension types `Operator`, `ValueType` and `SpecRule`, and the errors
+(`ErrorCode`, `ValidationError`, `Json2JsonException` and its two subclasses). Everything else is
+under `…transformer.internal` and is `internal`; new classes there are `internal` too (see the API
+dump in `api/`).
 
-- `JsonEntityTransformer` – public facade (`Map` in → `Map` out), implements `EntityTransformerApi`.
-- `JsonPathTransformationProvider` – orchestrates: parse/validate spec → iterate `pathMappings`.
-- `components/services/` – `SpecificationParser` (parse + validate), `SourceValueExtractor`,
-  `TransformationExecutor` (applies one `PathMapping`), `LookupService`, `PathManipulationService`.
-- `components/transformation/` – operations created via `OperationFactory`.
-  `components/transformation/service/TransformationExecutor` is a *different* class from
-  `components/services/TransformationExecutor` (operation-level vs mapping-level).
-- `components/validation/` – spec validation rules (`spec/*Validator`), operator/scalar checks.
-- `utils/JsonPathUtils.deeplySet` – writes a value at a definite path, creating missing
-  parents/arrays.
+- `JsonTransformer` – entry point: builds the internal services from its `Builder` options,
+  validates a spec with `builtInRules` plus the builder's rules, and returns a `CompiledSpec`;
+  also the `EntityTransformerApi` port.
+- `CompiledSpec` – a valid spec: its `CompiledMapping`s (kind decided once, list fills last) and
+  the input handling (text parsed, `Map`/`List` copied so the output never aliases the input).
+  Rules about the spec belong in the validation, not in the per-element code that runs it.
+- `internal/run/` – running a compiled spec: `SpecRunner` (all mappings into one output
+  document), `CompiledMapping`, `TransformationExecutor` (applies one `PathMapping`),
+  `SourceValueExtractor`, `LookupService`, `SourcePathTracer`.
+- `internal/path/` – path handling: `PathManipulationService` (wildcard expansion),
+  `JsonPathUtils.deeplySet` (writes a value at a definite path, creating missing
+  parents/arrays), `JsonPathWildcardUtil`, `JsonPathUtil`.
+- `internal/operator/` – `OperatorRegistry`, which holds the built-in operators plus the
+  builder's (names must be unique), and `Arithmetic` (exact number arithmetic). The type check
+  and its error live in `Operator.apply`; `LHS_` operators are their `RHS_` twin `swapped()`.
+- `internal/validation/` – the built-in spec rules (`*Validator`, listed in `MappingRule.kt`'s
+  `builtInRules`) and the scalar check.
+- Tracing (`CompiledSpec.trace`): `TransformationExecutor` records a `TracedWrite` at each write
+  it makes, with the input paths from `SourcePathTracer` (`AS_PATH_LIST`, or the paths inside a
+  function). A new write point must record too, or the debugger stops highlighting it;
+  `SpecScenarioTest` runs every scenario with and without tracing.
 - Error messages live in `src/main/resources/jsonpath_transformer_resource_bundle.properties`;
   every message key used in code must exist there, or the error surfaces as a
   `MissingResourceException` instead of the intended one.
 
-Supported operators are the `SourceTransform.AllowedOperation` enum in `sf-core`. To add one,
-follow the `create-operation` skill (`.claude/skills/create-operation/`).
+Supported operators are the entries of `OperatorRegistry.builtIn`; the spec names them as text.
+To add one, follow the `create-operation` skill (`.claude/skills/create-operation/`).
 
 ## Wildcards
 
@@ -33,15 +49,25 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
 - Single-wildcard sources (`$.a[*].n` → `$.r[*].n`) are expanded the same way, so an element
   without the field leaves a gap instead of shifting the next ones. Sources that cannot be aligned
   (deep scan `..`, filters) are written as a whole list by `TransformationExecutor.setArrayValues`.
+- A constant with `[*]` in its target (no source) runs after every other mapping, in spec order:
+  `TransformationExecutor.fillList` writes it at each element that
+  `PathManipulationService.elementPaths` finds in the output.
+- `deeplySet` only takes definite paths and throws `TARGET_NOT_DEFINITE` otherwise. Don't use
+  `assert` for such checks: Gradle runs tests with assertions on and production runs without
+  them, so the tests would not see what production does.
 - `deeplySet` fills array gaps with `null` in a list of values and with `{}` in a list of objects.
 
 ## JsonPath gotchas
 
 - Build `Configuration` via `DefaultJsonPathConfiguration.configurationDefault()` (or with a
-  Kotlin-module-aware `ObjectMapper`): a plain `JacksonMappingProvider()` cannot deserialize the
+  Kotlin-module-aware `ObjectMapper`): a plain `Jackson3MappingProvider()` cannot deserialize the
   Kotlin data classes of the spec model.
-- Functions on a path with `[*]` apply **per element** (`$.a[*].n.sum()` fails with "empty
-  array"). Aggregate with the function at the root instead: `$.sum($.a[*].n)`.
+- Functions on a path with `[*]` apply **per element**, so `$.a[*].n.sum()` has nothing to sum and
+  the mapping is skipped. Aggregate with the function at the root instead: `$.sum($.a[*].n)`.
+- Functions still throw with `SUPPRESS_EXCEPTIONS`: an aggregation with no number to work on
+  throws `JsonPathException` ("empty array"), `first()`/`last()` of an empty list throws
+  `IndexOutOfBoundsException`. `SourceValueExtractor.read` turns both into "nothing to read" and
+  any other JsonPath error into a `TransformationException`; keep reads of source paths there.
 - With `Option.SUPPRESS_EXCEPTIONS`, a missing path and an explicit `null` both read as `null`.
   Telling them apart needs a second read with a strict `Configuration` (no options); that is what
   `SourceValueResult.isExplicitNull` and `NullValuePolicy` rely on.
@@ -52,6 +78,11 @@ follow the `create-operation` skill (`.claude/skills/create-operation/`).
 
 - Deep-nesting tests live in `src/test/kotlin/.../transformer/deep/`, one class per behaviour
   area, with shared helpers in `deep/support/` (`DeepBankFixture`, `DeepTransformationTest`).
+- Wildcard and list handling must work at any depth: keep path logic level-agnostic (segments
+  and `AS_PATH_LIST`, never one branch per level). `depth/` checks it with kotest-property
+  (`AnyDepthPropertyTest`: random trees up to 10 levels, mixing `[*]` and fixed indexes, against
+  the plain Kotlin oracles in `depth/support/NestedLists`) and a sweep of full trees 1 to 10
+  levels deep (`DepthSweepTest`). A failing property prints its seed and the shrunk case.
 - `src/test/resources/transforms/data/deep_bank.json` is **generated**: don't edit it by hand.
   Change `scripts/generate_deep_bank.py` (fixed seed, pinned edge cases documented in the script)
   and run `python3 scripts/generate_deep_bank.py` from this module.

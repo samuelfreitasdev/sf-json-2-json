@@ -1,0 +1,10 @@
+sf-json2json
+Copyright 2026 Samuel Freitas
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The web client (sf-webcli) includes components from shadcn/ui (Copyright (c) 2023 shadcn),
+used under the MIT license: see sf-webcli/src/components/ui/LICENSE.
+
+The web client bundles the Inter and JetBrains Mono fonts (through the @fontsource-variable
+packages), licensed under the SIL Open Font License 1.1, which ships with each package.

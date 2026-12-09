@@ -1,0 +1,160 @@
+package br.com.sf.json2json.controller
+
+import br.com.sf.json2json.support.ApiTest
+import org.junit.jupiter.api.Test
+import org.springframework.http.MediaType
+
+class TransformationControllerTest : ApiTest() {
+
+    private val renameSpec = """{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }"""
+
+    @Test
+    fun `transforms an input with a specification sent in the request`() {
+        transform("""{ "specification": $renameSpec, "input": { "a": 1 } }""")
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .json("""{ "b": 1 }""", true)
+    }
+
+    @Test
+    fun `transforms an input whose root is an array`() {
+        val spec = """{ "pathMappings": [ { "source": "$[*].n", "target": "$.r[*].n" } ] }"""
+
+        transform("""{ "specification": $spec, "input": [ { "n": 1 }, { "n": 2 } ] }""")
+            .expectBody()
+            .json("""{ "r": [ { "n": 1 }, { "n": 2 } ] }""", true)
+    }
+
+    @Test
+    fun `transforms with the active version of a saved specification`() {
+        val spec = """{ "pathMappings": [ { "source": "$.a", "target": "$.c" } ] }"""
+        save("rename", renameSpec)
+        client
+            .post()
+            .uri("/api/specification/rename/update")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue("""{ "name": "rename", "specification": $spec }""")
+            .exchange()
+            .expectStatus()
+            .isNoContent
+
+        client
+            .post()
+            .uri("/api/specification/rename/transform")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue("""{ "a": 1 }""")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .json("""{ "c": 1 }""", true)
+    }
+
+    @Test
+    fun `answers not found when the saved specification does not exist`() {
+        client
+            .post()
+            .uri("/api/specification/missing/transform")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue("""{ "a": 1 }""")
+            .exchange()
+            .expectStatus()
+            .isNotFound
+    }
+
+    @Test
+    fun `explains an invalid specification as a bad request`() {
+        val spec =
+            """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
+                 "additionalTransform": { "operator": "FOO", "constantSourceValue": 1 } } ] }"""
+
+        transform("""{ "specification": $spec, "input": { "a": 1 } }""")
+            .expectStatus()
+            .isBadRequest
+            .expectBody()
+            .jsonPath("$.title")
+            .isEqualTo("Invalid specification")
+            .jsonPath("$.detail")
+            .isNotEmpty
+            .jsonPath("$.errors[0].code")
+            .isEqualTo("UNKNOWN_OPERATOR")
+            .jsonPath("$.errors[0].description")
+            .isEqualTo("Operator 'FOO' is not a recognized operator.")
+    }
+
+    @Test
+    fun `explains a mapping that fails on the input as a bad request`() {
+        val spec =
+            """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
+                 "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 0 } } ] }"""
+
+        transform("""{ "specification": $spec, "input": { "a": 1 } }""")
+            .expectStatus()
+            .isBadRequest
+            .expectBody()
+            .jsonPath("$.title")
+            .isEqualTo("Transformation failed")
+            .jsonPath("$.code")
+            .isEqualTo("OPERATION_FAILED")
+    }
+
+    @Test
+    fun `skips an aggregation over nothing instead of failing the request`() {
+        val spec =
+            """{ "pathMappings": [ { "source": "$.id", "target": "$.id" },
+                 { "source": "$.sum($.items[*].price)", "target": "$.total" } ] }"""
+
+        transform("""{ "specification": $spec, "input": { "id": 7, "items": [] } }""")
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .json("""{ "id": 7 }""", true)
+    }
+
+    @Test
+    fun `traces the input paths each mapping read and the output paths it wrote`() {
+        val spec =
+            """{ "pathMappings": [ { "source": "$.items[*].sku", "target": "$.lines[*].sku" },
+                 { "source": "$.missing", "target": "$.gone" } ] }"""
+
+        client
+            .post()
+            .uri("/api/transform/trace")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue("""{ "specification": $spec, "input": { "items": [ { "sku": "A" } ] } }""")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .json(
+                """{
+                  "output": { "lines": [ { "sku": "A" } ] },
+                  "trace": [
+                    { "index": 0, "writes": [ { "sources": [ "$['items'][0]['sku']" ],
+                        "target": "$['lines'][0]['sku']", "operands": [] } ] },
+                    { "index": 1, "writes": [] }
+                  ]
+                }""",
+                true,
+            )
+    }
+
+    private fun transform(body: String) =
+        client
+            .post()
+            .uri("/api/transform")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue(body)
+            .exchange()
+
+    private fun save(name: String, spec: String) =
+        client
+            .post()
+            .uri("/api/specification")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue("""{ "name": "$name", "specification": $spec }""")
+            .exchange()
+            .expectStatus()
+            .isCreated
+}

@@ -2,8 +2,8 @@ package br.com.sf.json2json.transformer.deep.paths
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
-import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
-import br.com.sf.json2json.transformer.api.NullValuePolicy
+import br.com.sf.json2json.transformer.JsonTransformer
+import br.com.sf.json2json.transformer.NullValuePolicy
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.find
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -65,7 +65,7 @@ class ObjectPathTest : DeepTransformationTest() {
 
     @Test
     fun `omits the field when the null policy is OMIT and the source holds null`() {
-        val omitting = JsonPathTransformationProvider(nullValuePolicy = NullValuePolicy.OMIT)
+        val omitting = JsonTransformer.builder().nullValuePolicy(NullValuePolicy.OMIT).build()
 
         val output =
             transform(
@@ -84,7 +84,7 @@ class ObjectPathTest : DeepTransformationTest() {
                 PathMapping(
                     target = "$.out.a.b.c.d",
                     additionalTransform = SourceTransform(constantSourceValue = "const"),
-                )
+                ),
             )
 
         assertEquals("const", result.find("$.out.a.b.c.d"))

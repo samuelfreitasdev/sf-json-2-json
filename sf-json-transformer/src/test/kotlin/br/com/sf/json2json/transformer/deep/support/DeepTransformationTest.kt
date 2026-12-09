@@ -4,10 +4,10 @@ import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.SourceTransform
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
-import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
+import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
+import br.com.sf.json2json.transformer.JsonTransformer
+import br.com.sf.json2json.transformer.SpecValidationException
+import br.com.sf.json2json.transformer.TransformationException
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -19,7 +19,7 @@ abstract class DeepTransformationTest {
 
     protected val configuration: Configuration = DeepBankFixture.configuration
     protected val mapper = DefaultJsonPathConfiguration.objectMapperDefault()
-    protected val provider = JsonPathTransformationProvider()
+    protected val transformer = JsonTransformer()
 
     /** The fixture as text, for transformations. */
     protected val deepBank: String = DeepBankFixture.json
@@ -31,12 +31,11 @@ abstract class DeepTransformationTest {
         vararg mappings: PathMapping,
         lookupTables: List<LookupTable> = emptyList(),
         input: String = deepBank,
-        transformer: JsonPathTransformationProvider = provider,
+        transformer: JsonTransformer = this.transformer,
     ): DocumentContext {
         val specJson =
             mapper.writeValueAsString(TransformationModel(lookupTables, mappings.toList()))
-        val spec = transformer.spec(specJson, configuration)
-        return JsonPath.parse(transformer.transform(input, spec, configuration), configuration)
+        return JsonPath.parse(transformer.compile(specJson).transform(input), configuration)
     }
 
     protected fun op(operator: String, constant: Any? = null, sourcePath: String? = null) =
@@ -50,7 +49,7 @@ abstract class DeepTransformationTest {
     protected fun assertRejected(block: () -> Unit) {
         val ex = assertThrows<Exception> { block() }
         assertTrue(
-            ex is TransformationSpecValidationException || ex is TransformationException,
+            ex is SpecValidationException || ex is TransformationException,
             "expected a validation/transformation error but got ${ex::class.qualifiedName}: ${ex.message}",
         )
     }
@@ -66,13 +65,12 @@ abstract class DeepTransformationTest {
     ) {
         val matches = source.concretePaths(sourcePath)
         assertTrue(matches.isNotEmpty(), "no matches for $sourcePath")
-        val mismatches =
-            matches.mapNotNull { path ->
-                val targetPath = target(indexesOf(path))
-                val expected = source.read<Any?>(path)
-                val actual = result.find(targetPath)
-                if (expected == actual) null else "$targetPath: expected $expected, got $actual"
-            }
+        val mismatches = matches.mapNotNull { path ->
+            val targetPath = target(indexesOf(path))
+            val expected = source.read<Any?>(path)
+            val actual = result.find(targetPath)
+            if (expected == actual) null else "$targetPath: expected $expected, got $actual"
+        }
         assertTrue(
             mismatches.isEmpty(),
             "${mismatches.size}/${matches.size} mismatches:\n" +

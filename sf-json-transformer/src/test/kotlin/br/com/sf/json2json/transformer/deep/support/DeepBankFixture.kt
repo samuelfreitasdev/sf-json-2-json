@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.support
 
-import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
+import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath

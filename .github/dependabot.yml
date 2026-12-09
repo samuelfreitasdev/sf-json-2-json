@@ -1,0 +1,41 @@
+# Weekly dependency updates, opened against develop (git flow). Commit messages and PR titles
+# start with `build(deps):` so they pass the Conventional Commits check; the PR rules workflow
+# lets `dependabot/*` branches into develop.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      gradle-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Spring Boot manages Flyway; a new Flyway major comes with a Spring Boot update.
+      - dependency-name: "org.flywaydb*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /sf-webcli
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope

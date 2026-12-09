@@ -2,10 +2,6 @@ package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.TransformationModel
-import br.com.sf.json2json.transformer.api.DefaultJsonPathConfiguration
-import br.com.sf.json2json.transformer.api.JsonEntityTransformer
-import br.com.sf.json2json.transformer.api.JsonPathTransformationProvider
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationSpecValidationException
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -17,11 +13,10 @@ import org.junit.jupiter.api.assertThrows
 class TransformationsTest {
 
     private val configuration: Configuration = DefaultJsonPathConfiguration.configurationDefault()
-    private val provider = JsonPathTransformationProvider()
+    private val transformer = JsonTransformer()
 
     private fun transform(specPath: String, source: String): DocumentContext {
-        val spec = provider.spec(loadResource(specPath), configuration)
-        val transformed = provider.transform(source, spec, configuration)
+        val transformed = transformer.compile(loadResource(specPath)).transform(source)
         return JsonPath.parse(transformed, configuration)
     }
 
@@ -109,8 +104,8 @@ class TransformationsTest {
 
     @Test
     fun `spec without target is rejected`() {
-        assertThrows<TransformationSpecValidationException> {
-            provider.spec("""{ "pathMappings": [ { "source": "$.a" } ] }""", configuration)
+        assertThrows<SpecValidationException> {
+            transformer.compile("""{ "pathMappings": [ { "source": "$.a" } ] }""")
         }
     }
 
@@ -123,12 +118,11 @@ class TransformationsTest {
                 "additionalTransform": { "operator": "FOO", "constantSourceValue": 1 }
             } ] }
             """
-        assertThrows<TransformationSpecValidationException> { provider.spec(spec, configuration) }
+        assertThrows<SpecValidationException> { transformer.compile(spec) }
     }
 
     @Test
     fun `entity transformer facade transforms maps using a model`() {
-        val transformer = JsonEntityTransformer()
         val model = TransformationModel(pathMappings = listOf(PathMapping("$.a.b", "$.x.y")))
 
         val output = transformer.transform(mapOf("a" to mapOf("b" to 1)), model)

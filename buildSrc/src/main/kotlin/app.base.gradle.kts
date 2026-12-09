@@ -10,29 +10,31 @@ repositories {
     mavenCentral()
 }
 
+// Only what every module needs: the Kotlin plugin adds the stdlib. Coroutines, logging and
+// reflection are declared by the modules that use them, so the published library does not pull
+// them (or Reactor) into its users' builds.
 dependencies {
-    implementation(libs.bundles.kotlin)
-    implementation(libs.bundles.kotlin.coroutines)
-
-    testImplementation(libs.kotlin.coroutines.test)
     testImplementation(libs.bundles.junit)
+}
+
+// Bytecode and JDK API for Java 21, whatever JDK runs the build: the published library must keep
+// working on 21 even when it is built (or tested, as CI does) on a newer JDK.
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        freeCompilerArgs.add("-Xjdk-release=21")
+    }
 }
 
 tasks {
 
     withType<Test> {
         useJUnitPlatform()
-    }
-
-    register<Jar>("sourcesJar") {
-        archiveClassifier.set("sources")
-        archiveExtension.set("jar")
-        from(sourceSets["main"].allSource)
-    }
-
-    register<Jar>("javadocJar") {
-        archiveClassifier.set("javadoc")
-        archiveExtension.set("jar")
     }
 }
 

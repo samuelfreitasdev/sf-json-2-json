@@ -6,29 +6,27 @@ plugins {
     alias(libs.plugins.spring.dependency)
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.git.properties)
-//    alias(libs.plugins.jib)
-//    alias(libs.plugins.graalvm)
 }
 
 dependencies {
 
-    implementation(project(":sf-core"))
+    implementation(project(":sf-domain"))
     implementation(project(":sf-repository"))
+    implementation(project(":sf-json-transformer"))
 
-    implementation(libs.kotlin.coroutines.reactive)
-    implementation(libs.kotlin.coroutines.reactor)
+    implementation(libs.bundles.kotlin.coroutines)
+    implementation(libs.kotlin.reflect)
     implementation(libs.bundles.spring)
     implementation(libs.bundles.spring.data)
     implementation(libs.springdoc.openapi)
 
-    implementation(platform(libs.jackson.bom))
+    // Versions come from Spring Boot's dependency management, like every other app library.
     implementation(libs.bundles.jackson)
 
     annotationProcessor(libs.spring.annotations)
     developmentOnly(libs.spring.compose)
     developmentOnly(libs.spring.devtools)
 
-    runtimeOnly(libs.slf4j)
     runtimeOnly(libs.pg.r2dbc)
     runtimeOnly(libs.pg.jdbc)
 
@@ -42,9 +40,9 @@ dependencies {
 
 tasks {
     processResources {
-//		val webCli = ":sf-webcli"
-//		dependsOn("$webCli:build")
-        dependsOn(":build")
+        dependsOn(":build", ":sf-webcli:bundle")
+        // The web client is served by Spring from classpath:/static
+        from(rootProject.file("sf-webcli/dist")) { into("static") }
         doLast {
             val resourceDest = project.layout.buildDirectory.dir("resources/main").get()
 
@@ -60,20 +58,9 @@ tasks {
                 logger.quiet("Replacing properties resources")
             }
 
-//			val webCliOrigin = project(webCli).layout.buildDirectory.get()
-//			val webCliDest = "$resourceDest/public"
-//			copy {
-//				from(webCliOrigin)
-//				into(webCliDest)
-//			}
-//			logger.quiet("Cli Resources: move from $webCliOrigin to $webCliDest")
         }
     }
 }
-
-//graalvmNative {
-//    toolchainDetection.set(true)
-//}
 
 configure<GitPropertiesPluginExtension> {
     dotGitDirectory.set(file("${project.rootDir}/.git"))
@@ -82,32 +69,19 @@ configure<GitPropertiesPluginExtension> {
 }
 
 tasks {
-    bootRun {
-        jvmArgs(
-            "--sun-misc-unsafe-memory-access=allow",
-            "--enable-native-access=ALL-UNNAMED",
-            "-XX:+UnlockExperimentalVMOptions",
-            "-XX:+UnlockDiagnosticVMOptions",
-            "-XX:+UseZGC",
-            "-XX:MaxGCPauseMillis = 5",
-            "-XX:ZCollectionInterval = 0.5",
-            "-XX:+ZProactive",
-            "-XX:+AlwaysPreTouch",
-            "-XX:+UseNUMA",
-            "-XX:+UseFastUnorderedTimeStamps",
-            "-XX:+UseAES",
-            "-XX:+UseAESIntrinsics",
-            "-XX:+UseStringDeduplication",
-            "-XX:+OptimizeStringConcat",
-            "-XX:+UseDynamicNumberOfGCThreads",
-            "-XX:+UseNewCode",
-            "-XX:MaxInlineSize = 300",
-            "-XX:InitialCodeCacheSize = 256m",
-            "-XX:ReservedCodeCacheSize = 256m",
-            "-XX:ThreadStackSize = 512k",
-            "-XX:+UseFMA",
-            "-XX:+UseLoopPredicate",
-            "-XX:+UseVectorCmov",
+    test {
+        // WebClientExamplesTest runs the web client's examples on the engine
+        inputs.files(
+            rootProject.files(
+                "sf-webcli/src/components/pages/debuggerExamples.json",
+                "sf-webcli/src/components/pages/operationExamples.json",
+            )
         )
     }
+    bootRun {
+        // compose.yaml lives at the repository root
+        workingDir = rootDir
+        jvmArgs("-XX:+UseZGC")
+    }
 }
+

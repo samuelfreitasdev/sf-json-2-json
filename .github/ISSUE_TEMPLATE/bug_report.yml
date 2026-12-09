@@ -1,0 +1,44 @@
+name: Bug report
+description: A transformation, validation or build that does not behave as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Spec
+      description: The smallest spec that reproduces the problem.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: The input document (remove any personal or sensitive data).
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Actual and expected output
+      description: The output or error you got, and the output you expected.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: e.g. 0.1.0 or a1b2c3d
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: e.g. JDK 21 (Temurin), macOS 15

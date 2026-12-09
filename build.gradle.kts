@@ -1,16 +1,14 @@
-import net.researchgate.release.ReleaseExtension
-
 plugins {
     base
     id("idea")
     id("com.diffplug.spotless")
     id("net.saliman.properties")
-    alias(libs.plugins.release)
 }
 
 allprojects {
-    group = "com.sf"
-    description = "Json to Json transformation library using Kotlin + Spring Boot"
+    // A subgroup of the Maven Central namespace br.com.samuelfreitas (verified through the domain
+    // samuelfreitas.com.br); packages stay br.com.sf.json2json.
+    group = "br.com.samuelfreitas.json2json"
 }
 
 repositories {
@@ -20,16 +18,15 @@ repositories {
 
 spotless {
     format("misc") {
-        target("**/.gitignore", "README.md")
+        target("**/.gitignore")
+        targetExclude("**/node_modules/**", "**/.gradle/**", "**/build/**", "**/dist/**")
         leadingSpacesToTabs()
         trimTrailingWhitespace()
         endWithNewline()
     }
-}
-
-configure<ReleaseExtension> {
-    tagTemplate.set("v$version")
-    with(git) {
-        requireBranch.set("master")
+    format("markdown") {
+        target("*.md")
+        trimTrailingWhitespace()
+        endWithNewline()
     }
 }

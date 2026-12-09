@@ -5,40 +5,45 @@ import { SpecEditorPage } from './components/pages/SpecEditorPage';
 import { SpecTesterPage } from './components/pages/SpecTesterPage';
 import { WikiPage } from './components/pages/WikiPage';
 import { PageType } from './lib/types';
+import { DebuggerExample } from './components/pages/debuggerExamples';
 import { Toaster } from './components/ui/sonner';
+import { ThemeProvider } from 'next-themes';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>('list');
-  const [editingSpecId, setEditingSpecId] = useState<string | undefined>();
+  const [specName, setSpecName] = useState<string | undefined>();
+  const [example, setExample] = useState<DebuggerExample | undefined>();
 
   const handleNavigate = (page: PageType) => {
     setCurrentPage(page);
-    if (page !== 'editor') {
-      setEditingSpecId(undefined);
-    }
+    setSpecName(undefined);
+    setExample(undefined);
   };
 
-  const handleEditSpec = (specId: string) => {
-    setEditingSpecId(specId);
-    setCurrentPage('editor');
+  const tryExample = (example: DebuggerExample) => {
+    setSpecName(undefined);
+    setExample(example);
+    setCurrentPage('tester');
   };
 
-  const handleSpecSaved = () => {
-    // Optionally navigate back to list after saving
-    // setCurrentPage('list');
+  const open = (page: PageType) => (name: string) => {
+    setSpecName(name);
+    setCurrentPage(page);
   };
 
   return (
-    <>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <Layout currentPage={currentPage} onNavigate={handleNavigate}>
-        {currentPage === 'list' && <SpecsListPage onEditSpec={handleEditSpec} />}
-        {currentPage === 'editor' && (
-          <SpecEditorPage specId={editingSpecId} onSaved={handleSpecSaved} />
+        {currentPage === 'list' && (
+          <SpecsListPage onEditSpec={open('editor')} onDebugSpec={open('tester')} />
         )}
-        {currentPage === 'tester' && <SpecTesterPage />}
-        {currentPage === 'wiki' && <WikiPage />}
+        {currentPage === 'editor' && (
+          <SpecEditorPage specName={specName} onDebug={open('tester')} />
+        )}
+        {currentPage === 'tester' && <SpecTesterPage specName={specName} example={example} />}
+        {currentPage === 'wiki' && <WikiPage onTryExample={tryExample} />}
       </Layout>
-      <Toaster />
-    </>
+      <Toaster position="bottom-right" />
+    </ThemeProvider>
   );
 }

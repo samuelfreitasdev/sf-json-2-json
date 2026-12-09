@@ -13,16 +13,23 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":sf-core"))
+    implementation(project(":sf-domain"))
+    implementation(libs.bundles.kotlin.coroutines)
+    implementation(libs.kotlin.reflect)
 
     implementation(libs.bundles.spring)
     implementation(libs.bundles.flyway)
     implementation(libs.bundles.spring.data)
+    // The JSON column converters read the spec model's Kotlin data classes.
+    implementation(libs.jackson.kotlin)
 
     runtimeOnly(libs.pg.jdbc)
     runtimeOnly(libs.pg.r2dbc)
-    runtimeOnly(libs.slf4j)
     implementation(kotlin("stdlib"))
+
+    testImplementation(libs.bundles.spring.test)
+    testImplementation(platform(libs.testcontainers.bom))
+    testImplementation(libs.bundles.testcontainers)
 }
 
 tasks.flywayMigrate {

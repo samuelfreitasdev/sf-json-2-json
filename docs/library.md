@@ -1,0 +1,144 @@
+# Kotlin library
+
+`sf-json-transformer` is the transformation engine; it brings `sf-core` (the spec model), Jackson 3
+and Jayway JsonPath with it. Its public API (the entry points, the options, the extension types and
+the errors) is in package `br.com.sf.json2json.transformer`; everything under
+`…transformer.internal` is `internal`. It works from Kotlin and Java alike.
+
+## Installation
+
+The artifacts are ready for Maven Central; 1.0.0 is released on GitHub but not published there
+yet. Until it is, install them in your local Maven repository from the sources (JDK 21+); the
+default branch, `develop`, builds the next snapshot:
+
+```bash
+./gradlew :sf-json-transformer:publishToMavenLocal
+```
+
+```kotlin
+repositories { mavenLocal() }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:1.1.0-SNAPSHOT") }
+```
+
+## Usage
+
+`JsonTransformer` is the entry point. `compile` validates a spec once and returns a
+`CompiledSpec`, which transforms any number of inputs: a `Map` (a JSON object), a `List` (a JSON
+array) or JSON text. The input is never changed.
+
+```kotlin
+val transformer = JsonTransformer()
+val spec =
+    transformer.compile(
+        TransformationModel(
+            pathMappings = listOf(PathMapping(source = "$.order.id", target = "$.invoice.number"))
+        )
+    ) // throws SpecValidationException when invalid; compile(specJson) reads a spec as text
+
+spec.transform(mapOf("order" to mapOf("id" to "ORD-1"))) // {invoice={number=ORD-1}}
+spec.transform("""{ "order": { "id": "ORD-2" } }""")     // {invoice={number=ORD-2}}
+```
+
+`JsonTransformer` also implements the `EntityTransformerApi` port from `sf-core`
+(`transform(input, model)`, `trace`, `validate`), which compiles the spec on each call. Both
+classes are thread-safe.
+
+### From Java
+
+```java
+CompiledSpec spec = new JsonTransformer().compile(specJson);
+Map<String, Object> output = spec.transform(inputJson);
+
+JsonTransformer custom =
+        JsonTransformer.builder()
+                .nullValuePolicy(NullValuePolicy.OMIT)
+                .operator(Operator.unary("UPPER", ValueType.TEXT, v -> ((String) v).toUpperCase()))
+                .build();
+TransformationModel model =
+        new TransformationModel(List.of(), List.of(new PathMapping("$.order.id", "$.invoice.number")));
+```
+
+The model classes have constructors without their optional fields (`new PathMapping(source,
+target)`, `new SourceTransform("NOT")`), and Kotlin properties read as getters
+(`error.getErrors()`, `error.getCode()`).
+
+## Options
+
+```kotlin
+val transformer =
+    JsonTransformer.builder()
+        .nullValuePolicy(NullValuePolicy.OMIT)
+        .configuration(DefaultJsonPathConfiguration.configurationDefault())
+        .build()
+```
+
+| Option                   | Default                                                             |
+|--------------------------|---------------------------------------------------------------------|
+| `nullValuePolicy`        | `WRITE`: an explicit `null` in the input is written. `OMIT` skips it. |
+| `configuration`          | `DefaultJsonPathConfiguration.configurationDefault()`               |
+
+Build a custom JsonPath `Configuration` from a mapper with the Kotlin module registered (start
+from `DefaultJsonPathConfiguration.objectMapperDefault()`): a plain `Jackson3MappingProvider()`
+cannot read the spec model's data classes.
+
+## Tracing
+
+`trace` returns the output plus, for each mapping by its index in `pathMappings`, the input paths
+it read and the output paths it wrote:
+
+```kotlin
+val traced = spec.trace(input)
+traced.output // the same output as transform
+traced.trace  // [MappingTrace(index=5, writes=[TracedWrite(sources=[$['order']['items'][0]['price']],
+              //   target=$['invoice']['lines'][0]['total'], operands=[$['order']['items'][0]['qty']]), ...])]
+```
+
+Paths are normalized (`$['order']['items'][0]`). A mapping that matched nothing has no writes. The
+web UI's [Debugger](web-ui.md#debugger) uses the trace to highlight what a mapping touched.
+
+## Extending
+
+Add operators and validation rules through the builder; they apply to that transformer only.
+
+```kotlin
+val transformer =
+    JsonTransformer.builder()
+        .operator(Operator.unary("UPPER", ValueType.TEXT) { (it as String).uppercase() })
+        .operator(Operator.binary("MAX", ValueType.NUMBER) { a, b -> maxOf((a as Number).toDouble(), (b as Number).toDouble()) })
+        .rule { spec ->
+            if (spec.lookupTables.isEmpty()) emptyList()
+            else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookup tables are not allowed"))
+        }
+        .build()
+```
+
+- **Operators** (`Operator.unary` / `Operator.binary`) are named in a spec like the built-in
+  ones, and validated the same way: an unknown name, a missing operand or an operand on a unary
+  operator is a validation error. The source and the operand must have the `ValueType` the
+  operator declares (`NUMBER`, `WHOLE_NUMBER`, `TEXT`, `BOOLEAN`), or the mapping fails with
+  `WRONG_VALUE_TYPE`; reject other inputs with `require(...)`, which fails with
+  `OPERATION_FAILED` and your message. `swapped("NAME")` gives the same operation with source and
+  operand swapped, as `LHS_SUB` is to `RHS_SUB`. A name already taken makes `build()` throw
+  `IllegalArgumentException`.
+- **Rules** (`SpecRule`) check the whole `TransformationModel` on each `compile` and return its
+  problems, usually with the `RULE_FAILED` code and your own description. They run after the
+  built-in rules, and all errors are reported together.
+
+## Errors
+
+| Exception                               | When                                                                 |
+|-----------------------------------------|----------------------------------------------------------------------|
+| `SpecValidationException` | The spec is invalid (see [Validation](spec-reference.md#validation)). Thrown before anything runs; `errors` lists every problem as an `ErrorCode` and a description, and the message has one line per error. |
+| `TransformationException`               | The spec is valid but cannot be applied to this input, and `code` says why: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read, a target that would replace what an earlier mapping wrote (a key below a value, an index into an object). |
+
+Both extend `Json2JsonException` and are unchecked; their codes are the `ErrorCode` enum. Messages
+come from `jsonpath_transformer_resource_bundle.properties`.
+
+## Public API
+
+The public API of each published module is recorded in `<module>/api/<module>.api` and checked by
+the build. The javadoc jar is rendered from KDoc by Dokka:
+
+```bash
+./gradlew :sf-json-transformer:dokkaGenerate   # javadoc in sf-json-transformer/build/dokka
+```

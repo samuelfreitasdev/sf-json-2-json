@@ -10,3 +10,23 @@ services:
       POSTGRES_DB: 'sf-json-2-json'
       POSTGRES_USER: 'postgres'
       POSTGRES_PASSWORD: 'postgres'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d sf-json-2-json']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # The app built from the Dockerfile. Its profile keeps it out of `docker compose up` and of
+  # `./gradlew :sf-app:bootRun` (which starts this file's services): `make up` turns it on.
+  app:
+    profiles: ['app']
+    build: .
+    image: 'sf-json-2-json:local'
+    ports:
+      - '${APP_PORT:-8080}:8080'
+    environment:
+      SPRING_R2DBC_URL: 'r2dbc:postgresql://db:5432/sf-json-2-json'
+      SPRING_FLYWAY_URL: 'jdbc:postgresql://db:5432/sf-json-2-json'
+    depends_on:
+      db:
+        condition: service_healthy

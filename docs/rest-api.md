@@ -1,0 +1,79 @@
+# REST API
+
+`sf-app` stores specs in PostgreSQL, versions them by name and runs them. The OpenAPI document is
+at `/v3/api-docs` and the Swagger UI at `/swagger-ui.html` while the app runs.
+
+## Transform
+
+| Method and path                            | Body                          | Returns                          |
+|--------------------------------------------|-------------------------------|----------------------------------|
+| `POST /api/transform`                      | `{ "specification", "input" }` | the output                      |
+| `POST /api/transform/trace`                | `{ "specification", "input" }` | `{ "output", "trace" }`, see [Tracing](library.md#tracing) |
+| `POST /api/specification/{name}/transform` | the input                     | the output of the active version |
+
+```bash
+curl -s localhost:8080/api/transform -H 'Content-Type: application/json' -d '{
+  "input": { "order": { "id": "ORD-1" } },
+  "specification": { "pathMappings": [{ "source": "$.order.id", "target": "$.invoice.number" }] }
+}'
+# { "invoice" : { "number" : "ORD-1" } }
+```
+
+## Specs
+
+| Method and path                         | Body               | Returns                                              |
+|-----------------------------------------|--------------------|------------------------------------------------------|
+| `GET /api/specification?q=&page=0&size=25` | —               | a page with the active version of each spec whose name contains `q` (case ignored) |
+| `GET /api/specification/{name}`         | —                  | every version, newest first, and `currentVersion`    |
+| `POST /api/specification`               | a spec             | `201` and the saved spec, as version 1               |
+| `POST /api/specification/{name}/update` | a spec             | `204`; saves the next version and makes it active    |
+| `DELETE /api/specification/{name}`      | —                  | `204`; removes every version                         |
+
+A spec to save:
+
+```json
+{
+  "name": "order-invoice",
+  "description": "Builds an invoice from an order",
+  "specification": {
+    "lookupTables": [],
+    "pathMappings": [{ "source": "$.order.id", "target": "$.invoice.number" }]
+  }
+}
+```
+
+The specification is validated before it is saved.
+
+## Errors
+
+Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problems:
+
+| Status | Title / cause                                                        |
+|--------|----------------------------------------------------------------------|
+| `400`  | `Invalid specification`: the spec failed [validation](spec-reference.md#validation) |
+| `400`  | `Transformation failed`: the spec cannot be applied to this input    |
+| `404`  | No spec with that name                                               |
+| `409`  | A spec with that name already exists                                 |
+
+```json
+{
+  "title": "Transformation failed",
+  "status": 400,
+  "detail": "Invalid operator 'ADD', expected 'numeric' but found 'string'.",
+  "code": "WRONG_VALUE_TYPE",
+  "instance": "/api/transform"
+}
+```
+
+An invalid spec also lists every problem, with a stable code:
+
+```json
+{
+  "title": "Invalid specification",
+  "status": 400,
+  "detail": "UNKNOWN_OPERATOR: Operator 'FOO' is not a recognized operator.",
+  "errors": [
+    { "code": "UNKNOWN_OPERATOR", "description": "Operator 'FOO' is not a recognized operator." }
+  ]
+}
+```

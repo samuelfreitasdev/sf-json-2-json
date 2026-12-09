@@ -1,0 +1,28 @@
+{
+  "description": "writes epoch milliseconds as UTC ISO-8601 instants, whatever the machine's time zone",
+  "input": { "issuedAt": 1768473000000, "paidAt": 1768473000250, "start": 0 },
+  "spec": {
+    "pathMappings": [
+      {
+        "source": "$.issuedAt",
+        "target": "$.issued",
+        "additionalTransform": { "operator": "TO_ISO8601" }
+      },
+      {
+        "source": "$.paidAt",
+        "target": "$.paid",
+        "additionalTransform": { "operator": "TO_ISO8601" }
+      },
+      {
+        "source": "$.start",
+        "target": "$.epoch",
+        "additionalTransform": { "operator": "TO_ISO8601" }
+      }
+    ]
+  },
+  "expected": {
+    "issued": "2026-01-15T10:30:00Z",
+    "paid": "2026-01-15T10:30:00.250Z",
+    "epoch": "1970-01-01T00:00:00Z"
+  }
+}

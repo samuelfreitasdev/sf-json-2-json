@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.deep.operations
 
 import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.transformer.api.domain.exception.TransformationException
+import br.com.sf.json2json.transformer.TransformationException
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.concretePaths
@@ -53,7 +53,7 @@ class ArithmeticOperationTest : DeepTransformationTest() {
                     balancePath,
                     "$.withFee[*]",
                     additionalTransform = op("ADD", sourcePath = feePath),
-                )
+                ),
             )
 
         assertEquals(balances.map { it + fee }, result.numbers("$.withFee"))
@@ -67,7 +67,7 @@ class ArithmeticOperationTest : DeepTransformationTest() {
                     balancePath,
                     "$.r[*].c[*].ci[*].b[*].a[*].v",
                     additionalTransform = op("MUL", sourcePath = "$.bank.regions[*].feeRate"),
-                )
+                ),
             )
 
         source.concretePaths(balancePath).forEach { path ->

@@ -5,25 +5,49 @@ Vite + React + TypeScript UI to edit and try specifications. Root conventions in
 
 ## Status
 
-- Not part of the Gradle build (`include("sf-webcli")` is commented out in
-  `settings.gradle.kts`); its `build.gradle.kts` only wraps npm tasks.
-- Generated from a Figma bundle (see `README.md`): `src/components/ui/` are shadcn/Radix
-  primitives, and `vite.config.ts` aliases versioned imports (`'pkg@x.y.z'` → `'pkg'`).
-- Does **not** talk to `sf-app` yet: specs are kept in `localStorage` (`src/lib/storage.ts`), and
-  `src/lib/transformer.ts` is a browser-side stand-in, not the Kotlin engine.
-- No tests and no linter.
+- Part of the Gradle build: `:sf-webcli:bundle` runs `npm ci` and `npm run build` with a Node.js
+  the node plugin downloads (version pinned in `build.gradle.kts`), and `sf-app` copies `dist/`
+  into `classpath:/static`, so `./gradlew :sf-app:bootRun` serves the UI at `http://localhost:8080`.
+- Talks to `sf-app` only through `src/lib/api.ts` (`/api/specification`, `/api/transform`,
+  `/api/transform/trace`); errors arrive as RFC 9457 problems (`title` + `detail`) and surface as `ApiError`.
+- A spec is identified by its **name**; saving an existing one creates a new active version.
+- `src/components/ui/` are shadcn/ui components (Radix primitives), copied under the MIT license
+  kept in `src/components/ui/LICENSE`; `vite.config.ts` aliases their versioned imports
+  (`'pkg@x.y.z'` → `'pkg'`). Add a component only when a page uses it.
+- Styles are Tailwind CSS 4, compiled by `@tailwindcss/vite` from `src/index.css`, which also
+  holds the light/dark color tokens (including the JSON syntax colors). Any Tailwind class works;
+  the theme follows the system or the switch in the sidebar (`next-themes`, `.dark` class).
+- JSON is shown and edited with `components/json/JsonEditor` (CodeMirror 6: highlighting,
+  folding, inline parse errors) inside `JsonPane` (title, Format, Copy, status line). Use them
+  for any JSON on screen instead of a `<textarea>` or `<pre>`.
+- No tests, no linter and no type check (`vite build` strips types without checking them). The
+  one exception: the examples live in JSON with the result each gives (`expected`, or
+  `expectedErrors` codes), and `sf-app`'s `WebClientExamplesTest` runs them on the engine. A new
+  or changed example needs its result there, or the build fails. `pages/debuggerExamples.json`
+  holds the Debugger's Examples menu (the documentation shows them too, by group name) and
+  `pages/operationExamples.json` one example per operator, for the documentation.
 
 ## Commands
 
 ```bash
-npm install
-npm run dev     # dev server
-npm run build   # production bundle in dist/
+./gradlew :sf-webcli:bundle     # production bundle in dist/ (downloads Node on first run)
+npm run dev                     # dev server on :3000, proxies /api to sf-app on :8080
 ```
+
+Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one, and commit
+`package-lock.json`: the build runs `npm ci`.
 
 ## Layout
 
-- `src/components/pages/` – `SpecsListPage`, `SpecEditorPage`, `SpecTesterPage`, `WikiPage`.
-- `src/components/ui/` – generated UI primitives; prefer reusing them over writing new ones.
-- `src/lib/` – `types.ts`, `storage.ts`, `transformer.ts`.
-- `src/guidelines/Guidelines.md` – design guidelines from the Figma bundle.
+- `src/components/pages/` – `SpecsListPage`, `SpecEditorPage`, `SpecTesterPage` (the Debugger:
+  input, spec and output in resizable panes; runs the draft through `/api/transform` without
+  saving it, on Run, Cmd/Ctrl+Enter or auto-run), `WikiPage` (spec reference).
+  `MappingHighlight` holds the Debugger's highlight mode: while it is on, runs use the trace, and
+  the mapping under the mouse (or clicked) highlights what it read and wrote.
+- `components/json/highlight.ts` – maps normalized JsonPaths (`$['a'][0]`, the trace's notation)
+  to text ranges through the CodeMirror JSON syntax tree, and marks them; `JsonEditor` takes
+  `highlights` and reports the path under the mouse with `onPointerPath`.
+- `src/components/` – `Layout` (sidebar, theme switch), `PageHeader`, `json/` (editor and pane).
+- `src/components/ui/` – shadcn/ui primitives; prefer reusing them over writing new ones.
+- `src/lib/` – `types.ts` (mirrors the API and the spec model), `api.ts` (the only API client),
+  `json.ts`, `hooks.ts`, `time.ts` (small helpers).

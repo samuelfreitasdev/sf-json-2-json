@@ -1,0 +1,24 @@
+{
+  "description": "divides whole numbers keeping the fraction, and keeps a whole result whole",
+  "input": { "total": 250, "count": 10, "items": [{ "qty": 7 }, { "qty": 8 }] },
+  "spec": {
+    "pathMappings": [
+      {
+        "source": "$.total",
+        "target": "$.quarter",
+        "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 4 }
+      },
+      {
+        "source": "$.count",
+        "target": "$.half",
+        "additionalTransform": { "operator": "RHS_DIV", "constantSourceValue": 2 }
+      },
+      {
+        "source": "$.items[*].qty",
+        "target": "$.shares[*]",
+        "additionalTransform": { "operator": "LHS_DIV", "constantSourceValue": 14 }
+      }
+    ]
+  },
+  "expected": { "quarter": 62.5, "half": 5, "shares": [2, 1.75] }
+}

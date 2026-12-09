@@ -1,0 +1,119 @@
+public abstract interface class br/com/sf/json2json/core/transformer/api/EntityTransformerApi {
+	public abstract fun trace (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
+	public abstract fun transform (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Ljava/util/Map;
+	public abstract fun validate (Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)V
+}
+
+public final class br/com/sf/json2json/core/transformer/model/LookupTable {
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/Map;)Lbr/com/sf/json2json/core/transformer/model/LookupTable;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/LookupTable;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/LookupTable;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTableData ()Ljava/util/Map;
+	public final fun getTableName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class br/com/sf/json2json/core/transformer/model/MappingTrace {
+	public fun <init> (ILjava/util/List;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (ILjava/util/List;)Lbr/com/sf/json2json/core/transformer/model/MappingTrace;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/MappingTrace;ILjava/util/List;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/MappingTrace;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndex ()I
+	public final fun getWrites ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class br/com/sf/json2json/core/transformer/model/PathMapping {
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lbr/com/sf/json2json/core/transformer/model/SourceTransform;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lbr/com/sf/json2json/core/transformer/model/SourceTransform;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lbr/com/sf/json2json/core/transformer/model/SourceTransform;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lbr/com/sf/json2json/core/transformer/model/SourceTransform;)Lbr/com/sf/json2json/core/transformer/model/PathMapping;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/PathMapping;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lbr/com/sf/json2json/core/transformer/model/SourceTransform;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/PathMapping;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionalTransform ()Lbr/com/sf/json2json/core/transformer/model/SourceTransform;
+	public final fun getLookupTable ()Ljava/lang/String;
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getTarget ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class br/com/sf/json2json/core/transformer/model/SourceTransform {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/SourceTransform;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/SourceTransform;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/SourceTransform;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConstantSourceValue ()Ljava/lang/Object;
+	public final fun getOperator ()Ljava/lang/String;
+	public final fun getSourcePath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class br/com/sf/json2json/core/transformer/model/TracedTransformation {
+	public fun <init> (Ljava/util/Map;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/Map;Ljava/util/List;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;Ljava/util/Map;Ljava/util/List;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOutput ()Ljava/util/Map;
+	public final fun getTrace ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class br/com/sf/json2json/core/transformer/model/TracedWrite {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;Ljava/util/List;)Lbr/com/sf/json2json/core/transformer/model/TracedWrite;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/TracedWrite;Ljava/util/List;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/TracedWrite;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperands ()Ljava/util/List;
+	public final fun getSources ()Ljava/util/List;
+	public final fun getTarget ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class br/com/sf/json2json/core/transformer/model/TransformationModel {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;)V
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Ljava/util/List;)Lbr/com/sf/json2json/core/transformer/model/TransformationModel;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/core/transformer/model/TransformationModel;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/TransformationModel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLookupTables ()Ljava/util/List;
+	public final fun getPathMappings ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

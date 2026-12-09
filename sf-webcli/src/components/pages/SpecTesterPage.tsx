@@ -1,203 +1,365 @@
-import { useState, useEffect } from 'react';
-import { Spec } from '../../lib/types';
-import { specsStorage } from '../../lib/storage';
-import { transformData } from '../../lib/transformer';
-import { Button } from '../ui/button';
-import { Label } from '../ui/label';
-import { Textarea } from '../ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Alert, AlertDescription } from '../ui/alert';
-import { Play, AlertCircle, CheckCircle, Copy } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronDown, CircleAlert, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
+import { MappingTrace, Spec, TransformationModel } from '../../lib/types';
+import { api, ApiError } from '../../lib/api';
+import { parseJson, pretty } from '../../lib/json';
+import { useMediaQuery, useSessionState } from '../../lib/hooks';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Switch } from '../ui/switch';
+import { Label } from '../ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { useDefaultLayout } from 'react-resizable-panels';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '../ui/resizable';
+import { JsonPane } from '../json/JsonPane';
+import { PageHeader } from '../PageHeader';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
+import { DebuggerExample, EXAMPLE_GROUPS } from './debuggerExamples';
+import type { PathHighlight } from '../json/highlight';
+import {
+  HighlightMode,
+  HighlightModeToggle,
+  HighlightSummary,
+  useMappingHighlight,
+} from './MappingHighlight';
 
-export function SpecTesterPage() {
+interface SpecTesterPageProps {
+  specName?: string;
+  /** An example to load on arrival, as the documentation's "Open in Debugger" does. */
+  example?: DebuggerExample;
+}
+
+type Result =
+  | { kind: 'output'; json: string; ms: number; trace?: MappingTrace[] }
+  | { kind: 'error'; title: string; detail: string; ms: number };
+
+const DRAFT = '__draft__';
+const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
+
+/**
+ * Debugs a spec: input, spec and output side by side. The spec is an editable draft (loaded from a
+ * saved one or written here), run by the library on the server without being saved.
+ */
+export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [specs, setSpecs] = useState<Spec[]>([]);
-  const [selectedSpecId, setSelectedSpecId] = useState('');
-  const [inputJson, setInputJson] = useState('');
-  const [outputJson, setOutputJson] = useState('');
-  const [inputError, setInputError] = useState<string | null>(null);
-  const [transformError, setTransformError] = useState<string | null>(null);
-  const [hasRun, setHasRun] = useState(false);
+  const [selected, setSelected] = useSessionState('debugger.selected', '');
+  const [specJson, setSpecJson] = useSessionState('debugger.spec', '');
+  const [inputJson, setInputJson] = useSessionState('debugger.input', '');
+  const [autoRun, setAutoRun] = useSessionState('debugger.autoRun', true);
+  const [mode, setMode] = useSessionState<HighlightMode>('debugger.highlight', 'off');
+  const [result, setResult] = useState<Result | null>(null);
+  const [ranWith, setRanWith] = useState('');
+  const [running, setRunning] = useState(false);
+  const wide = useMediaQuery('(min-width: 1024px)');
+  // Pane sizes are kept per orientation, across visits.
+  const layout = useDefaultLayout({ id: wide ? 'debugger.row' : 'debugger.column' });
+
+  const spec = specJson.trim() ? parseJson(specJson) : null;
+  const input = inputJson.trim() ? parseJson(inputJson) : null;
+  const ready = !!spec?.ok && !!input?.ok;
+  const current = specJson + '\u0000' + inputJson;
+  const stale = !!result && ranWith !== current;
+  const trace = result?.kind === 'output' && !stale ? (result.trace ?? null) : null;
+  const highlight = useMappingHighlight(mode, trace);
 
   useEffect(() => {
-    setSpecs(specsStorage.getAll());
+    api
+      .list()
+      .then((page) => setSpecs(page.content))
+      .catch((error) => toast.error(`Could not load specs: ${error.message}`));
   }, []);
 
-  const handleInputChange = (value: string) => {
-    setInputJson(value);
-    
+  useEffect(() => {
+    if (specName) loadSpec(specName);
+  }, [specName]);
+
+  useEffect(() => {
+    if (example) loadExample(example);
+  }, [example]);
+
+  const loadSpec = (name: string) => {
+    if (name === DRAFT) return setSelected('');
+    setSelected(name);
+    api
+      .get(name)
+      .then((summary) => {
+        const active = summary.specifications.find((s) => s.isActive);
+        setSpecJson(pretty(active?.specification ?? { pathMappings: [] }));
+      })
+      .catch((error) => toast.error(error.message));
+  };
+
+  const loadExample = (example: DebuggerExample) => {
+    setSelected('');
+    setSpecJson(pretty(example.spec));
+    setInputJson(pretty(example.input));
+  };
+
+  const run = useCallback(async () => {
+    if (!spec?.ok || !input?.ok) return;
+    setRunning(true);
+    const started = performance.now();
+    const elapsed = () => Math.round(performance.now() - started);
     try {
-      if (value.trim()) {
-        JSON.parse(value);
-        setInputError(null);
+      // Tracing costs a little more, so it only runs while highlighting is on.
+      const model = spec.value as TransformationModel;
+      const { output, trace } =
+        mode === 'off'
+          ? { output: await api.transform(model, input.value), trace: undefined }
+          : await api.trace(model, input.value);
+      setResult({ kind: 'output', json: pretty(output), ms: elapsed(), trace });
+    } catch (error) {
+      setResult(
+        error instanceof ApiError
+          ? { kind: 'error', title: error.title, detail: error.detail, ms: elapsed() }
+          : { kind: 'error', title: 'Request failed', detail: String(error), ms: elapsed() },
+      );
+    } finally {
+      setRanWith(current);
+      setRunning(false);
+    }
+  }, [spec, input, current, mode]);
+
+  // Auto-run once the typing stops, whenever both sides parse.
+  const runRef = useRef(run);
+  runRef.current = run;
+  useEffect(() => {
+    if (!autoRun || !ready || ranWith === current) return;
+    const timer = setTimeout(() => runRef.current(), 500);
+    return () => clearTimeout(timer);
+  }, [autoRun, ready, current, ranWith]);
+
+  // Turning highlighting on traces the current output once, without waiting for an edit.
+  const needsTrace = mode !== 'off' && result?.kind === 'output' && !stale && !result.trace;
+  useEffect(() => {
+    if (needsTrace && !running) runRef.current();
+  }, [needsTrace, running]);
+
+  // Cmd/Ctrl + Enter runs from anywhere on the page.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+        event.preventDefault();
+        runRef.current();
       }
-    } catch (error) {
-      setInputError(error instanceof Error ? error.message : 'Invalid JSON');
-    }
-  };
-
-  const handleTransform = () => {
-    if (!selectedSpecId) {
-      toast.error('Please select a spec');
-      return;
-    }
-
-    let inputData;
-    try {
-      inputData = JSON.parse(inputJson);
-    } catch (error) {
-      toast.error('Invalid input JSON');
-      return;
-    }
-
-    const spec = specsStorage.getById(selectedSpecId);
-    if (!spec) {
-      toast.error('Spec not found');
-      return;
-    }
-
-    try {
-      const result = transformData(inputData, spec.config);
-      setOutputJson(JSON.stringify(result, null, 2));
-      setTransformError(null);
-      setHasRun(true);
-      toast.success('Transformation completed successfully');
-    } catch (error) {
-      setTransformError(error instanceof Error ? error.message : 'Transformation failed');
-      setOutputJson('');
-      setHasRun(true);
-    }
-  };
-
-  const loadExample = () => {
-    const exampleInput = {
-      fullName: 'John Doe',
-      emailAddress: 'john@example.com',
-      age: 30,
-      oldField: 'value',
-      unwantedField: 'remove this'
     };
-    setInputJson(JSON.stringify(exampleInput, null, 2));
-    setInputError(null);
-  };
-
-  const copyOutput = () => {
-    navigator.clipboard.writeText(outputJson);
-    toast.success('Output copied to clipboard');
-  };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <div className="mb-6">
-        <Label htmlFor="spec-select">Select Spec</Label>
-        <div className="flex gap-2">
-          <Select value={selectedSpecId} onValueChange={setSelectedSpecId}>
-            <SelectTrigger id="spec-select" className="flex-1">
-              <SelectValue placeholder="Select a spec to test" />
-            </SelectTrigger>
-            <SelectContent>
-              {specs.map((spec) => (
-                <SelectItem key={spec.id} value={spec.id}>
-                  {spec.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button onClick={handleTransform} disabled={!selectedSpecId || !!inputError}>
-            <Play className="w-4 h-4 mr-2" />
-            Transform
-          </Button>
+    <div className="flex h-full min-h-0 flex-col">
+      <PageHeader
+        title="Debugger"
+        description="Run a draft spec on an input with the real engine. Nothing is saved."
+      >
+        <Select value={selected || DRAFT} onValueChange={loadSpec}>
+          <SelectTrigger className="h-8 w-56" aria-label="Start from a saved spec">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={DRAFT}>Unsaved draft</SelectItem>
+            {specs.map((s) => (
+              <SelectItem key={s.name} value={s.name}>
+                {s.name} <span className="text-muted-foreground">v{s.version}</span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm">
+              <Sparkles />
+              Examples
+              <ChevronDown className="opacity-60" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {EXAMPLE_GROUPS.map((group) => (
+              <DropdownMenuSub key={group.name}>
+                <DropdownMenuSubTrigger>{group.name}</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-72">
+                  {group.examples.map((example) => (
+                    <DropdownMenuItem
+                      key={example.title}
+                      className="flex-col items-start gap-0.5"
+                      onSelect={() => loadExample(example)}
+                    >
+                      <span>{example.title}</span>
+                      <span className="text-xs text-muted-foreground">{example.description}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <HighlightModeToggle mode={mode} onChange={setMode} />
+        <div className="flex items-center gap-2 px-1">
+          <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
+          <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">
+            Auto-run
+          </Label>
         </div>
-      </div>
+        <Button size="sm" onClick={run} disabled={!ready || running}>
+          {running ? <Loader2 className="animate-spin" /> : <Play />}
+          Run
+          <kbd className="ml-1 rounded bg-primary-foreground/15 px-1.5 font-sans text-[11px]">
+            {isMac ? '⌘' : 'Ctrl'} ↵
+          </kbd>
+        </Button>
+      </PageHeader>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>Input Data</CardTitle>
-                <CardDescription>Enter JSON data to transform</CardDescription>
-              </div>
-              <Button variant="outline" size="sm" onClick={loadExample}>
-                Load Example
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Textarea
+      <div className="min-h-0 flex-1 p-3 pt-0">
+        <ResizablePanelGroup
+          key={wide ? 'row' : 'column'}
+          orientation={wide ? 'horizontal' : 'vertical'}
+          {...layout}
+          className="overflow-hidden rounded-xl border bg-card shadow-sm"
+        >
+          <ResizablePanel defaultSize="30%" id="input" minSize="15%">
+            <JsonPane
+              badge={<Step n={1} />}
+              title="Input"
+              hint="object or array"
               value={inputJson}
-              onChange={(e) => handleInputChange(e.target.value)}
-              placeholder='{"key": "value"}'
-              rows={20}
-              className="font-mono"
+              onChange={setInputJson}
+              placeholder='{ "a": 1 }'
+              highlights={highlight.input}
             />
-            {inputError && (
-              <Alert variant="destructive" className="mt-4">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{inputError}</AlertDescription>
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>Output Data</CardTitle>
-                <CardDescription>Transformation result</CardDescription>
-              </div>
-              {outputJson && (
-                <Button variant="outline" size="sm" onClick={copyOutput}>
-                  <Copy className="w-4 h-4 mr-2" />
-                  Copy
-                </Button>
-              )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            {!hasRun ? (
-              <div className="flex items-center justify-center h-[500px] text-muted-foreground">
-                Run transformation to see results
-              </div>
-            ) : transformError ? (
-              <div className="space-y-4">
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{transformError}</AlertDescription>
-                </Alert>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <Alert>
-                  <CheckCircle className="h-4 w-4" />
-                  <AlertDescription>Transformation successful</AlertDescription>
-                </Alert>
-                <Textarea
-                  value={outputJson}
-                  readOnly
-                  rows={18}
-                  className="font-mono"
-                />
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize="36%" id="spec" minSize="15%">
+            <JsonPane
+              badge={<Step n={2} />}
+              title="Spec"
+              hint={selected ? `draft of ${selected}` : 'draft'}
+              value={specJson}
+              onChange={setSpecJson}
+              placeholder='{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }'
+              actions={<HighlightSummary highlight={highlight} traced={!!trace} />}
+              highlights={highlight.spec}
+              onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
+            />
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize="34%" id="output" minSize="15%">
+            <OutputPane
+              result={result}
+              running={running}
+              stale={stale}
+              ready={ready}
+              highlights={highlight.output}
+            />
+          </ResizablePanel>
+        </ResizablePanelGroup>
       </div>
+    </div>
+  );
+}
 
-      {selectedSpecId && (
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>Current Spec Configuration</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <pre className="bg-muted p-4 rounded-lg overflow-auto">
-              <code>{JSON.stringify(specsStorage.getById(selectedSpecId)?.config, null, 2)}</code>
-            </pre>
-          </CardContent>
-        </Card>
-      )}
+function Step({ n }: { n: number }) {
+  return (
+    <span className="grid size-5 place-items-center rounded-md bg-primary/10 text-[11px] font-semibold text-primary">
+      {n}
+    </span>
+  );
+}
+
+interface OutputPaneProps {
+  result: Result | null;
+  running: boolean;
+  stale: boolean;
+  ready: boolean;
+  highlights: PathHighlight[];
+}
+
+function OutputPane({ result, running, stale, ready, highlights }: OutputPaneProps) {
+  const badge = running ? (
+    <Badge variant="secondary" className="gap-1">
+      <Loader2 className="size-3 animate-spin" />
+      Running
+    </Badge>
+  ) : stale ? (
+    <Badge variant="outline" className="text-muted-foreground">
+      Outdated
+    </Badge>
+  ) : result?.kind === 'output' ? (
+    <Badge className="border-transparent bg-success/15 text-success">OK · {result.ms} ms</Badge>
+  ) : result?.kind === 'error' ? (
+    <Badge className="border-transparent bg-destructive/15 text-destructive">
+      Failed · {result.ms} ms
+    </Badge>
+  ) : null;
+
+  const status =
+    result?.kind === 'error' ? (
+      <span className="text-destructive">{result.title}</span>
+    ) : result ? undefined : (
+      <span>Waiting for a run</span>
+    );
+
+  return (
+    <JsonPane
+      badge={<Step n={3} />}
+      title="Output"
+      hint="what the library produced"
+      value={result?.kind === 'output' ? result.json : ''}
+      actions={badge}
+      status={status}
+      highlights={highlights}
+      className={stale ? '[&_.cm-content]:opacity-60' : undefined}
+    >
+      {!result ? (
+        <EmptyOutput ready={ready} />
+      ) : result.kind === 'error' ? (
+        <ErrorOutput title={result.title} detail={result.detail} />
+      ) : undefined}
+    </JsonPane>
+  );
+}
+
+function EmptyOutput({ ready }: { ready: boolean }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+      <div className="grid size-11 place-items-center rounded-xl bg-muted text-muted-foreground">
+        <Workflow className="size-5" />
+      </div>
+      <div className="space-y-1">
+        <p className="text-sm font-medium">No output yet</p>
+        <p className="max-w-60 text-xs text-muted-foreground">
+          {ready
+            ? `Press Run or ${isMac ? '⌘' : 'Ctrl'} + Enter to transform the input.`
+            : 'Write an input and a spec, or pick one of the examples.'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ErrorOutput({ title, detail }: { title: string; detail: string }) {
+  return (
+    <div className="h-full overflow-auto p-4">
+      <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
+          <CircleAlert className="size-4" />
+          {title}
+        </div>
+        {detail && (
+          <pre className="mt-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground/90">
+            {detail}
+          </pre>
+        )}
+      </div>
     </div>
   );
 }

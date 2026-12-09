@@ -1,0 +1,55 @@
+name: PR rules
+
+# Enforces the git flow described in CLAUDE.md:
+# - work branches (feature/, fix/, test/, docs/…) and Dependabot's merge into develop;
+# - only release/ and hotfix/ branches merge into main;
+# - release/ branches only take fix/ and docs/ branches;
+# - PR titles follow Conventional Commits.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  branches:
+    name: Git flow branches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source and target branches
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          work='^(feature|feat|fix|refactor|test|docs|build|ci|chore|perf|style)/.+'
+          case "$BASE" in
+            main)
+              allowed='^(release|hotfix)/.+' ;;
+            develop)
+              allowed="$work|^(release|hotfix|dependabot)/.+" ;;
+            release/*)
+              allowed='^(fix|docs)/.+' ;;
+            *)
+              echo "::error::PRs must target develop, main or a release/ branch, not '$BASE'."
+              exit 1 ;;
+          esac
+          if ! [[ "$HEAD" =~ $allowed ]]; then
+            echo "::error::'$HEAD' cannot be merged into '$BASE'. See the Git flow section of CLAUDE.md."
+            exit 1
+          fi
+          echo "'$HEAD' -> '$BASE' follows git flow."
+
+  title:
+    name: Conventional Commits title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|refactor|test|docs|build|ci|chore|perf|style|revert)(\([a-z0-9-]+\))?!?: .+'
+          if ! [[ "$TITLE" =~ $pattern ]]; then
+            echo "::error::PR title must follow Conventional Commits, e.g. 'fix: ...' or 'feat(api)!: ...'."
+            exit 1
+          fi

@@ -280,3 +280,4 @@ replay_pid*
 
 # Claude Code: share skills, keep personal settings local
 .claude/settings.local.json
+.claude/launch.json
