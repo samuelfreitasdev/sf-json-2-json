@@ -1,14 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, CircleAlert, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  CircleAlert,
+  Gauge,
+  ListChecks,
+  ListTree,
+  Loader2,
+  Play,
+  Sparkles,
+  Workflow,
+} from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
-import { MappingTrace, Spec, TransformationModel } from '../../lib/types';
-import { api, ApiError } from '../../lib/api';
+import { MappingTrace, Spec, MappingSpec, TracedTransformation } from '../../lib/types';
+import { api, ApiError, SpecProblem } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { useMediaQuery, useSessionState } from '../../lib/hooks';
+import { inputFor, rememberInput } from '../../lib/specInputs';
+import { jsonDiff } from '../../lib/jsonDiff';
+import { ExpectedPane, marks } from './ExpectedPane';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
+import { Toggle } from '../ui/toggle';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { useDefaultLayout } from 'react-resizable-panels';
@@ -32,6 +46,14 @@ import {
   HighlightSummary,
   useMappingHighlight,
 } from './MappingHighlight';
+import { MappingsList } from './MappingsList';
+import {
+  BENCHMARK_RUNS,
+  KEPT_RUNS,
+  PerformancePanel,
+  RunSample,
+  runKey,
+} from './PerformancePanel';
 
 interface SpecTesterPageProps {
   specName?: string;
@@ -41,7 +63,15 @@ interface SpecTesterPageProps {
 
 type Result =
   | { kind: 'output'; json: string; ms: number; trace?: MappingTrace[]; processed?: string }
-  | { kind: 'error'; title: string; detail: string; ms: number };
+  | {
+      kind: 'error';
+      title: string;
+      detail: string;
+      ms: number;
+      /** The problems of an invalid spec, and the mappings at fault. */
+      problems: SpecProblem[];
+      mappings: number[];
+    };
 
 const DRAFT = '__draft__';
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
@@ -55,12 +85,19 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [selected, setSelected] = useSessionState('debugger.selected', '');
   const [specJson, setSpecJson] = useSessionState('debugger.spec', '');
   const [inputJson, setInputJson] = useSessionState('debugger.input', '');
+  const [expectedJson, setExpectedJson] = useSessionState('debugger.expected', '');
+  const [showExpected, setShowExpected] = useSessionState('debugger.showExpected', false);
   const [autoRun, setAutoRun] = useSessionState('debugger.autoRun', true);
   const [mode, setMode] = useSessionState<HighlightMode>('debugger.highlight', 'off');
   const [inputView, setInputView] = useSessionState<InputView>('debugger.inputView', 'original');
   const [result, setResult] = useState<Result | null>(null);
   const [ranWith, setRanWith] = useState('');
   const [running, setRunning] = useState(false);
+  const [showMappings, setShowMappings] = useSessionState('debugger.showMappings', false);
+  const [showPerformance, setShowPerformance] = useSessionState('debugger.performance', true);
+  const [samples, setSamples] = useState<RunSample[]>([]);
+  const [runCount, setRunCount] = useState(0);
+  const [benchmark, setBenchmark] = useState<{ done: number; total: number } | null>(null);
   const wide = useMediaQuery('(min-width: 1024px)');
   // Pane sizes are kept per orientation, across visits.
   const layout = useDefaultLayout({ id: wide ? 'debugger.row' : 'debugger.column' });
@@ -72,9 +109,24 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const stale = !!result && ranWith !== current;
   const trace = result?.kind === 'output' && !stale ? (result.trace ?? null) : null;
   const highlight = useMappingHighlight(mode, trace);
+  // The mappings a failed run blames are marked in the spec until it changes.
+  const blamed = result?.kind === 'error' && !stale ? result.mappings : [];
+  const specHighlights = blamed.length
+    ? blamed.map((index) => ({ path: `$['mappings'][${index}]`, kind: 'error' as const }))
+    : highlight.spec;
   // The input the pre-processors returned: what the mappings read and the highlights point into.
   const processed = result?.kind === 'output' && !stale ? result.processed : undefined;
   const showProcessed = inputView === 'processed' && processed !== undefined;
+  // The current output against the expected one, once both are there.
+  const output = result?.kind === 'output' && !stale ? result.json : null;
+  const expected = expectedJson.trim() ? parseJson(expectedJson) : null;
+  const differences = useMemo(
+    () =>
+      showExpected && output !== null && expected?.ok
+        ? jsonDiff(JSON.parse(output), expected.value)
+        : null,
+    [showExpected, output, expectedJson],
+  );
 
   useEffect(() => {
     api
@@ -98,48 +150,93 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       .get(name)
       .then((summary) => {
         const active = summary.specifications.find((s) => s.isActive);
-        setSpecJson(pretty(active?.specification ?? { pathMappings: [] }));
+        setSpecJson(pretty(active?.specification ?? { mappings: [] }));
+        // A saved spec comes with something to run it on, when there is one.
+        const saved = inputFor(name);
+        if (saved !== undefined) setInputJson(saved);
       })
       .catch((error) => toast.error(error.message));
+  };
+
+  const editInput = (text: string) => {
+    setInputJson(text);
+    if (selected) rememberInput(selected, text);
   };
 
   const loadExample = (example: DebuggerExample) => {
     setSelected('');
     setSpecJson(pretty(example.spec));
     setInputJson(pretty(example.input));
+    setExpectedJson(example.expected === undefined ? '' : pretty(example.expected));
   };
 
+  /** Runs the spec on the input and shows the output; false when it failed. */
   const run = useCallback(async () => {
-    if (!spec?.ok || !input?.ok) return;
+    if (!spec?.ok || !input?.ok) return false;
     setRunning(true);
     const started = performance.now();
     const elapsed = () => Math.round(performance.now() - started);
     try {
       // Tracing costs a little more, so it only runs while highlighting is on, or to show what
       // the pre-processors made of the input.
-      const model = spec.value as TransformationModel;
-      const traced = mode !== 'off' || (model.preProcessors?.length ?? 0) > 0;
-      const { output, trace, input: read } = traced
+      const model = spec.value as MappingSpec;
+      const wantsTrace = mode !== 'off' || showMappings;
+      const traced = wantsTrace || (model.preProcessors?.length ?? 0) > 0;
+      const { value, timing } = traced
         ? await api.trace(model, input.value)
-        : { output: await api.transform(model, input.value), trace: undefined, input: undefined };
+        : await api.transform(model, input.value);
+      const { output, trace, input: read } = traced
+        ? (value as TracedTransformation)
+        : { output: value, trace: undefined, input: undefined };
       setResult({
         kind: 'output',
         json: pretty(output),
-        ms: elapsed(),
-        trace: mode === 'off' ? undefined : trace,
+        ms: Math.round(timing.roundTripMs),
+        trace: wantsTrace ? trace : undefined,
         processed: read == null ? undefined : pretty(read),
       });
+      setSamples((kept) => [...kept, { key: runKey(current), traced, timing }].slice(-KEPT_RUNS));
+      setRunCount((count) => count + 1);
+      return true;
     } catch (error) {
       setResult(
         error instanceof ApiError
-          ? { kind: 'error', title: error.title, detail: error.detail, ms: elapsed() }
-          : { kind: 'error', title: 'Request failed', detail: String(error), ms: elapsed() },
+          ? {
+              kind: 'error',
+              title: error.title,
+              detail: error.detail,
+              ms: elapsed(),
+              problems: error.errors,
+              mappings: error.mappings,
+            }
+          : {
+              kind: 'error',
+              title: 'Request failed',
+              detail: String(error),
+              ms: elapsed(),
+              problems: [],
+              mappings: [],
+            },
       );
+      return false;
     } finally {
       setRanWith(current);
       setRunning(false);
     }
-  }, [spec, input, current, mode]);
+  }, [spec, input, current, mode, showMappings]);
+
+  /** Runs the same spec and input several times in a row, for steadier statistics. */
+  const runRepeatedly = async () => {
+    setBenchmark({ done: 0, total: BENCHMARK_RUNS });
+    try {
+      for (let done = 1; done <= BENCHMARK_RUNS; done++) {
+        if (!(await run())) break;
+        setBenchmark({ done, total: BENCHMARK_RUNS });
+      }
+    } finally {
+      setBenchmark(null);
+    }
+  };
 
   // Auto-run once the typing stops, whenever both sides parse.
   const runRef = useRef(run);
@@ -151,7 +248,8 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   }, [autoRun, ready, current, ranWith]);
 
   // Turning highlighting on traces the current output once, without waiting for an edit.
-  const needsTrace = mode !== 'off' && result?.kind === 'output' && !stale && !result.trace;
+  const needsTrace =
+    (mode !== 'off' || showMappings) && result?.kind === 'output' && !stale && !result.trace;
   useEffect(() => {
     if (needsTrace && !running) runRef.current();
   }, [needsTrace, running]);
@@ -216,13 +314,35 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           </DropdownMenuContent>
         </DropdownMenu>
         <HighlightModeToggle mode={mode} onChange={setMode} />
+        <Toggle
+          variant="outline"
+          size="sm"
+          pressed={showExpected}
+          onPressedChange={setShowExpected}
+          aria-label="Compare the output with the expected one"
+          className="px-2.5 text-xs"
+        >
+          <ListChecks />
+          Expected
+        </Toggle>
+        <Toggle
+          variant="outline"
+          size="sm"
+          pressed={showPerformance}
+          onPressedChange={setShowPerformance}
+          aria-label="Show how long the runs take"
+          className="px-2.5 text-xs"
+        >
+          <Gauge />
+          Performance
+        </Toggle>
         <div className="flex items-center gap-2 px-1">
           <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
           <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">
             Auto-run
           </Label>
         </div>
-        <Button size="sm" onClick={run} disabled={!ready || running}>
+        <Button size="sm" onClick={() => run()} disabled={!ready || running}>
           {running ? <Loader2 className="animate-spin" /> : <Play />}
           Run
           <kbd className="ml-1 rounded bg-primary-foreground/15 px-1.5 font-sans text-[11px]">
@@ -231,12 +351,12 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
         </Button>
       </PageHeader>
 
-      <div className="min-h-0 flex-1 p-3 pt-0">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 pt-0">
         <ResizablePanelGroup
           key={wide ? 'row' : 'column'}
           orientation={wide ? 'horizontal' : 'vertical'}
           {...layout}
-          className="overflow-hidden rounded-xl border bg-card shadow-sm"
+          className="min-h-0 flex-1 overflow-hidden rounded-xl border bg-card shadow-sm"
         >
           <ResizablePanel defaultSize="30%" id="input" minSize="15%">
             <JsonPane
@@ -245,7 +365,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
               // The view toggle takes the hint's place when there is a processed input.
               hint={processed === undefined ? 'object or array' : undefined}
               value={showProcessed ? processed : inputJson}
-              onChange={showProcessed ? undefined : setInputJson}
+              onChange={showProcessed ? undefined : editInput}
               placeholder='{ "a": 1 }'
               actions={
                 processed !== undefined && <InputViewToggle view={inputView} onChange={setInputView} />
@@ -256,29 +376,94 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize="36%" id="spec" minSize="15%">
-            <JsonPane
-              badge={<Step n={2} />}
-              title="Spec"
-              hint={selected ? `draft of ${selected}` : 'draft'}
-              value={specJson}
-              onChange={setSpecJson}
-              placeholder='{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }'
-              actions={<HighlightSummary highlight={highlight} traced={!!trace} />}
-              highlights={highlight.spec}
-              onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
-            />
+            <ResizablePanelGroup orientation="vertical">
+              <ResizablePanel id="spec-editor" minSize="25%">
+                <JsonPane
+                  badge={<Step n={2} />}
+                  title="Spec"
+                  hint={selected ? `draft of ${selected}` : 'draft'}
+                  value={specJson}
+                  onChange={setSpecJson}
+                  placeholder='{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }'
+                  actions={
+                    <>
+                      <HighlightSummary highlight={highlight} traced={!!trace} />
+                      <Toggle
+                        size="sm"
+                        pressed={showMappings}
+                        onPressedChange={setShowMappings}
+                        aria-label="List the mappings with what each read and wrote"
+                        title="Mappings"
+                        className="h-7 min-w-7 px-1.5"
+                      >
+                        <ListTree />
+                      </Toggle>
+                    </>
+                  }
+                  highlights={specHighlights}
+                  onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
+                />
+              </ResizablePanel>
+              {showMappings && (
+                <>
+                  <ResizableHandle withHandle />
+                  <ResizablePanel defaultSize="40%" id="spec-mappings" minSize="15%">
+                    <MappingsList
+                      mappings={spec?.ok ? ((spec.value as MappingSpec).mappings ?? []) : []}
+                      trace={trace}
+                      highlight={highlight}
+                    />
+                  </ResizablePanel>
+                </>
+              )}
+            </ResizablePanelGroup>
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize="34%" id="output" minSize="15%">
-            <OutputPane
-              result={result}
-              running={running}
-              stale={stale}
-              ready={ready}
-              highlights={highlight.output}
-            />
+            {showExpected ? (
+              <ResizablePanelGroup orientation="vertical">
+                <ResizablePanel defaultSize="55%" id="output-actual" minSize="20%">
+                  <OutputPane
+                    result={result}
+                    running={running}
+                    stale={stale}
+                    ready={ready}
+                    highlights={[...highlight.output, ...marks(differences, 'missing')]}
+                    onPointerPath={mode === 'off' ? undefined : highlight.onOutputPointer}
+                  />
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+                <ResizablePanel defaultSize="45%" id="output-expected" minSize="20%">
+                  <ExpectedPane
+                    value={expectedJson}
+                    onChange={setExpectedJson}
+                    differences={differences}
+                    onUseOutput={output === null ? undefined : () => setExpectedJson(output)}
+                  />
+                </ResizablePanel>
+              </ResizablePanelGroup>
+            ) : (
+              <OutputPane
+                result={result}
+                running={running}
+                stale={stale}
+                ready={ready}
+                highlights={highlight.output}
+                onPointerPath={mode === 'off' ? undefined : highlight.onOutputPointer}
+              />
+            )}
           </ResizablePanel>
         </ResizablePanelGroup>
+        {showPerformance && (
+          <PerformancePanel
+            samples={samples}
+            total={runCount}
+            benchmark={benchmark}
+            canBenchmark={ready && !running}
+            onBenchmark={runRepeatedly}
+            onClear={() => setSamples([])}
+          />
+        )}
       </div>
     </div>
   );
@@ -327,9 +512,11 @@ interface OutputPaneProps {
   stale: boolean;
   ready: boolean;
   highlights: PathHighlight[];
+  /** Picks the mapping that wrote the value under the mouse. */
+  onPointerPath?: (path: string | null, action: 'hover' | 'click') => void;
 }
 
-function OutputPane({ result, running, stale, ready, highlights }: OutputPaneProps) {
+function OutputPane({ result, running, stale, ready, highlights, onPointerPath }: OutputPaneProps) {
   const badge = running ? (
     <Badge variant="secondary" className="gap-1">
       <Loader2 className="size-3 animate-spin" />
@@ -363,12 +550,13 @@ function OutputPane({ result, running, stale, ready, highlights }: OutputPanePro
       actions={badge}
       status={status}
       highlights={highlights}
+      onPointerPath={onPointerPath}
       className={stale ? '[&_.cm-content]:opacity-60' : undefined}
     >
       {!result ? (
         <EmptyOutput ready={ready} />
       ) : result.kind === 'error' ? (
-        <ErrorOutput title={result.title} detail={result.detail} />
+        <ErrorOutput result={result} />
       ) : undefined}
     </JsonPane>
   );
@@ -392,7 +580,8 @@ function EmptyOutput({ ready }: { ready: boolean }) {
   );
 }
 
-function ErrorOutput({ title, detail }: { title: string; detail: string }) {
+function ErrorOutput({ result }: { result: Extract<Result, { kind: 'error' }> }) {
+  const { title, detail, problems, mappings } = result;
   return (
     <div className="h-full overflow-auto p-4">
       <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
@@ -400,12 +589,43 @@ function ErrorOutput({ title, detail }: { title: string; detail: string }) {
           <CircleAlert className="size-4" />
           {title}
         </div>
-        {detail && (
-          <pre className="mt-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground/90">
-            {detail}
-          </pre>
+        {problems.length > 0 ? (
+          <ul className="mt-3 space-y-2 text-xs">
+            {problems.map((problem, i) => (
+              <li key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <MappingChip index={problem.mapping} />
+                <code className="font-mono text-[11px] text-muted-foreground">{problem.code}</code>
+                <span className="basis-full leading-relaxed text-foreground/90">
+                  {problem.description}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          detail && (
+            <div className="mt-3 space-y-2">
+              {mappings.length > 0 && <MappingChip index={mappings[0]} />}
+              <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground/90">
+                {detail}
+              </pre>
+            </div>
+          )
+        )}
+        {mappings.length > 0 && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            Marked in red in the spec.
+          </p>
         )}
       </div>
     </div>
+  );
+}
+
+/** "Mapping #2", or "Spec" for a problem that is not in one mapping. */
+function MappingChip({ index }: { index?: number }) {
+  return (
+    <Badge variant="outline" className="border-destructive/40 font-normal text-destructive">
+      {index === undefined ? 'Spec' : `Mapping #${index}`}
+    </Badge>
   );
 }

@@ -15,7 +15,7 @@ constructor(
 )
 
 /**
- * The values written by the mapping at [index] in `pathMappings`; empty when its source matched
+ * The values written by the mapping at [index] in `mappings`; empty when its source matched
  * nothing.
  */
 data class MappingTrace(val index: Int, val writes: List<TracedWrite>)

@@ -15,11 +15,11 @@ class SpecJsonTest {
         val json =
             """
             {
-              "lookupTables": [
-                { "tableName": "codes", "tableData": { "A": 10, "B": true, "C": { "label": "gold" } } }
-              ],
-              "pathMappings": [
-                { "source": "$.code", "target": "$.value", "lookupTable": "codes" },
+              "lookups": {
+                "codes": { "A": 10, "B": true, "C": { "label": "gold" } }
+              },
+              "mappings": [
+                { "source": "$.code", "target": "$.value", "lookup": "codes" },
                 {
                   "source": "$.price",
                   "target": "$.total",
@@ -30,27 +30,23 @@ class SpecJsonTest {
             }
             """
 
-        val spec = mapper.readValue<TransformationModel>(json)
+        val spec = mapper.readValue<MappingSpec>(json)
 
         assertEquals(
-            TransformationModel(
-                lookupTables =
-                    listOf(
-                        LookupTable(
-                            tableName = "codes",
-                            tableData =
-                                mapOf("A" to 10, "B" to true, "C" to mapOf("label" to "gold")),
-                        ),
+            MappingSpec(
+                lookups =
+                    mapOf(
+                        "codes" to mapOf("A" to 10, "B" to true, "C" to mapOf("label" to "gold")),
                     ),
-                pathMappings =
+                mappings =
                     listOf(
-                        PathMapping(source = "$.code", target = "$.value", lookupTable = "codes"),
-                        PathMapping(
+                        Mapping(source = "$.code", target = "$.value", lookup = "codes"),
+                        Mapping(
                             source = "$.price",
                             target = "$.total",
                             operation = Operation(operator = "MULTIPLY", operandPath = "$.qty"),
                         ),
-                        PathMapping(
+                        Mapping(
                             target = "$.currency",
                             constant = "BRL",
                         ),
@@ -61,26 +57,25 @@ class SpecJsonTest {
     }
 
     @Test
-    fun `leaves out lookup tables and optional fields when the spec has none`() {
-        val spec =
-            mapper.readValue<TransformationModel>("""{ "pathMappings": [ { "target": "$.b" } ] }""")
+    fun `leaves out lookups and optional fields when the spec has none`() {
+        val spec = mapper.readValue<MappingSpec>("""{ "mappings": [ { "target": "$.b" } ] }""")
 
-        assertEquals(TransformationModel(pathMappings = listOf(PathMapping(target = "$.b"))), spec)
+        assertEquals(MappingSpec(mappings = listOf(Mapping(target = "$.b"))), spec)
     }
 
     @Test
     fun `reads an empty spec as one without mappings`() {
-        assertEquals(TransformationModel(), mapper.readValue<TransformationModel>("{}"))
+        assertEquals(MappingSpec(), mapper.readValue<MappingSpec>("{}"))
     }
 
     @Test
     fun `writes a spec that reads back the same`() {
         val spec =
-            TransformationModel(
-                lookupTables = listOf(LookupTable("statuses", mapOf("P" to "PAID", "X" to null))),
-                pathMappings =
+            MappingSpec(
+                lookups = mapOf("statuses" to mapOf("P" to "PAID", "X" to null)),
+                mappings =
                     listOf(
-                        PathMapping(
+                        Mapping(
                             "$.status",
                             "$.state",
                             "statuses",
@@ -89,7 +84,7 @@ class SpecJsonTest {
                     ),
             )
 
-        assertEquals(spec, mapper.readValue<TransformationModel>(mapper.writeValueAsString(spec)))
+        assertEquals(spec, mapper.readValue<MappingSpec>(mapper.writeValueAsString(spec)))
     }
 
     @Test

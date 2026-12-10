@@ -8,7 +8,7 @@
     ]
   },
   "spec": {
-    "pathMappings": [
+    "mappings": [
       {
         "source": "$.name",
         "target": "$.name"

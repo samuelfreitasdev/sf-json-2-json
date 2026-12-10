@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -39,23 +39,23 @@ class ConstantInListTest {
                 ),
         )
 
-    private val names = PathMapping("$.regions[*].name", "$.out[*].name")
-    private val codes = PathMapping("$.regions[*].agencies[*].code", "$.out[*].agencies[*].code")
+    private val names = Mapping("$.regions[*].name", "$.out[*].name")
+    private val codes = Mapping("$.regions[*].agencies[*].code", "$.out[*].agencies[*].code")
     private val accounts =
-        PathMapping(
+        Mapping(
             "$.regions[*].agencies[*].accounts[*].id",
             "$.out[*].agencies[*].accounts[*].id",
         )
 
     private fun constant(target: String, value: Any) =
-        PathMapping(
+        Mapping(
             null,
             target,
             constant = value,
         )
 
-    private fun transform(vararg mappings: PathMapping) =
-        transformer.transform(regions, TransformationModel(pathMappings = mappings.toList()))
+    private fun transform(vararg mappings: Mapping) =
+        transformer.transform(regions, MappingSpec(mappings = mappings.toList()))
 
     @Suppress("UNCHECKED_CAST")
     private fun Any?.list(key: String) = (this as Map<String, Any?>)[key] as List<Any?>
@@ -111,7 +111,7 @@ class ConstantInListTest {
     @Test
     fun `keeps a constant without wildcards in its place, so a later mapping overwrites it`() {
         val output =
-            transform(constant("$.label", "first"), PathMapping("$.regions[0].name", "$.label"))
+            transform(constant("$.label", "first"), Mapping("$.regions[0].name", "$.label"))
 
         assertEquals("south", output["label"])
     }

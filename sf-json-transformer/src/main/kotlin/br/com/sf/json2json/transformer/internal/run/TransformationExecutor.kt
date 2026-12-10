@@ -1,13 +1,14 @@
 package br.com.sf.json2json.transformer.internal.run
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.TracedWrite
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.NullValuePolicy
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
 import br.com.sf.json2json.transformer.internal.path.JsonPathUtils.Companion.deeplySet
 import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil.isArrayWildCard
 import br.com.sf.json2json.transformer.internal.path.PathManipulationService
+import br.com.sf.json2json.transformer.internal.path.PreparedMapping
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -23,24 +24,45 @@ internal class TransformationExecutor(
 ) {
 
     fun executeTransformation(
-        pathMapping: PathMapping,
+        mapping: Mapping,
         inputObject: DocumentContext,
         configuration: Configuration,
         jsonContext: DocumentContext,
-        model: TransformationModel,
+        model: MappingSpec,
+        writes: MutableList<TracedWrite>? = null,
+    ) =
+        executeTransformation(
+            PreparedMapping(mapping),
+            inputObject,
+            configuration,
+            jsonContext,
+            model,
+            writes,
+        )
+
+    /** Applies [prepared], using the source value and the target segments it already has. */
+    fun executeTransformation(
+        prepared: PreparedMapping,
+        inputObject: DocumentContext,
+        configuration: Configuration,
+        jsonContext: DocumentContext,
+        model: MappingSpec,
         writes: MutableList<TracedWrite>? = null,
     ) {
-        val trace = writes?.let { WriteTrace(it, pathMapping, jsonContext) }
+        val mapping = prepared.mapping
+        val trace = writes?.let { WriteTrace(it, mapping, jsonContext) }
         val sourceResult =
-            sourceValueExtractor.extractSourceValue(pathMapping, jsonContext, configuration)
+            prepared.value?.let {
+                sourceValueExtractor.element(it, mapping.source!!, configuration)
+            } ?: sourceValueExtractor.extractSourceValue(mapping, jsonContext, configuration)
         var srcValue = sourceResult.value
 
         // A source that exists with an explicit null is written as null (unless the policy
         // omits it); lookups and operations are skipped for it.
         if (srcValue == null && sourceResult.isExplicitNull) {
             if (nullValuePolicy == NullValuePolicy.WRITE) {
-                deeplySet(inputObject, JsonPath.compile(pathMapping.target), null)
-                trace?.wrote(pathMapping.target)
+                write(prepared, null, inputObject)
+                trace?.wrote(mapping.target)
             }
             return
         }
@@ -54,15 +76,15 @@ internal class TransformationExecutor(
         srcValue =
             lookupService.performLookup(
                 srcValue,
-                pathMapping.lookupTable,
-                model.lookupTables,
+                mapping.lookup,
+                model.lookups,
                 configuration,
             )
 
         srcValue =
             applyOperation(
                 srcValue,
-                pathMapping,
+                mapping,
                 jsonContext,
                 sourceResult.isConstant,
             )
@@ -71,21 +93,21 @@ internal class TransformationExecutor(
         if (srcValue === MISSING_OPERAND) return
 
         // Set the transformed value in the target path
-        setTargetValue(pathMapping, srcValue, inputObject, configuration, trace)
+        setTargetValue(prepared, srcValue, inputObject, configuration, trace)
     }
 
     /**
-     * Writes the constant of [pathMapping] into every element its wildcard target matches in
-     * [output], the document the other mappings built; nothing when there is no such element.
+     * Writes the constant of [mapping] into every element its wildcard target matches in [output],
+     * the document the other mappings built; nothing when there is no such element.
      */
     fun fillList(
-        pathMapping: PathMapping,
+        mapping: Mapping,
         output: DocumentContext,
         writes: MutableList<TracedWrite>? = null,
     ) {
-        val trace = writes?.let { WriteTrace(it, pathMapping, output) }
-        val value = pathMapping.constant
-        for (target in pathManipulationService.elementPaths(pathMapping.target, output)) {
+        val trace = writes?.let { WriteTrace(it, mapping, output) }
+        val value = mapping.constant
+        for (target in pathManipulationService.elementPaths(mapping.target, output)) {
             deeplySet(output, JsonPath.compile(target), value)
             trace?.wrote(target)
         }
@@ -93,11 +115,11 @@ internal class TransformationExecutor(
 
     private fun applyOperation(
         srcValue: Any?,
-        pathMapping: PathMapping,
+        mapping: Mapping,
         jsonContext: DocumentContext,
         srcValueIsConstant: Boolean,
     ): Any? {
-        val operation = pathMapping.operation
+        val operation = mapping.operation
         if (srcValueIsConstant || operation == null) return srcValue
 
         // The spec validation already rejected unknown operators.
@@ -112,20 +134,31 @@ internal class TransformationExecutor(
     }
 
     private fun setTargetValue(
-        pathMapping: PathMapping,
+        prepared: PreparedMapping,
         srcValue: Any?,
         inputObject: DocumentContext,
         configuration: Configuration,
         trace: WriteTrace?,
     ) {
-        val target = pathMapping.target
+        val target = prepared.mapping.target
 
-        if (configuration.jsonProvider().isArray(srcValue) && isArrayWildCard(target)) {
+        // A target already split has no wildcard left.
+        if (
+            prepared.target == null &&
+                configuration.jsonProvider().isArray(srcValue) &&
+                isArrayWildCard(target)
+        ) {
             setArrayValues(srcValue, target, inputObject, configuration, trace)
         } else {
-            deeplySet(inputObject, JsonPath.compile(target), srcValue)
+            write(prepared, srcValue, inputObject)
             trace?.wrote(target)
         }
+    }
+
+    /** Writes [value] at the target of [prepared], split already or compiled now. */
+    private fun write(prepared: PreparedMapping, value: Any?, output: DocumentContext) {
+        if (prepared.target != null) deeplySet(output, prepared.target, value)
+        else deeplySet(output, JsonPath.compile(prepared.mapping.target), value)
     }
 
     private fun setArrayValues(
@@ -152,12 +185,11 @@ internal class TransformationExecutor(
     /** Records each value written for one mapping, with the input paths it came from. */
     private inner class WriteTrace(
         private val writes: MutableList<TracedWrite>,
-        pathMapping: PathMapping,
+        mapping: Mapping,
         jsonContext: DocumentContext,
     ) {
-        private val sources = sourcePathTracer.paths(pathMapping.source, jsonContext)
-        private val operands =
-            sourcePathTracer.paths(pathMapping.operation?.operandPath, jsonContext)
+        private val sources = sourcePathTracer.paths(mapping.source, jsonContext)
+        private val operands = sourcePathTracer.paths(mapping.operation?.operandPath, jsonContext)
 
         fun wrote(target: String) {
             writes += TracedWrite(sources, sourcePathTracer.normalize(target), operands)

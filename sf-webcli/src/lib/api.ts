@@ -1,6 +1,13 @@
-import { Page, Spec, SpecSummary, TracedTransformation, TransformationModel } from './types';
+import { Page, Spec, SpecSummary, TracedTransformation, MappingSpec } from './types';
 
 const BASE = '/api';
+
+/** One problem of an invalid spec; `mapping` is the index of the mapping it is in, if any. */
+export interface SpecProblem {
+  code: string;
+  description: string;
+  mapping?: number;
+}
 
 /** An error answered by the API as an RFC 9457 problem (title + detail). */
 export class ApiError extends Error {
@@ -8,28 +15,82 @@ export class ApiError extends Error {
     readonly status: number,
     readonly title: string,
     readonly detail: string,
+    /** What is wrong with an invalid spec, one problem each. */
+    readonly errors: SpecProblem[] = [],
+    /** The index of the mapping that failed on the input. */
+    readonly mapping?: number,
   ) {
     super(detail || title);
   }
+
+  /** The indexes of the mappings at fault, in order, without repeats. */
+  get mappings(): number[] {
+    const all = [...this.errors.map((e) => e.mapping), this.mapping];
+    return [...new Set(all.filter((m): m is number => typeof m === 'number'))];
+  }
+}
+
+/** How one call went, as the client saw it and as the server measured its own work. */
+export interface Timing {
+  /** From sending the request to having the parsed response, in milliseconds. */
+  roundTripMs: number;
+  /** The engine's own time, from the `Server-Timing` header; absent when the server sends none. */
+  engineMs?: number;
+  /** Sizes of the request and response bodies, in bytes. */
+  requestBytes: number;
+  responseBytes: number;
+}
+
+export interface Measured<T> {
+  value: T;
+  timing: Timing;
+}
+
+async function failure(response: Response): Promise<ApiError> {
+  const problem = await response.json().catch(() => ({}));
+  return new ApiError(
+    response.status,
+    problem.title ?? response.statusText,
+    // A problem has `detail`; Spring's fallback error body has `message`.
+    problem.detail ?? problem.message ?? '',
+    Array.isArray(problem.errors) ? problem.errors : [],
+    typeof problem.mapping === 'number' ? problem.mapping : undefined,
+  );
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await measured<T>(path, init)).value;
+}
+
+/** Like `request`, and also tells how long the call took and how large its bodies were. */
+async function measured<T>(path: string, init?: RequestInit): Promise<Measured<T>> {
+  const started = performance.now();
   const response = await fetch(`${BASE}${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   });
-  if (!response.ok) {
-    const problem = await response.json().catch(() => ({}));
-    throw new ApiError(
-      response.status,
-      problem.title ?? response.statusText,
-      // A problem has `detail`; Spring's fallback error body has `message`.
-      problem.detail ?? problem.message ?? '',
-    );
-  }
+  if (!response.ok) throw await failure(response);
   const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
+  const value = (text ? JSON.parse(text) : undefined) as T;
+  return {
+    value,
+    timing: {
+      roundTripMs: performance.now() - started,
+      engineMs: engineTime(response.headers.get('Server-Timing')),
+      requestBytes: typeof init?.body === 'string' ? byteLength(init.body) : 0,
+      responseBytes: byteLength(text),
+    },
+  };
 }
+
+/** The `dur` of the `transform` metric in a `Server-Timing` header (`transform;dur=5.432`). */
+function engineTime(header: string | null): number | undefined {
+  const match = header?.match(/(?:^|,)\s*transform\s*;[^,]*?\bdur=([\d.]+)/);
+  return match ? Number(match[1]) : undefined;
+}
+
+const encoder = new TextEncoder();
+const byteLength = (text: string) => encoder.encode(text).length;
 
 const json = (body: unknown) => JSON.stringify(body);
 const spec = (name: string) => `/specification/${encodeURIComponent(name)}`;
@@ -50,12 +111,12 @@ export const api = {
   remove: (name: string) => request<void>(spec(name), { method: 'DELETE' }),
 
   /** Runs a spec that does not need to be saved: used to debug a draft. */
-  transform: (specification: TransformationModel, input: unknown) =>
-    request<unknown>('/transform', { method: 'POST', body: json({ specification, input }) }),
+  transform: (specification: MappingSpec, input: unknown) =>
+    measured<unknown>('/transform', { method: 'POST', body: json({ specification, input }) }),
 
   /** Like `transform`, plus the input paths each mapping read and the output paths it wrote. */
-  trace: (specification: TransformationModel, input: unknown) =>
-    request<TracedTransformation>('/transform/trace', {
+  trace: (specification: MappingSpec, input: unknown) =>
+    measured<TracedTransformation>('/transform/trace', {
       method: 'POST',
       body: json({ specification, input }),
     }),

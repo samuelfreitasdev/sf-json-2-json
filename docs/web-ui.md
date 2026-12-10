@@ -15,7 +15,12 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 
 - **Search** filters by name.
 - **New spec** opens an empty spec in the Editor.
-- **Debug** opens the spec in the Debugger; **Edit** opens it in the Editor.
+- **Add examples** saves the Debugger's [examples](#debugger) as specs named after them
+  (`invoice-from-an-order`), with their descriptions. Names already taken are left alone, and the
+  example of an invalid spec is skipped, as the API refuses it. An empty list offers it too.
+- **Debug** opens the spec in the Debugger, with an input to run it on: the input last written
+  for that spec in this browser, or else the input of the example it was saved from.
+  **Edit** opens it in the Editor.
 - The **⋯** menu duplicates or deletes a spec (deleting removes every version and asks first).
 
 ## Editor
@@ -40,21 +45,42 @@ a draft.
 
 - **Start from a saved spec** with the selector, or from one of the **Examples**: one or two
   ready-made input and spec pairs per topic (getting started, paths, arrays and wildcards, deep
-  nesting, constants, lookup tables, missing values and `null`, text, numbers, boolean, dates,
+  nesting, constants, lookups, missing values and `null`, text, numbers, boolean, dates,
   pre- and post-processing, and errors), on realistic documents, each a working case of what the
   [spec reference](spec-reference.md) and [operations](operations.md) describe. The deep nesting
   ones go four levels of lists down.
 - **Run** (`⌘↵` / `Ctrl+Enter`), or turn on **Auto-run** to run as you type. The output header
-  shows the status and the time; a failure shows the error title and detail instead of the
-  output.
+  shows the status and the time; a failure shows the error instead of the output: each problem
+  of an invalid spec with its code and the mapping it is in (`Mapping #2`, counted from 0, as in
+  the trace), or the mapping that failed on the input. Those mappings are marked in red in the
+  spec until it changes.
+- **Expected** splits the output pane to compare the output with the one you expect: paste it,
+  or take the current output with **Use output**. The badge says whether they match or how many
+  values differ; differing values are marked with a dashed red border on both sides (changed,
+  missing from the output, or not expected). Key order does not count. An example fills in its
+  expected output.
 - **Highlight** shows what a mapping touched: in **Hover** mode, point at a mapping in the spec;
   in **Click** mode, click it to pin it. The values it read are marked in the input (operands with
   a dashed border), the values it wrote are marked in the output, and the badge in the spec header
-  sums it up (`#10 3 values + 3 operands → 3 positions`). The screenshot shows the `MULTIPLY`
+  sums it up (`#10 3 values + 3 operands → 3 positions`). It works the other way too: point at
+  (or click) a value in the output to light up the mapping that wrote it. The screenshot shows the `MULTIPLY`
   mapping of the **Invoice from an order** example: each price times its quantity.
+- **Mappings** (the list button in the spec header) lists the spec's mappings, one row each
+  (`$.order.id → $.invoice.number`, with its operator or lookup), with what each read and wrote
+  in the last run (`3 → 3`). A mapping that wrote nothing is flagged: its source matched nothing
+  in this input. Pointing at (or clicking) a row highlights that mapping, as in the spec.
 - **Processed** input: when the spec has `preProcessors`, the input header offers **Original**
   and **Processed**. The processed view is read-only and shows the input as the pre-processors
   left it: what the mappings read, so the highlights are marked there.
+- **Performance** (on by default; the header toggle hides it) shows how long the runs take. Each
+  run splits its round trip into the engine's own time, which the server reports in a
+  `Server-Timing` header, and the rest: the network and the reading and writing of JSON. The tiles
+  give the median, p95 and minimum over the runs of the current spec and input, and the response
+  and request sizes; the chart stacks both parts for the last 40 runs, earlier specs or inputs
+  faded, with each run's figures on hover. **Run 20×** runs the same spec and input 20 times in a
+  row for steadier figures. **Pin as baseline** keeps the current medians: after changing the spec
+  or the input, each tile shows how its median compares (`−43%`, in green when it is more than
+  5% faster, red when slower), and the chart draws the baseline's engine time as a dashed line. The first runs after the app starts are slower, while the JVM warms up.
 
   ![Debugger with the Unwrap an API envelope example: the processed input, without the envelope, with the names a mapping read highlighted](images/debugger-preprocessing.png)
 
@@ -70,7 +96,7 @@ it read and wrote, and changing a quantity in the input updates its total as you
 
 ![Documentation](images/documentation.png)
 
-A reference of the spec format inside the app, in sections that open and close: path mappings,
+A reference of the spec format inside the app, in sections that open and close: mappings,
 arrays, lookups and constants, missing values, operations, and debugging and errors. Each section
 lists its examples (the Debugger's, by topic), and Operations has one example per operator, grouped
 by type. An example opens to show its input, spec and output side by side, and **Open in

@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.wildcards
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.CITIES
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.COUNTRIES
@@ -22,7 +22,7 @@ class WildcardFlatteningTest : DeepTransformationTest() {
 
     @Test
     fun `merges branches and accounts into one list per city when the target has 4 wildcards`() {
-        val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].a[*].id"))
+        val result = transform(Mapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].a[*].id"))
 
         assertGrouped(CITIES, "branches[*].accounts[*].id", result) { (r, c, ci) ->
             "$.r[$r].c[$c].ci[$ci].a[*].id"
@@ -31,7 +31,7 @@ class WildcardFlatteningTest : DeepTransformationTest() {
 
     @Test
     fun `merges everything below each country into one list when the target has 3 wildcards`() {
-        val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].a[*].id"))
+        val result = transform(Mapping("$ACCOUNTS.id", "$.r[*].c[*].a[*].id"))
 
         assertGrouped(COUNTRIES, "cities[*].branches[*].accounts[*].id", result) { (r, c) ->
             "$.r[$r].c[$c].a[*].id"
@@ -40,7 +40,7 @@ class WildcardFlatteningTest : DeepTransformationTest() {
 
     @Test
     fun `merges everything below each region into one list when the target has 2 wildcards`() {
-        val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].a[*].id"))
+        val result = transform(Mapping("$ACCOUNTS.id", "$.r[*].a[*].id"))
 
         assertGrouped(REGIONS, "countries[*].cities[*].branches[*].accounts[*].id", result) { (r) ->
             "$.r[$r].a[*].id"
@@ -49,14 +49,14 @@ class WildcardFlatteningTest : DeepTransformationTest() {
 
     @Test
     fun `flattens all accounts into one list in document order when the target has 1 wildcard`() {
-        val result = transform(PathMapping("$ACCOUNTS.id", "$.a[*].id"))
+        val result = transform(Mapping("$ACCOUNTS.id", "$.a[*].id"))
 
         assertEquals(source.list("$ACCOUNTS.id"), result.read<List<String>>("$.a[*].id"))
     }
 
     @Test
     fun `builds gap-free lists when sibling arrays have different sizes`() {
-        val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].a[*].id"))
+        val result = transform(Mapping("$ACCOUNTS.id", "$.r[*].c[*].a[*].id"))
 
         val problems =
             source.concretePaths(COUNTRIES).mapNotNull { country ->
@@ -79,7 +79,7 @@ class WildcardFlatteningTest : DeepTransformationTest() {
         )
         assertTrue(source.list("$.bank.regions[1].countries[0].cities[0].branches").isEmpty())
 
-        val result = transform(PathMapping("$ACCOUNTS.id", "$.a[*].id"))
+        val result = transform(Mapping("$ACCOUNTS.id", "$.a[*].id"))
 
         val flat = result.read<List<Any?>>("$.a")
         assertEquals(source.list(ACCOUNTS).size, flat.size)
@@ -91,14 +91,14 @@ class WildcardFlatteningTest : DeepTransformationTest() {
 
     @Test
     fun `drops accounts without balance when flattening balances`() {
-        val result = transform(PathMapping("$ACCOUNTS.balance", "$.balances[*]"))
+        val result = transform(Mapping("$ACCOUNTS.balance", "$.balances[*]"))
 
         assertEquals(source.numbers("$ACCOUNTS.balance"), result.numbers("$.balances"))
     }
 
     @Test
     fun `flattens the tags of every account into one list`() {
-        val result = transform(PathMapping("$ACCOUNTS.tags[*]", "$.tags[*]"))
+        val result = transform(Mapping("$ACCOUNTS.tags[*]", "$.tags[*]"))
 
         assertEquals(source.list("$ACCOUNTS.tags[*]"), result.find("$.tags"))
     }

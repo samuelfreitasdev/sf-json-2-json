@@ -1,12 +1,13 @@
 package br.com.sf.json2json.controller
 
 import br.com.sf.json2json.support.ApiTest
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 
 class TransformationControllerTest : ApiTest() {
 
-    private val renameSpec = """{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }"""
+    private val renameSpec = """{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }"""
 
     @Test
     fun `transforms an input with a specification sent in the request`() {
@@ -18,8 +19,26 @@ class TransformationControllerTest : ApiTest() {
     }
 
     @Test
+    fun `tells how long the engine took in the Server-Timing header of a draft run`() {
+        val body = """{ "specification": $renameSpec, "input": { "a": 1 } }"""
+
+        listOf("/api/transform", "/api/transform/trace").forEach { uri ->
+            client
+                .post()
+                .uri(uri)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(body)
+                .exchange()
+                .expectStatus()
+                .isOk
+                .expectHeader()
+                .value("Server-Timing") { assertTrue(ENGINE_TIME.matches(it), "$uri: $it") }
+        }
+    }
+
+    @Test
     fun `transforms an input whose root is an array`() {
-        val spec = """{ "pathMappings": [ { "source": "$[*].n", "target": "$.r[*].n" } ] }"""
+        val spec = """{ "mappings": [ { "source": "$[*].n", "target": "$.r[*].n" } ] }"""
 
         transform("""{ "specification": $spec, "input": [ { "n": 1 }, { "n": 2 } ] }""")
             .expectBody()
@@ -28,7 +47,7 @@ class TransformationControllerTest : ApiTest() {
 
     @Test
     fun `transforms with the active version of a saved specification`() {
-        val spec = """{ "pathMappings": [ { "source": "$.a", "target": "$.c" } ] }"""
+        val spec = """{ "mappings": [ { "source": "$.a", "target": "$.c" } ] }"""
         save("rename", renameSpec)
         client
             .post()
@@ -64,9 +83,10 @@ class TransformationControllerTest : ApiTest() {
     }
 
     @Test
-    fun `explains an invalid specification as a bad request`() {
+    fun `explains an invalid specification as a bad request, naming the mapping at fault`() {
         val spec =
-            """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
+            """{ "mappings": [ { "source": "$.a", "target": "$.ok" },
+                 { "source": "$.a", "target": "$.b",
                  "operation": { "operator": "FOO", "operand": 1 } } ] }"""
 
         transform("""{ "specification": $spec, "input": { "a": 1 } }""")
@@ -81,12 +101,28 @@ class TransformationControllerTest : ApiTest() {
             .isEqualTo("UNKNOWN_OPERATOR")
             .jsonPath("$.errors[0].description")
             .isEqualTo("Operator 'FOO' is not a recognized operator.")
+            .jsonPath("$.errors[0].mapping")
+            .isEqualTo(1)
     }
 
     @Test
-    fun `explains a mapping that fails on the input as a bad request`() {
+    fun `rejects a specification that defines a lookup twice`() {
         val spec =
-            """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
+            """
+            { "lookups": { "codes": { "A": 1 }, "codes": { "B": 2 } },
+              "mappings": [ { "source": "$.a", "target": "$.b", "lookup": "codes" } ] }
+            """
+
+        transform("""{ "specification": $spec, "input": { "a": "A" } }""")
+            .expectStatus()
+            .isBadRequest
+    }
+
+    @Test
+    fun `explains a mapping that fails on the input as a bad request, naming the mapping`() {
+        val spec =
+            """{ "mappings": [ { "source": "$.a", "target": "$.ok" },
+                 { "source": "$.a", "target": "$.b",
                  "operation": { "operator": "DIVIDE", "operand": 0 } } ] }"""
 
         transform("""{ "specification": $spec, "input": { "a": 1 } }""")
@@ -97,12 +133,14 @@ class TransformationControllerTest : ApiTest() {
             .isEqualTo("Transformation failed")
             .jsonPath("$.code")
             .isEqualTo("OPERATION_FAILED")
+            .jsonPath("$.mapping")
+            .isEqualTo(1)
     }
 
     @Test
     fun `skips an aggregation over nothing instead of failing the request`() {
         val spec =
-            """{ "pathMappings": [ { "source": "$.id", "target": "$.id" },
+            """{ "mappings": [ { "source": "$.id", "target": "$.id" },
                  { "source": "$.sum($.items[*].price)", "target": "$.total" } ] }"""
 
         transform("""{ "specification": $spec, "input": { "id": 7, "items": [] } }""")
@@ -115,7 +153,7 @@ class TransformationControllerTest : ApiTest() {
     @Test
     fun `traces the input paths each mapping read and the output paths it wrote`() {
         val spec =
-            """{ "pathMappings": [ { "source": "$.items[*].sku", "target": "$.lines[*].sku" },
+            """{ "mappings": [ { "source": "$.items[*].sku", "target": "$.lines[*].sku" },
                  { "source": "$.missing", "target": "$.gone" } ] }"""
 
         client
@@ -145,7 +183,7 @@ class TransformationControllerTest : ApiTest() {
     fun `traces the input the pre-processors returned, where the input paths point`() {
         val spec =
             """{ "preProcessors": [ { "processor": "UNWRAP", "args": { "path": "$.data" } } ],
-                 "pathMappings": [ { "source": "$.id", "target": "$.number" } ] }"""
+                 "mappings": [ { "source": "$.id", "target": "$.number" } ] }"""
 
         client
             .post()
@@ -165,6 +203,10 @@ class TransformationControllerTest : ApiTest() {
                 }""",
                 true,
             )
+    }
+
+    private companion object {
+        val ENGINE_TIME = Regex("""transform;dur=\d+\.\d{3}""")
     }
 
     private fun transform(body: String) =

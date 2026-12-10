@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -18,10 +18,10 @@ class OperandTypeErrorTest {
         constant: Any? = null,
     ): String? {
         val spec =
-            TransformationModel(
-                pathMappings =
+            MappingSpec(
+                mappings =
                     listOf(
-                        PathMapping(
+                        Mapping(
                             source = "$.value",
                             target = "$.result",
                             operation = Operation(operator, operand = constant),

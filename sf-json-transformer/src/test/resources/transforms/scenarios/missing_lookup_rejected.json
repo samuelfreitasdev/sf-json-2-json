@@ -1,5 +1,5 @@
 {
-  "description": "rejects the whole spec when one mapping references a lookup table that is not declared",
+  "description": "rejects the whole spec when one mapping references a lookup that is not declared",
   "input": {
     "name": "x",
     "a": [
@@ -8,7 +8,7 @@
     ]
   },
   "spec": {
-    "pathMappings": [
+    "mappings": [
       {
         "source": "$.name",
         "target": "$.name"
@@ -20,7 +20,7 @@
       {
         "source": "$.a[*]",
         "target": "$.y[*]",
-        "lookupTable": "missing"
+        "lookup": "missing"
       }
     ]
   },

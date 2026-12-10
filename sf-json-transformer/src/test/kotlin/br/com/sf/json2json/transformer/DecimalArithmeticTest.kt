@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -18,14 +18,13 @@ class DecimalArithmeticTest {
 
     private fun apply(value: Number, operator: String, operand: Number): Any? {
         val mapping =
-            PathMapping(
+            Mapping(
                 "$.a",
                 "$.r",
                 operation = Operation(operator = operator, operand = operand),
             )
         return transformer
-            .transform(mapOf("a" to value), TransformationModel(pathMappings = listOf(mapping)))[
-                "r"]
+            .transform(mapOf("a" to value), MappingSpec(mappings = listOf(mapping)))["r"]
     }
 
     @Test

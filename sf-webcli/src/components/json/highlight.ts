@@ -10,7 +10,7 @@ import { ensureSyntaxTree, foldedRanges, unfoldEffect } from '@codemirror/langua
 import type { SyntaxNode } from '@lezer/common';
 
 /** How a highlighted value took part in a mapping. */
-export type HighlightKind = 'mapping' | 'source' | 'operand' | 'target';
+export type HighlightKind = 'mapping' | 'source' | 'operand' | 'target' | 'error' | 'diff';
 
 /** A value to highlight, named by its normalized JsonPath (`$['a'][0]['b']`), as the trace gives it. */
 export interface PathHighlight {
@@ -65,6 +65,14 @@ function keyOf(state: EditorState, name: SyntaxNode): string {
   }
 }
 
+/**
+ * A traced path in the notation of [valueRanges]: the trace keeps a key the spec wrote in double
+ * quotes (`$["a b"]`) as it was written.
+ */
+export function singleQuoted(path: string): string {
+  return path.replace(/\["([^"]*)"\]/g, "['$1']");
+}
+
 /** The path of the innermost value at a position, or null outside every value. */
 export function pathAt(state: EditorState, pos: number): string | null {
   let best: string | null = null;
@@ -85,6 +93,8 @@ const marks: Record<HighlightKind, Decoration> = {
   source: Decoration.mark({ class: 'cm-hl cm-hl-source' }),
   operand: Decoration.mark({ class: 'cm-hl cm-hl-operand' }),
   target: Decoration.mark({ class: 'cm-hl cm-hl-target' }),
+  error: Decoration.mark({ class: 'cm-hl cm-hl-error' }),
+  diff: Decoration.mark({ class: 'cm-hl cm-hl-diff' }),
 };
 
 /** Keeps the highlighted values' marks; they follow edits until the next highlight is set. */
@@ -97,7 +107,7 @@ const highlightField = StateField.define<DecorationSet>({
       const ranges = valueRanges(transaction.state);
       return Decoration.set(
         effect.value.flatMap(({ path, kind }) => {
-          const range = ranges.get(path);
+          const range = ranges.get(singleQuoted(path));
           return range && range.to > range.from ? [marks[kind].range(range.from, range.to)] : [];
         }),
         true,
@@ -124,6 +134,14 @@ export const highlightExtension = [
     '.cm-hl-target': {
       backgroundColor: 'color-mix(in oklch, var(--highlight-target) 30%, transparent)',
       outline: '1px solid color-mix(in oklch, var(--highlight-target) 60%, transparent)',
+    },
+    '.cm-hl-error': {
+      backgroundColor: 'color-mix(in oklch, var(--destructive) 12%, transparent)',
+      outline: '1px solid color-mix(in oklch, var(--destructive) 45%, transparent)',
+    },
+    '.cm-hl-diff': {
+      backgroundColor: 'color-mix(in oklch, var(--destructive) 12%, transparent)',
+      outline: '1px dashed color-mix(in oklch, var(--destructive) 55%, transparent)',
     },
   }),
 ];

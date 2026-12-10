@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.validation
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import org.junit.jupiter.api.DisplayName
@@ -15,20 +15,20 @@ class SpecValidationTest : DeepTransformationTest() {
     @Test
     fun `rejects a target with more wildcards than its source`() {
         assertRejected {
-            transform(PathMapping("$.bank.regions[*].countries[*].code", "$.r[*].c[*].x[*].code"))
+            transform(Mapping("$.bank.regions[*].countries[*].code", "$.r[*].c[*].x[*].code"))
         }
     }
 
     @Test
     fun `rejects a wildcard target when the source is a single definite value`() {
-        assertRejected { transform(PathMapping("$.bank.name", "$.names[*]")) }
+        assertRejected { transform(Mapping("$.bank.name", "$.names[*]")) }
     }
 
     @Test
     fun `rejects a transform that has both an operand and an operand path`() {
         assertRejected {
             transform(
-                PathMapping(
+                Mapping(
                     "$ACCOUNTS.balance",
                     "$.x[*]",
                     operation = op("ADD", constant = 1, operandPath = feePath),

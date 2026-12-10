@@ -1,21 +1,21 @@
 /** A spec as the library reads it: see the Documentation page. */
-export interface TransformationModel {
-  pathMappings: PathMapping[];
-  lookupTables?: LookupTable[];
-  preProcessors?: ProcessorCall[];
-  postProcessors?: ProcessorCall[];
+export interface MappingSpec {
+  mappings: Mapping[];
+  lookups?: Record<string, Record<string, unknown>>;
+  preProcessors?: ProcessorStep[];
+  postProcessors?: ProcessorStep[];
 }
 
 /** A step that changes the whole input (pre) or output (post): a processor's name and its args. */
-export interface ProcessorCall {
+export interface ProcessorStep {
   processor: string;
   args?: Record<string, unknown>;
 }
 
-export interface PathMapping {
+export interface Mapping {
   source?: string | null;
   target: string;
-  lookupTable?: string | null;
+  lookup?: string | null;
   operation?: {
     operator: string;
     operand?: unknown;
@@ -24,12 +24,7 @@ export interface PathMapping {
   constant?: unknown;
 }
 
-export interface LookupTable {
-  tableName: string;
-  tableData: Record<string, unknown>;
-}
-
-/** The output of a run plus what each path mapping read and wrote, as normalized JsonPaths. */
+/** The output of a run plus what each mapping read and wrote, as normalized JsonPaths. */
 export interface TracedTransformation {
   output: unknown;
   trace: MappingTrace[];
@@ -37,7 +32,7 @@ export interface TracedTransformation {
   input?: unknown;
 }
 
-/** What the path mapping at `index` wrote; empty when it matched nothing. */
+/** What the mapping at `index` wrote; empty when it matched nothing. */
 export interface MappingTrace {
   index: number;
   writes: TracedWrite[];
@@ -54,7 +49,7 @@ export interface TracedWrite {
 export interface Spec {
   name: string;
   description?: string | null;
-  specification: TransformationModel;
+  specification: MappingSpec;
   version: number;
   isActive: boolean;
   createdAt?: string | null;

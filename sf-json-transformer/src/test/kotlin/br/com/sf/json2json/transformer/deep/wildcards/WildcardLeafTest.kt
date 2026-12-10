@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.wildcards
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.find
@@ -15,7 +15,7 @@ class WildcardLeafTest : DeepTransformationTest() {
 
     @Test
     fun `copies whole account objects when the source leaf is an object`() {
-        val result = transform(PathMapping(ACCOUNTS, "$.accounts[*]"))
+        val result = transform(Mapping(ACCOUNTS, "$.accounts[*]"))
 
         assertEquals(source.list(ACCOUNTS), result.find("$.accounts"))
     }
@@ -24,8 +24,8 @@ class WildcardLeafTest : DeepTransformationTest() {
     fun `merges fields from two rules into the same element of the target array`() {
         val result =
             transform(
-                PathMapping("$ACCOUNTS.id", "$.a[*].id"),
-                PathMapping("$ACCOUNTS.currency", "$.a[*].currency"),
+                Mapping("$ACCOUNTS.id", "$.a[*].id"),
+                Mapping("$ACCOUNTS.currency", "$.a[*].currency"),
             )
 
         val expected =

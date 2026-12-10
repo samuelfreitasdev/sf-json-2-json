@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Highlighter } from 'lucide-react';
 import type { MappingTrace } from '../../lib/types';
-import type { PathHighlight } from '../json/highlight';
+import { singleQuoted, type PathHighlight } from '../json/highlight';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { Badge } from '../ui/badge';
 
 /** Off, on the mapping under the mouse, or on the mapping clicked last (Esc clears it). */
 export type HighlightMode = 'off' | 'hover' | 'click';
 
-const MAPPING = /^\$\['pathMappings'\]\[(\d+)\]/;
+const MAPPING = /^\$\['mappings'\]\[(\d+)\]/;
 
 export interface MappingHighlight {
   /** The mapping highlighted, or null. */
@@ -18,12 +18,16 @@ export interface MappingHighlight {
   output: PathHighlight[];
   /** For the Spec pane's editor: picks the mapping under the mouse or the one clicked. */
   onSpecPointer: (path: string | null, action: 'hover' | 'click') => void;
+  /** For the Output pane's editor: picks the mapping that wrote the value under the mouse. */
+  onOutputPointer: (path: string | null, action: 'hover' | 'click') => void;
+  /** For a list of mappings: picks the mapping at [index] (null: none). */
+  select: (index: number | null, action: 'hover' | 'click') => void;
 }
 
 const NONE: PathHighlight[] = [];
 
 /**
- * Which path mapping of the spec is highlighted, and the values it read from the input and wrote
+ * Which mapping of the spec is highlighted, and the values it read from the input and wrote
  * to the output according to the trace of the last run (null while there is no current trace).
  */
 export function useMappingHighlight(
@@ -53,7 +57,7 @@ export function useMappingHighlight(
     const sources = new Set(writes.flatMap((w) => w.sources));
     const operands = new Set(writes.flatMap((w) => w.operands).filter((p) => !sources.has(p)));
     return {
-      spec: [{ path: `$['pathMappings'][${index}]`, kind: 'mapping' as const }],
+      spec: [{ path: `$['mappings'][${index}]`, kind: 'mapping' as const }],
       input: [
         ...[...sources].map((path) => ({ path, kind: 'source' as const })),
         ...[...operands].map((path) => ({ path, kind: 'operand' as const })),
@@ -62,14 +66,40 @@ export function useMappingHighlight(
     };
   }, [index, trace]);
 
-  const onSpecPointer = (path: string | null, action: 'hover' | 'click') => {
-    const match = path?.match(MAPPING);
-    const at = match ? Number(match[1]) : null;
+  const select = (at: number | null, action: 'hover' | 'click') => {
     if (mode === 'hover' && action === 'hover') setHovered(at);
     if (mode === 'click' && action === 'click') setPinned(at);
   };
 
-  return { index, ...highlights, onSpecPointer };
+  const onSpecPointer = (path: string | null, action: 'hover' | 'click') => {
+    const match = path?.match(MAPPING);
+    select(match ? Number(match[1]) : null, action);
+  };
+
+  const onOutputPointer = (path: string | null, action: 'hover' | 'click') =>
+    select(path === null ? null : writerOf(path, trace), action);
+
+  return { index, ...highlights, onSpecPointer, onOutputPointer, select };
+}
+
+/**
+ * The mapping that wrote the output value at [path], or the value it is part of: the last one, as
+ * a later write replaces an earlier one. Null when no mapping wrote it.
+ */
+function writerOf(path: string, trace: MappingTrace[] | null): number | null {
+  let writer: number | null = null;
+  let depth = -1;
+  for (const { index, writes } of trace ?? []) {
+    for (const { target } of writes) {
+      const written = singleQuoted(target);
+      const inside = path === written || path.startsWith(written + '[');
+      if (inside && written.length >= depth) {
+        writer = index;
+        depth = written.length;
+      }
+    }
+  }
+  return writer;
 }
 
 /** The highlight mode switch for the Debugger toolbar. */

@@ -1,9 +1,10 @@
 package br.com.sf.json2json.transformer.internal.path
 
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.transformer.internal.run.TransformationExecutor
 import com.jayway.jsonpath.DocumentContext
+import com.jayway.jsonpath.EvaluationListener
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
 
@@ -29,20 +30,25 @@ internal class PathManipulationService {
         srcPath: String,
         dstPath: String,
         source: DocumentContext,
-    ): List<PathMapping> = expandArrayPaths(PathMapping(source = srcPath, target = dstPath), source)
+    ): List<Mapping> =
+        expand(Mapping(source = srcPath, target = dstPath), source).map { it.mapping }
 
     /**
-     * Expands [mapping] like [expandArrayPaths] and carries its lookup table and operation to every
+     * Expands [mapping] like [expandArrayPaths] and carries its lookup and operation to every
      * expanded mapping. The `[*]` of an operand path (`operation.operandPath`) take the leading
      * source indexes, so `$[*].items[*].price` times `$[*].items[*].qty` multiplies the fields of
      * the same item, and `$[*].rate` reads the rate of the item's parent.
+     *
+     * Each element comes with its source value, read with all the others in one pass, and its
+     * target split into segments, so neither path is compiled again for each element.
      */
-    fun expandArrayPaths(mapping: PathMapping, source: DocumentContext): List<PathMapping> {
-        val srcPath = mapping.source ?: return listOf(mapping)
+    fun expand(mapping: Mapping, source: DocumentContext): List<PreparedMapping> {
+        val srcPath = mapping.source ?: return listOf(PreparedMapping(mapping))
         val dstPath = mapping.target
-        val srcPathTrimmed = srcPath.replace(WHITESPACE, "")
-        val dstPathTrimmed = dstPath.replace(WHITESPACE, "")
-        val unchanged = listOf(mapping.copy(source = srcPathTrimmed, target = dstPathTrimmed))
+        val srcPathTrimmed = JsonPathWildcardUtil.tidy(srcPath)
+        val dstPathTrimmed = JsonPathWildcardUtil.tidy(dstPath)
+        val unchanged =
+            listOf(PreparedMapping(mapping.copy(source = srcPathTrimmed, target = dstPathTrimmed)))
 
         val srcWildcards = countWildcards(srcPathTrimmed)
         val dstWildcards = countWildcards(dstPathTrimmed)
@@ -54,29 +60,62 @@ internal class PathManipulationService {
         val wildcardPositions = pattern.indices.filter { pattern[it] == WILDCARD }
         if (wildcardPositions.size != srcWildcards) return unchanged
 
-        val matches = mutableListOf<Pair<String, List<Int>>>()
-        for (concretePath in concretePaths(srcPathTrimmed, source)) {
-            val concrete = segments(concretePath)
-            if (concrete.size != pattern.size) return unchanged
-            val indexes = wildcardPositions.map { concrete[it].removeSurrounding("[", "]").toInt() }
-            matches += concretePath to indexes
+        val found = matches(srcPathTrimmed, source)
+        val concretes = ArrayList<List<PathSegment>>(found.size)
+        for (match in found) {
+            val concrete = PathSegment.parse(match.path)
+            if (concrete == null || concrete.size != pattern.size) return unchanged
+            concretes += concrete
         }
+        val target = targetTemplate(dstPathTrimmed, dstWildcards)
 
         val counters = mutableMapOf<List<Int>, Int>()
-        return matches.map { (concretePath, indexes) ->
+        return found.mapIndexed { position, match ->
+            val concrete = concretes[position]
+            val indexes = wildcardPositions.map { concrete[it].index ?: return unchanged }
             val targetIndexes =
                 if (dstWildcards == srcWildcards) {
                     indexes
                 } else {
                     val prefix = indexes.take(dstWildcards - 1)
-                    val position = counters.merge(prefix, 1, Int::plus)!! - 1
-                    prefix + position
+                    val counter = counters.merge(prefix, 1, Int::plus)!! - 1
+                    prefix + counter
                 }
-            mapping.copy(
-                source = concretePath,
-                target = replaceWildcards(dstPathTrimmed, targetIndexes),
-                operation = mapping.operation?.withOperandAt(indexes),
+            PreparedMapping(
+                mapping.copy(
+                    // JsonPath prints keys unescaped: escape the rare ones it could not read back.
+                    source =
+                        if (concrete.any { it.needsEscaping }) PathSegment.text(concrete)
+                        else match.path,
+                    target = replaceWildcards(dstPathTrimmed, targetIndexes),
+                    operation = mapping.operation?.withOperandAt(indexes),
+                ),
+                match.value,
+                target?.let { resolve(it, targetIndexes) },
             )
+        }
+    }
+
+    /**
+     * The segments of [target], with its [wildcards] `[*]` left to resolve; null when it would not
+     * be definite once they are, or when it cannot be split, so each element compiles its own
+     * target as before and gets the same error.
+     */
+    private fun targetTemplate(target: String, wildcards: Int): List<PathSegment>? {
+        if (!JsonPath.compile(replaceWildcards(target, List(wildcards) { 0 })).isDefinite) {
+            return null
+        }
+        val segments = PathSegment.parse(JsonPath.compile(target).path) ?: return null
+        return segments.takeIf {
+            it.count { segment -> segment === PathSegment.WILDCARD } == wildcards
+        }
+    }
+
+    /** [template] with its wildcards replaced, left to right, by [indexes]. */
+    private fun resolve(template: List<PathSegment>, indexes: List<Int>): List<PathSegment> {
+        var next = 0
+        return template.map {
+            if (it === PathSegment.WILDCARD) PathSegment.index(indexes[next++]) else it
         }
     }
 
@@ -104,6 +143,29 @@ internal class PathManipulationService {
 
     fun replaceWildCardWith(target: String, index: Int): String {
         return target.replace(WILDCARD, "[$index]")
+    }
+
+    /** A definite [path] that a path matched, and the [value] it has. */
+    private class Match(val path: String, val value: Any?)
+
+    /**
+     * What [path] matches in [source], in order: the same paths as [concretePaths], with their
+     * values, from one read.
+     */
+    private fun matches(path: String, source: DocumentContext): List<Match> {
+        val found = mutableListOf<Match>()
+        val configuration =
+            source
+                .configuration()
+                .addOptions(Option.SUPPRESS_EXCEPTIONS)
+                .addEvaluationListeners(
+                    {
+                        found += Match(it.path(), it.result())
+                        EvaluationListener.EvaluationContinuation.CONTINUE
+                    },
+                )
+        JsonPath.using(configuration).parse(source.json<Any?>()).read<Any?>(path)
+        return found
     }
 
     /** Returns the normalized definite paths (e.g. `$[0]['a'][1]`) matched by [path]. */
@@ -136,7 +198,6 @@ internal class PathManipulationService {
 
     private companion object {
         const val WILDCARD = "[*]"
-        val WHITESPACE = "\\s".toRegex()
         val INDEX = Regex("""\[\d+]""")
         val SEGMENT = Regex("""\['(?:[^'\\]|\\.)*'\]|\[[^\]]*\]""")
     }

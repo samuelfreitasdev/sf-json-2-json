@@ -3,7 +3,7 @@ plugins {
     id("app.publish")
 }
 
-description = "Transforms one JSON document into another with declarative JSONPath mappings."
+description = "Transforms one JSON document into another with declarative JSONMappings."
 
 dependencies {
     // The spec model and the API types come from sf-core, so users get it with the library.

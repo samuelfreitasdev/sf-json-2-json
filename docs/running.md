@@ -119,7 +119,7 @@ To reproduce a problem, add a scenario file in
 
   ```bash
   curl -s localhost:8080/api/transform/trace -H 'Content-Type: application/json' \
-    -d '{"input": {"a": 1}, "specification": {"pathMappings": [{"source": "$.a", "target": "$.b"}]}}'
+    -d '{"input": {"a": 1}, "specification": {"mappings": [{"source": "$.a", "target": "$.b"}]}}'
   ```
 
 ### Logs and data

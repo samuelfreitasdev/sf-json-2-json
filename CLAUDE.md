@@ -7,8 +7,8 @@ Guidance for Claude Code when working in this repository. Module details live ne
 ## What this project is
 
 **sf-json2json** is a Kotlin library that transforms one JSON document into another using
-declarative **JSONPath** specifications (`source` path → `target` path, plus constants, lookup
-tables and arithmetic/string/boolean/date operations). Around the library there is a Spring Boot
+declarative **JSONPath** specifications (`source` path → `target` path, plus constants, lookups
+and arithmetic/string/boolean/date operations). Around the library there is a Spring Boot
 (WebFlux + R2DBC) service that stores and versions specifications in PostgreSQL, and a React web
 client (`sf-webcli`) to edit and test specs.
 
@@ -19,7 +19,7 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 | Module                | Role                                                                                                  |
 |-----------------------|-------------------------------------------------------------------------------------------------------|
 | `buildSrc`            | Convention plugins: `app.base` (Kotlin JVM, Spotless/ktfmt, JUnit Platform) and `app.publish` (Maven Central). Modules declare coroutines, logging and reflection themselves, so the library's POM only lists what it uses.                |
-| `sf-core`             | Published with the library: the transformation model (`TransformationModel`, `PathMapping`, `Operation`, `LookupTable`, trace types) and the `EntityTransformerApi` port. |
+| `sf-core`             | Published with the library: the transformation model (`MappingSpec`, `Mapping`, `Operation`, `ProcessorStep`, trace types) and the `EntityTransformerApi` port. |
 | `sf-domain`           | The app's domain, not published: `Specification`, `SpecificationSummary`, the `SpecificationPort` port and its exceptions. |
 | `sf-json-transformer` | The JSONPath transformation engine (implements `EntityTransformerApi`). Uses Jackson 3 through JsonPath's `Jackson3JsonProvider`/`Jackson3MappingProvider`. |
 | `sf-repository`       | R2DBC adapter for `SpecificationPort` + Flyway migrations (`src/main/resources/db/migration`).        |
@@ -44,7 +44,7 @@ CI builds on 21 and 25, and the Docker image runs on 25. Always use the wrapper.
 ./gradlew build                                   # compile + tests + spotlessCheck
 ./gradlew compileKotlin compileTestKotlin         # fast compile check
 ./gradlew :sf-json-transformer:test               # library tests
-./gradlew :sf-json-transformer:test --tests '*JsonPathExtensionsTest*'
+./gradlew :sf-json-transformer:test --tests '*DeeplySetTest*'
 ./gradlew spotlessApply                           # format (ktfmt kotlinlang style)
 docker compose up -d                              # PostgreSQL on :5432 (db sf-json-2-json)
 ./gradlew :sf-app:bootRun                         # run the API (also starts compose via spring-boot-docker-compose)
@@ -184,7 +184,8 @@ Say in the PR when one of these is knowingly bent.
   through its domain); the app modules are not published.
 - `./gradlew publishToMavenLocal` works for `-SNAPSHOT` versions; a release version needs a
   signing key, as Maven Central requires.
-- The `Publish` workflow publishes on a `v*.*.*` tag (or by hand) and checks the tag matches
+- The `Publish` workflow runs only when started by hand: its `v*.*.*` tag trigger is disabled
+  for now, so tagging a release on `main` publishes nothing. It checks the tag matches
   `version`. It needs the Central and signing secrets listed in the workflow, and the group must
   be a namespace verified in the Central Portal account those secrets belong to. The repository
   is public; the job is skipped only if it is made private again.

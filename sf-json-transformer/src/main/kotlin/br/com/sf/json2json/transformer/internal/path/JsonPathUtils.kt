@@ -2,18 +2,23 @@ package br.com.sf.json2json.transformer.internal.path
 
 import br.com.sf.json2json.transformer.ErrorCode
 import com.jayway.jsonpath.DocumentContext
-import com.jayway.jsonpath.InvalidModificationException
 import com.jayway.jsonpath.JsonPath
-import com.jayway.jsonpath.PathNotFoundException
-import kotlin.math.max
 
 /** Writes values at definite paths, creating the objects and lists on the way. */
 internal class JsonPathUtils {
 
     companion object {
         /**
-         * Sets [value] at [path], creating missing parents (objects, or lists when the next segment
-         * is an index). JsonPath's own `set` does nothing when a parent is missing.
+         * Sets [value] at [path], creating missing parents: an object, or a list when the next
+         * segment is an index. JsonPath's own `set` does nothing when a parent is missing.
+         *
+         * It walks the document's maps and lists directly. Going through JsonPath for each prefix
+         * of the path compiled and read it again from the root, once per level and per value
+         * written, and contended on JsonPath's shared path cache when documents ran in parallel.
+         *
+         * A missing or `null` parent is replaced by the container the next segment needs. A list
+         * grows up to the index: its gaps are `null` when it holds the values written, and empty
+         * containers otherwise, so deeper segments can be created in them.
          */
         fun deeplySet(
             json: DocumentContext,
@@ -23,94 +28,76 @@ internal class JsonPathUtils {
             if (!path.isDefinite) {
                 throw ErrorCode.TARGET_NOT_DEFINITE.failure(path.path)
             }
-
-            // The compiled path is in bracket notation (`$['a b']['c.d'][0]`), so keys with
-            // spaces, dots or quotes survive; keep that notation while walking it.
-            val parts = SEGMENT.findAll(path.path).toList()
-
-            var currentPath = "$"
-            var prevPath: String
-
-            // traverse the JSON path and create parent if it doesn't already exist
-            for ((position, segment) in parts.withIndex()) {
-                val quotedKey = segment.groups[1]?.value
-                val isNodeArray = quotedKey == null
-                val node = if (isNodeArray) segment.groupValues[2] else unescape(quotedKey!!)
-
-                prevPath = currentPath
-                currentPath =
-                    if (isNodeArray) "$currentPath[$node]" else "$currentPath['$quotedKey']"
-
-                val nodeValue = readOrNull(json, currentPath)
-
-                /**
-                 * if element is an array, then do the following
-                 * 1. if there is existing array, check if it has enough capacity, if not expand it
-                 * 2. create a new array with an initial capacity if none exists yet
-                 */
-                if (isNodeArray) {
-                    val nodeIndex = node.toInt()
-                    var expandSize = nodeIndex + 1
-                    var arrayNode: MutableList<Any?>?
-
-                    val prevNodeValue = readOrNull(json, prevPath)
-                    if (prevNodeValue is MutableList<*>) {
-                        arrayNode = prevNodeValue as MutableList<Any?>?
-                        // re-adjust expand size to account for existing size
-                        expandSize = max(expandSize - arrayNode!!.size, 0)
-                    } else if (prevNodeValue == null) {
-                        arrayNode = mutableListOf()
-                    } else {
-                        // an index into an object or a value would replace what is there
-                        throw notWritable(currentPath, null)
-                    }
-
-                    // expand the array: gaps in a list of values stay null, gaps in a list of
-                    // objects become empty objects so deeper segments can be created in them
-                    val isLeafArray = segment == parts.last()
-                    repeat(expandSize) {
-                        arrayNode.add(if (isLeafArray) null else linkedMapOf<String, Any?>())
-                    }
-
-                    // set the array back to the json
-                    json.set(prevPath, arrayNode)
-                } else if (nodeValue == null) {
-                    try {
-                        // a list when the next segment is an index, so it is extended above
-                        val isListNext = parts.getOrNull(position + 1)?.groups?.get(1) == null
-                        val created: Any =
-                            if (isListNext && position < parts.lastIndex) mutableListOf<Any?>()
-                            else linkedMapOf<String, Any?>()
-                        json.put(prevPath, node, created)
-                    } catch (ex: InvalidModificationException) {
-                        throw notWritable(currentPath, ex)
-                    }
-                }
-            }
-
-            // all the missing path should be created already, now just set it
-            json.set(path, value)
-
-            return json.json()
+            val segments = PathSegment.parse(path.path) ?: throw notWritable(path.path)
+            return deeplySet(json, segments, value)
         }
 
-        private fun notWritable(path: String, cause: Exception?) =
-            ErrorCode.TARGET_NOT_WRITABLE.failure(path, cause = cause)
+        /** Sets [value] at the definite path made of [segments], like the other [deeplySet]. */
+        fun deeplySet(
+            json: DocumentContext,
+            segments: List<PathSegment>,
+            value: Any?,
+        ): LinkedHashMap<String, Any?> {
+            if (segments.isEmpty()) throw notWritable("$")
 
-        /** `['quoted key']` (group 1, still escaped) or `[index]` (group 2). */
-        private val SEGMENT = Regex("""\['((?:[^'\\]|\\.)*)'\]|\[(\d+)\]""")
+            val root = json.json<LinkedHashMap<String, Any?>>()
+            var parent: Any? = root
+            for (position in segments.indices) {
+                val segment = segments[position]
+                val container =
+                    segment.containerIn(parent)
+                        ?: throw notWritable(PathSegment.text(segments.subList(0, position + 1)))
+                if (position == segments.lastIndex) {
+                    segment.put(container, value)
+                } else {
+                    parent = segment.childIn(container, segments[position + 1])
+                }
+            }
+            return root
+        }
 
-        private fun unescape(key: String): String = key.replace(Regex("""\\(.)"""), "$1")
+        private fun notWritable(path: String) = ErrorCode.TARGET_NOT_WRITABLE.failure(path)
 
         /**
-         * Reads [path] returning `null` when it does not exist, regardless of whether the
-         * configuration has [com.jayway.jsonpath.Option.SUPPRESS_EXCEPTIONS] enabled.
+         * The list (for an index) or the object (for a key) this segment is read in, if [parent] is
+         * one.
          */
-        private fun readOrNull(json: DocumentContext, path: String): Any? =
-            try {
-                json.read<Any?>(path)
-            } catch (_: PathNotFoundException) {
-                null
+        private fun PathSegment.containerIn(parent: Any?): Any? =
+            if (index != null) parent as? MutableList<*> else parent as? MutableMap<*, *>
+
+        /** An empty container that this segment can be written into. */
+        private fun PathSegment.newContainer(): Any =
+            if (index != null) mutableListOf<Any?>() else linkedMapOf<String, Any?>()
+
+        /**
+         * What this segment names in [container], created for [next] when it is missing or `null`.
+         */
+        @Suppress("UNCHECKED_CAST")
+        private fun PathSegment.childIn(container: Any, next: PathSegment): Any? {
+            if (index != null) {
+                val list = container as MutableList<Any?>
+                grow(list) { next.newContainer() }
+                return list[index] ?: next.newContainer().also { list[index] = it }
             }
+            val map = container as MutableMap<String, Any?>
+            return map[key] ?: next.newContainer().also { map[key!!] = it }
+        }
+
+        /** Writes [value] at this segment of [container]. */
+        @Suppress("UNCHECKED_CAST")
+        private fun PathSegment.put(container: Any, value: Any?) {
+            if (index != null) {
+                val list = container as MutableList<Any?>
+                grow(list) { null }
+                list[index] = value
+            } else {
+                (container as MutableMap<String, Any?>)[key!!] = value
+            }
+        }
+
+        /** Adds [gap]s to [list] until it has this segment's index. */
+        private fun PathSegment.grow(list: MutableList<Any?>, gap: () -> Any?) {
+            while (list.size <= index!!) list.add(gap())
+        }
     }
 }

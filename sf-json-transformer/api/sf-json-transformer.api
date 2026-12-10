@@ -1,5 +1,5 @@
 public final class br/com/sf/json2json/transformer/CompiledSpec {
-	public final fun getModel ()Lbr/com/sf/json2json/core/transformer/model/TransformationModel;
+	public final fun getModel ()Lbr/com/sf/json2json/core/transformer/model/MappingSpec;
 	public final fun trace (Ljava/lang/Object;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
 	public final fun transform (Ljava/lang/Object;)Ljava/util/Map;
 }
@@ -14,13 +14,13 @@ public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
 	public static final field AMBIGUOUS_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field CONSTANT_NOT_SCALAR Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field CONSTANT_WITH_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field DUPLICATE_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field INVALID_LOOKUP_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field INVALID_PATH Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field INVALID_PROCESSOR_ARGS Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field INVALID_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field LOOKUP_NAME_TOO_LONG Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field MISSING_TABLE_NAME Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field OPERAND_HAS_MORE_WILDCARDS Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field OPERATION_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field OPERATOR_WITHOUT_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field PROCESSOR_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;
@@ -28,13 +28,13 @@ public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
 	public static final field SOURCE_NOT_READABLE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field SOURCE_NOT_SCALAR Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field SPEC_NOT_READABLE Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field TABLE_NAME_TOO_LONG Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field TARGET_HAS_MORE_WILDCARDS Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field TARGET_NOT_DEFINITE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field TARGET_NOT_DEFINITE_OR_WILDCARD Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field TARGET_NOT_WRITABLE Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field TARGET_OUTSIDE_OBJECT Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field UNARY_OPERATOR_WITH_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
-	public static final field UNKNOWN_LOOKUP_TABLE Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field UNKNOWN_LOOKUP Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field UNKNOWN_OPERATOR Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field UNKNOWN_PROCESSOR Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field WILDCARD_TARGET_WITHOUT_LIST_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
@@ -52,11 +52,11 @@ public final class br/com/sf/json2json/transformer/JsonTransformer : br/com/sf/j
 	public static final field Companion Lbr/com/sf/json2json/transformer/JsonTransformer$Companion;
 	public fun <init> ()V
 	public static final fun builder ()Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
-	public final fun compile (Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Lbr/com/sf/json2json/transformer/CompiledSpec;
+	public final fun compile (Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)Lbr/com/sf/json2json/transformer/CompiledSpec;
 	public final fun compile (Ljava/lang/String;)Lbr/com/sf/json2json/transformer/CompiledSpec;
-	public fun trace (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
-	public fun transform (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Ljava/util/Map;
-	public fun validate (Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)V
+	public fun trace (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
+	public fun transform (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)Ljava/util/Map;
+	public fun validate (Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)V
 }
 
 public final class br/com/sf/json2json/transformer/JsonTransformer$Builder {
@@ -108,7 +108,7 @@ public final class br/com/sf/json2json/transformer/Processor$Companion {
 }
 
 public abstract interface class br/com/sf/json2json/transformer/SpecRule {
-	public abstract fun validate (Lbr/com/sf/json2json/core/transformer/model/TransformationModel;)Ljava/util/List;
+	public abstract fun validate (Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)Ljava/util/List;
 }
 
 public final class br/com/sf/json2json/transformer/SpecValidationException : br/com/sf/json2json/transformer/Json2JsonException {
@@ -118,20 +118,27 @@ public final class br/com/sf/json2json/transformer/SpecValidationException : br/
 }
 
 public final class br/com/sf/json2json/transformer/TransformationException : br/com/sf/json2json/transformer/Json2JsonException {
+	public fun <init> (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;)V
 	public fun <init> (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;Ljava/lang/Throwable;)V
-	public synthetic fun <init> (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getCode ()Lbr/com/sf/json2json/transformer/ErrorCode;
+	public final fun getMapping ()Ljava/lang/Integer;
 }
 
 public final class br/com/sf/json2json/transformer/ValidationError {
 	public fun <init> (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;)V
+	public fun <init> (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lbr/com/sf/json2json/transformer/ErrorCode;
 	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;)Lbr/com/sf/json2json/transformer/ValidationError;
-	public static synthetic fun copy$default (Lbr/com/sf/json2json/transformer/ValidationError;Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;ILjava/lang/Object;)Lbr/com/sf/json2json/transformer/ValidationError;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun copy (Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;Ljava/lang/Integer;)Lbr/com/sf/json2json/transformer/ValidationError;
+	public static synthetic fun copy$default (Lbr/com/sf/json2json/transformer/ValidationError;Lbr/com/sf/json2json/transformer/ErrorCode;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Lbr/com/sf/json2json/transformer/ValidationError;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCode ()Lbr/com/sf/json2json/transformer/ErrorCode;
 	public final fun getDescription ()Ljava/lang/String;
+	public final fun getMapping ()Ljava/lang/Integer;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

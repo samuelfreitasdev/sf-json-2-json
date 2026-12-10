@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.depth
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.depth.support.NestedLists
 import br.com.sf.json2json.transformer.depth.support.NestedLists.All
@@ -24,10 +24,10 @@ class AnyDepthPropertyTest {
     private val transformer = JsonTransformer()
     private val config = PropTestConfig(iterations = 300)
 
-    private fun transform(data: List<Map<String, Any?>>, mappings: List<PathMapping>) =
-        transformer.transform(mapOf("data" to data), TransformationModel(pathMappings = mappings))
+    private fun transform(data: List<Map<String, Any?>>, mappings: List<Mapping>) =
+        transformer.transform(mapOf("data" to data), MappingSpec(mappings = mappings))
 
-    private fun constant(target: String) = PathMapping(null, target, constant = "X")
+    private fun constant(target: String) = Mapping(null, target, constant = "X")
 
     @Test
     fun `a constant filling a list marks exactly the elements its path reaches, in any order`() =
@@ -62,7 +62,7 @@ class AnyDepthPropertyTest {
                     }
                 val expected = ids?.let { mapOf("ids" to it) } ?: emptyMap()
 
-                val mapping = PathMapping(NestedLists.path("$.data", steps, "id"), "$.ids[*]")
+                val mapping = Mapping(NestedLists.path("$.data", steps, "id"), "$.ids[*]")
                 assertEquals(
                     expected,
                     transform(generated.data, listOf(mapping)),

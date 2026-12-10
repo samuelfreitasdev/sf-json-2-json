@@ -1,6 +1,5 @@
 package br.com.sf.json2json.transformer.internal.run
 
-import br.com.sf.json2json.core.transformer.model.LookupTable
 import br.com.sf.json2json.transformer.ErrorCode
 import com.jayway.jsonpath.Configuration
 
@@ -9,22 +8,22 @@ internal class LookupService {
 
     fun performLookup(
         srcValue: Any?,
-        tableName: String?,
-        lookupTables: List<LookupTable>,
+        lookupName: String?,
+        lookups: Map<String, Map<String, Any?>?>,
         configuration: Configuration,
     ): Any? {
-        if (tableName == null) {
+        if (lookupName == null) {
             return srcValue
         }
 
-        val lookupTable = findLookupTable(tableName, lookupTables)
+        val table = lookups[lookupName] ?: throw ErrorCode.UNKNOWN_LOOKUP.failure(lookupName)
 
         if (configuration.jsonProvider().isArray(srcValue)) {
             val srcValues = srcValue as List<Any?>
-            return srcValues.map { value -> translate(value, lookupTable.tableData) }
+            return srcValues.map { value -> translate(value, table) }
         }
 
-        return translate(srcValue, lookupTable.tableData)
+        return translate(srcValue, table)
     }
 
     /**
@@ -40,10 +39,5 @@ internal class LookupService {
                 else -> return value
             }
         return if (key in table) table[key] else value
-    }
-
-    private fun findLookupTable(tableName: String, lookupTables: List<LookupTable>): LookupTable {
-        return lookupTables.find { it.tableName == tableName }
-            ?: throw ErrorCode.UNKNOWN_LOOKUP_TABLE.failure(tableName)
     }
 }

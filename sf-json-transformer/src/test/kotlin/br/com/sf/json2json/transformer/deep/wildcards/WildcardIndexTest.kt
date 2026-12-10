@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.wildcards
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.component6
@@ -17,7 +17,7 @@ class WildcardIndexTest : DeepTransformationTest() {
 
     @Test
     fun `maps 5 source wildcards to 5 target wildcards keeping every array index`() {
-        val result = transform(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].b[*].a[*].id"))
+        val result = transform(Mapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].b[*].a[*].id"))
 
         assertSameAtIndexes("$ACCOUNTS.id", result) { (r, c, ci, b, a) ->
             "$.r[$r].c[$c].ci[$ci].b[$b].a[$a].id"
@@ -30,8 +30,7 @@ class WildcardIndexTest : DeepTransformationTest() {
         val pinned = "$.bank.regions[0].countries[0].cities[1].branches[0].accounts"
         assertFalse(source.read<Map<String, Any?>>("$pinned[1]").containsKey("balance"))
 
-        val result =
-            transform(PathMapping("$ACCOUNTS.balance", "$.r[*].c[*].ci[*].b[*].a[*].balance"))
+        val result = transform(Mapping("$ACCOUNTS.balance", "$.r[*].c[*].ci[*].b[*].a[*].balance"))
 
         assertSameAtIndexes("$ACCOUNTS.balance", result) { (r, c, ci, b, a) ->
             "$.r[$r].c[$c].ci[$ci].b[$b].a[$a].balance"
@@ -45,7 +44,7 @@ class WildcardIndexTest : DeepTransformationTest() {
         // pinned by scripts/generate_deep_bank.py: accounts[1] of this branch has no balance
         val accounts = "$.bank.regions[0].countries[0].cities[1].branches[0].accounts"
 
-        val result = transform(PathMapping("$accounts[*].balance", "$.a[*].balance"))
+        val result = transform(Mapping("$accounts[*].balance", "$.a[*].balance"))
 
         assertSameAtIndexes("$accounts[*].balance", result) { "$.a[${it.last()}].balance" }
         val target = result.read<List<Map<String, Any?>>>("$.a")
@@ -57,7 +56,7 @@ class WildcardIndexTest : DeepTransformationTest() {
     fun `leaves a null gap in a list of values when an account has no balance`() {
         val accounts = "$.bank.regions[0].countries[0].cities[1].branches[0].accounts"
 
-        val result = transform(PathMapping("$accounts[*].balance", "$.balances[*]"))
+        val result = transform(Mapping("$accounts[*].balance", "$.balances[*]"))
 
         val expected = source.read<List<Map<String, Any?>>>(accounts).map { it["balance"] }
         assertEquals(expected, result.read<List<Any?>>("$.balances"))
@@ -69,7 +68,7 @@ class WildcardIndexTest : DeepTransformationTest() {
 
         val result =
             transform(
-                PathMapping(
+                Mapping(
                     "$accounts[*].balance",
                     "$.a[*].b",
                     operation = op("ADD", 10),
@@ -85,8 +84,7 @@ class WildcardIndexTest : DeepTransformationTest() {
 
     @Test
     fun `maps 6 wildcards ending in a tags array keeping every index`() {
-        val result =
-            transform(PathMapping("$ACCOUNTS.tags[*]", "$.r[*].c[*].ci[*].b[*].a[*].tags[*]"))
+        val result = transform(Mapping("$ACCOUNTS.tags[*]", "$.r[*].c[*].ci[*].b[*].a[*].tags[*]"))
 
         assertSameAtIndexes("$ACCOUNTS.tags[*]", result) { (r, c, ci, b, a, t) ->
             "$.r[$r].c[$c].ci[$ci].b[$b].a[$a].tags[$t]"

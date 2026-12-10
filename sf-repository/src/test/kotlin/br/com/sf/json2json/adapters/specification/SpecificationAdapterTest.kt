@@ -1,9 +1,8 @@
 package br.com.sf.json2json.adapters.specification
 
 import br.com.sf.json2json.adapters.specification.support.RepositoryTest
-import br.com.sf.json2json.core.transformer.model.LookupTable
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.domain.exception.SpecificationAlreadyExistsException
 import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
 import br.com.sf.json2json.domain.model.Specification
@@ -27,13 +26,12 @@ class SpecificationAdapterTest : RepositoryTest() {
     fun `stores a new specification as active version 1 with its model and description`() =
         runBlocking {
             val model =
-                TransformationModel(
-                    lookupTables =
-                        listOf(LookupTable("codes", mapOf("1" to true, "2" to listOf(3)))),
-                    pathMappings =
+                MappingSpec(
+                    lookups = mapOf("codes" to mapOf("1" to true, "2" to listOf(3))),
+                    mappings =
                         listOf(
-                            PathMapping(source = "$.a", target = "$.b", lookupTable = "codes"),
-                            PathMapping(
+                            Mapping(source = "$.a", target = "$.b", lookup = "codes"),
+                            Mapping(
                                 target = "$.c",
                                 constant = 10,
                             ),
@@ -117,11 +115,11 @@ class SpecificationAdapterTest : RepositoryTest() {
     }
 
     private fun mapping(target: String) =
-        TransformationModel(pathMappings = listOf(PathMapping(source = "$.a", target = target)))
+        MappingSpec(mappings = listOf(Mapping(source = "$.a", target = target)))
 
     private fun spec(
         name: String,
-        model: TransformationModel = mapping("$.b"),
+        model: MappingSpec = mapping("$.b"),
         description: String? = null,
     ) = Specification(name = name, specification = model, description = description)
 }

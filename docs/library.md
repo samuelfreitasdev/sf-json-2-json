@@ -7,7 +7,7 @@ the errors) is in package `br.com.sf.json2json.transformer`; everything under
 
 ## Installation
 
-The artifacts are ready for Maven Central; 2.0.0 is released on GitHub but not published there
+The artifacts are ready for Maven Central; 3.0.0 is released on GitHub but not published there
 yet. Until it is, install them in your local Maven repository from the sources (JDK 21+); the
 default branch, `develop`, builds the next snapshot:
 
@@ -17,7 +17,7 @@ default branch, `develop`, builds the next snapshot:
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:2.1.0-SNAPSHOT") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.0.0-SNAPSHOT") }
 ```
 
 ## Usage
@@ -30,8 +30,8 @@ array) or JSON text. The input is never changed.
 val transformer = JsonTransformer()
 val spec =
     transformer.compile(
-        TransformationModel(
-            pathMappings = listOf(PathMapping(source = "$.order.id", target = "$.invoice.number"))
+        MappingSpec(
+            mappings = listOf(Mapping(source = "$.order.id", target = "$.invoice.number"))
         )
     ) // throws SpecValidationException when invalid; compile(specJson) reads a spec as text
 
@@ -42,6 +42,34 @@ spec.transform("""{ "order": { "id": "ORD-2" } }""")     // {invoice={number=ORD
 `JsonTransformer` also implements the `EntityTransformerApi` port from `sf-core`
 (`transform(input, model)`, `trace`, `validate`), which compiles the spec on each call. Both
 classes are thread-safe.
+
+### Many inputs in parallel
+
+A `CompiledSpec` holds no state between calls, so one compiled spec can transform many inputs at
+the same time, on as many threads as you like. The library starts no threads itself: the caller
+chooses them. A transformation is CPU work with no I/O, so a pool sized to the CPU cores fits it
+best. Compile once, then share the spec:
+
+```kotlin
+val spec = JsonTransformer().compile(specJson)
+
+// Kotlin coroutines: Dispatchers.Default has one thread per core.
+val outputs = coroutineScope {
+    inputs.map { input -> async(Dispatchers.Default) { spec.transform(input) } }.awaitAll()
+}
+```
+
+```java
+// Java: a parallel stream runs on the common ForkJoinPool, also sized to the cores.
+List<Map<String, Object>> outputs = inputs.parallelStream().map(spec::transform).toList();
+```
+
+- In both examples, the first input that fails (`TransformationException`) fails the whole batch.
+  To keep a result for each input, catch inside the task: `runCatching { spec.transform(input) }`.
+- Your own `Operator`s and `Processor`s run on the same threads, so they must be thread-safe too:
+  keep them free of shared mutable state.
+- In a server built on an event loop (WebFlux, Ktor), run transformations of large inputs on
+  such a pool, not on the event loop: `withContext(Dispatchers.Default) { spec.transform(input) }`.
 
 ### From Java
 
@@ -54,11 +82,11 @@ JsonTransformer custom =
                 .nullValuePolicy(NullValuePolicy.OMIT)
                 .operator(Operator.unary("UPPER", ValueType.TEXT, v -> ((String) v).toUpperCase()))
                 .build();
-TransformationModel model =
-        new TransformationModel(List.of(), List.of(new PathMapping("$.order.id", "$.invoice.number")));
+MappingSpec model =
+        new MappingSpec(Map.of(), List.of(new Mapping("$.order.id", "$.invoice.number")));
 ```
 
-The model classes have constructors without their optional fields (`new PathMapping(source,
+The model classes have constructors without their optional fields (`new Mapping(source,
 target)`, `new Operation("NOT")`), and Kotlin properties read as getters
 (`error.getErrors()`, `error.getCode()`).
 
@@ -83,7 +111,7 @@ cannot read the spec model's data classes.
 
 ## Tracing
 
-`trace` returns the output plus, for each mapping by its index in `pathMappings`, the input paths
+`trace` returns the output plus, for each mapping by its index in `mappings`, the input paths
 it read and the output paths it wrote:
 
 ```kotlin
@@ -111,8 +139,8 @@ val transformer =
         .operator(Operator.binary("MAX", ValueType.NUMBER) { a, b -> maxOf((a as Number).toDouble(), (b as Number).toDouble()) })
         .processor(Processor.of("UNWRAP_ITEMS") { document, _ -> (document as Map<*, *>)["items"] })
         .rule { spec ->
-            if (spec.lookupTables.isEmpty()) emptyList()
-            else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookup tables are not allowed"))
+            if (spec.lookups.isEmpty()) emptyList()
+            else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookups are not allowed"))
         }
         .build()
 ```
@@ -133,7 +161,7 @@ val transformer =
   Reject a document with `require(...)`, which fails with `PROCESSOR_FAILED` and your message.
   Keep them free of network calls: fetch what an enricher needs before transforming, and give it
   to the processor. A name already taken makes `build()` throw `IllegalArgumentException`.
-- **Rules** (`SpecRule`) check the whole `TransformationModel` on each `compile` and return its
+- **Rules** (`SpecRule`) check the whole `MappingSpec` on each `compile` and return its
   problems, usually with the `RULE_FAILED` code and your own description. They run after the
   built-in rules, and all errors are reported together.
 
@@ -141,8 +169,8 @@ val transformer =
 
 | Exception                               | When                                                                 |
 |-----------------------------------------|----------------------------------------------------------------------|
-| `SpecValidationException` | The spec is invalid (see [Validation](spec-reference.md#validation)). Thrown before anything runs; `errors` lists every problem as an `ErrorCode` and a description, and the message has one line per error. |
-| `TransformationException`               | The spec is valid but cannot be applied to this input, and `code` says why: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read, a target that would replace what an earlier mapping wrote (a key below a value, an index into an object). |
+| `SpecValidationException` | The spec is invalid (see [Validation](spec-reference.md#validation)). Thrown before anything runs; `errors` lists every problem as an `ErrorCode`, a description and, for a problem in a mapping, its index in `mappings` (`mapping`); the message has one line per error. |
+| `TransformationException`               | The spec is valid but cannot be applied to this input, and `code` says why: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read, a target that would replace what an earlier mapping wrote (a key below a value, an index into an object). `mapping` is the index of the mapping that failed, null when a processor did. |
 
 Both extend `Json2JsonException` and are unchecked; their codes are the `ErrorCode` enum. Messages
 come from `jsonpath_transformer_resource_bundle.properties`.

@@ -1,8 +1,8 @@
 package br.com.sf.json2json.adapters.specification
 
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.domain.model.Specification
-import java.time.LocalDateTime
+import java.time.Instant
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Column
@@ -12,9 +12,9 @@ import org.springframework.data.relational.core.mapping.Table
 data class SpecificationEntity(
     @Id val id: Long? = null,
     val name: String,
-    val specification: TransformationModel,
+    val specification: MappingSpec,
     val description: String? = null,
-    @CreatedDate @Column("created_at") val createdAt: LocalDateTime? = null,
+    @CreatedDate @Column("created_at") val createdAt: Instant? = null,
     val version: Int,
     @Column("is_active") val isActive: Boolean = true,
 ) {

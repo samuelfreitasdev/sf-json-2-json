@@ -6,6 +6,97 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-10
+
+### Added
+
+- The Debugger shows how long its runs take: the engine's time, the round trip and what is left
+  for the network and JSON, as median, p95 and minimum over the runs of the current spec and
+  input, the response size, a chart of the last 40 runs, and **Run 20×** for steadier figures.
+  `/api/transform` and `/api/transform/trace` tell the engine's time in a `Server-Timing` header
+  ([#74](https://github.com/samuelfreitasdev/sf-json-2-json/pull/74))
+- Errors say which mapping they come from: `ValidationError.mapping` and
+  `TransformationException.mapping` hold the index of the mapping in `mappings` (null when the
+  problem is not in one, such as a badly named lookup table or a failing processor). The API
+  sends it as `mapping` in its problems, and the Debugger marks those mappings in the spec
+  ([#75](https://github.com/samuelfreitasdev/sf-json-2-json/pull/75))
+- **Add examples** on the Specs page saves the Debugger's examples as specs. Debugging a saved
+  spec fills in an input: the one last written for it in the Debugger, or the input of the
+  example it was saved from
+  ([#76](https://github.com/samuelfreitasdev/sf-json-2-json/pull/76))
+- The Debugger compares the output with an expected one (**Expected**): it counts and marks the
+  values that changed, are missing or were not expected. Examples fill in their expected output
+  ([#77](https://github.com/samuelfreitasdev/sf-json-2-json/pull/77))
+- The Debugger lists the spec's mappings with what each read and wrote, and flags the ones that
+  wrote nothing; pointing at an output value highlights the mapping that wrote it
+  ([#78](https://github.com/samuelfreitasdev/sf-json-2-json/pull/78))
+- The Debugger's performance panel pins a baseline and compares later runs with it, so a change to
+  the spec shows how much faster or slower it made the run
+  ([#79](https://github.com/samuelfreitasdev/sf-json-2-json/pull/79))
+
+### Changed
+
+- The web UI loads faster: the Specs list no longer downloads the JSON editor and the examples,
+  which load with the first page that uses them (the first download drops from about 1 MB to
+  430 KB) ([#81](https://github.com/samuelfreitasdev/sf-json-2-json/pull/81))
+- **Breaking:** the spec uses standard names. `pathMappings` is `mappings`, and a mapping's
+  `lookupTable` is `lookup`, as in MapStruct's `@Mapping`. `lookupTables`, a list of
+  `{"tableName", "tableData"}`, is `lookups`: an object with each table under its name
+  (`"lookups": { "statuses": { "P": "PAID" } }`). Stored specs are rewritten by a database
+  migration ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- **Breaking:** in the library, `TransformationModel` is `MappingSpec`, `PathMapping` is
+  `Mapping`, `ProcessorCall` is `ProcessorStep`, and `LookupTable` is gone: `MappingSpec.lookups`
+  is a map from name to table. The error codes `UNKNOWN_LOOKUP_TABLE`, `INVALID_TABLE_NAME` and
+  `TABLE_NAME_TOO_LONG` are `UNKNOWN_LOOKUP`, `INVALID_LOOKUP_NAME` and `LOOKUP_NAME_TOO_LONG`;
+  `MISSING_TABLE_NAME` and `DUPLICATE_TABLE_NAME` are gone ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A spec read from text that gives the same name twice in one object (a lookup defined twice, for
+  one) is rejected as unreadable instead of keeping the last one; the app answers any request whose
+  JSON does so with `400 Bad Request`
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A spec with a field the format does not know, such as one still in the format before this
+  release or a misspelled `lookup`, is rejected as unreadable (`SPEC_NOT_READABLE`) instead of
+  being ignored; the app answers `400 Bad Request` to any request body with an unknown field
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- The app answers every error with an RFC 9457 problem, including a body that is not JSON or
+  misses a field. A spec name must not be blank, start or end with a space, or be longer than 100
+  characters, and a page `size` must be between 1 and 100; both are `400 Bad Request`
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- Transformations that write many values run about 3 times faster, and several documents
+  transformed at once on different threads no longer wait on each other: the values are written
+  straight into the output instead of through JsonPath's shared path cache
+  ([#70](https://github.com/samuelfreitasdev/sf-json-2-json/pull/70))
+- Mappings with wildcards run several times faster again (about 7 times on a large document with
+  deep lists, 2.5 times on a small one with many mappings): each element's value is read with all
+  the others in one pass, and its source and target paths are no longer compiled again for each
+  element ([#73](https://github.com/samuelfreitasdev/sf-json-2-json/pull/73))
+
+### Fixed
+
+- Specs saved by the app in Docker no longer show as saved in the future in the web UI: the API
+  sends `createdAt` as a UTC instant (`...Z`) instead of the server's local time with no zone
+  ([#82](https://github.com/samuelfreitasdev/sf-json-2-json/pull/82))
+- A target at the root (`$`) or at a list index (`$[0]`, `$[*].n`) is a validation error
+  (`TARGET_OUTSIDE_OBJECT`) instead of an internal error while transforming, and an operand path
+  with more wildcards than its source is one too (`OPERAND_HAS_MORE_WILDCARDS`)
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- `REMOVE` refuses the root (`$`) when the spec is validated instead of failing with an internal
+  error ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A target key written in double quotes (`$["a b"]`), or with an escaped apostrophe or backslash,
+  is written instead of silently dropped, and spaces inside the keys of a wildcard path are kept;
+  the Debugger highlights double-quoted targets too
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A field written into a list element that an earlier mapping left as a `null` gap
+  (`$.out[1]`, then `$.out[0].name`) is written instead of silently dropped, and a target with
+  consecutive indexes (`$.grid[1][2].v`) creates the inner lists instead of failing
+  ([#70](https://github.com/samuelfreitasdev/sf-json-2-json/pull/70))
+- The app runs transformations on a worker thread instead of the web server's event loop, so a
+  large input no longer holds up the other requests while it is transformed
+  ([#71](https://github.com/samuelfreitasdev/sf-json-2-json/pull/71))
+- A wildcard source with an apostrophe in a key (`$.l[*]["it's"]`) is read instead of failing
+  with an internal JsonPath error, and one with a backslash in a key (`$.l[*]['a\\b']`) is read
+  instead of silently dropped, in transformations and in traces alike
+  ([#73](https://github.com/samuelfreitasdev/sf-json-2-json/pull/73))
+
 ## [2.0.0] - 2026-12-09
 
 ### Added
@@ -147,6 +238,7 @@ The first release.
 - Apache License 2.0, contributing guide, code of conduct, security policy, issue and pull
   request templates; git flow with **CI** (`./gradlew build` on JDK 21 and 25) and **PR rules** checks.
 
-[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/releases/tag/v1.0.0

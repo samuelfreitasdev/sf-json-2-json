@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.ProcessorCall
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
+import br.com.sf.json2json.core.transformer.model.ProcessorStep
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -15,25 +15,25 @@ class BuiltInProcessorTest {
 
     private fun run(
         input: String,
-        mappings: List<PathMapping>,
-        pre: List<ProcessorCall> = emptyList(),
-        post: List<ProcessorCall> = emptyList(),
+        mappings: List<Mapping>,
+        pre: List<ProcessorStep> = emptyList(),
+        post: List<ProcessorStep> = emptyList(),
     ) =
         transformer
             .compile(
-                TransformationModel(
-                    pathMappings = mappings,
+                MappingSpec(
+                    mappings = mappings,
                     preProcessors = pre,
                     postProcessors = post,
                 ),
             )
             .transform(input)
 
-    private fun errors(vararg calls: ProcessorCall) =
+    private fun errors(vararg calls: ProcessorStep) =
         assertThrows<SpecValidationException> {
                 transformer.compile(
-                    TransformationModel(
-                        pathMappings = listOf(PathMapping("$.a", "$.b")),
+                    MappingSpec(
+                        mappings = listOf(Mapping("$.a", "$.b")),
                         preProcessors = calls.toList(),
                     ),
                 )
@@ -46,8 +46,8 @@ class BuiltInProcessorTest {
         val output =
             run(
                 """{"meta": {"page": 1}, "data": {"order": {"id": "A-1"}}}""",
-                listOf(PathMapping("$.order.id", "$.number")),
-                pre = listOf(ProcessorCall("UNWRAP", mapOf("path" to "$.data"))),
+                listOf(Mapping("$.order.id", "$.number")),
+                pre = listOf(ProcessorStep("UNWRAP", mapOf("path" to "$.data"))),
             )
 
         assertEquals(mapOf("number" to "A-1"), output)
@@ -58,8 +58,8 @@ class BuiltInProcessorTest {
         val output =
             run(
                 """{"data": [{"id": 1}, {"id": 2}]}""",
-                listOf(PathMapping("$[*].id", "$.ids[*]")),
-                pre = listOf(ProcessorCall("UNWRAP", mapOf("path" to "$.data"))),
+                listOf(Mapping("$[*].id", "$.ids[*]")),
+                pre = listOf(ProcessorStep("UNWRAP", mapOf("path" to "$.data"))),
             )
 
         assertEquals(mapOf("ids" to listOf(1, 2)), output)
@@ -71,8 +71,8 @@ class BuiltInProcessorTest {
             assertThrows<TransformationException> {
                 run(
                     """{"meta": {}}""",
-                    listOf(PathMapping("$.id", "$.id")),
-                    pre = listOf(ProcessorCall("UNWRAP", mapOf("path" to "$.data"))),
+                    listOf(Mapping("$.id", "$.id")),
+                    pre = listOf(ProcessorStep("UNWRAP", mapOf("path" to "$.data"))),
                 )
             }
 
@@ -90,8 +90,8 @@ class BuiltInProcessorTest {
                 "INVALID_PROCESSOR_ARGS: Processor 'UNWRAP' needs a 'path': one JSONPath to a single place.",
             ),
             errors(
-                ProcessorCall("UNWRAP"),
-                ProcessorCall("UNWRAP", mapOf("path" to "$.items[*]")),
+                ProcessorStep("UNWRAP"),
+                ProcessorStep("UNWRAP", mapOf("path" to "$.items[*]")),
             ),
         )
     }
@@ -101,10 +101,10 @@ class BuiltInProcessorTest {
         val output =
             run(
                 """{"id": 1, "token": "x", "items": [{"sku": "A", "cost": 3}, {"sku": "B", "cost": 4}]}""",
-                listOf(PathMapping("$", "$.copy")),
+                listOf(Mapping("$", "$.copy")),
                 pre =
                     listOf(
-                        ProcessorCall(
+                        ProcessorStep(
                             "REMOVE",
                             mapOf("paths" to listOf("$.token", "$.items[*].cost", "$.missing")),
                         ),
@@ -125,8 +125,8 @@ class BuiltInProcessorTest {
         val output =
             run(
                 """{"id": 1, "cost": 3}""",
-                listOf(PathMapping("$.id", "$.id"), PathMapping("$.cost", "$.internal.cost")),
-                post = listOf(ProcessorCall("REMOVE", mapOf("paths" to listOf("$.internal")))),
+                listOf(Mapping("$.id", "$.id"), Mapping("$.cost", "$.internal.cost")),
+                post = listOf(ProcessorStep("REMOVE", mapOf("paths" to listOf("$.internal")))),
             )
 
         assertEquals(mapOf("id" to 1), output)
@@ -140,9 +140,19 @@ class BuiltInProcessorTest {
                 "INVALID_PROCESSOR_ARGS: Processor 'REMOVE' needs 'paths': a list of JSONPaths.",
             ),
             errors(
-                ProcessorCall("REMOVE", mapOf("paths" to "$.a")),
-                ProcessorCall("REMOVE", mapOf("paths" to listOf(""))),
+                ProcessorStep("REMOVE", mapOf("paths" to "$.a")),
+                ProcessorStep("REMOVE", mapOf("paths" to listOf(""))),
             ),
+        )
+    }
+
+    @Test
+    fun `REMOVE refuses the root, which cannot be deleted`() {
+        assertEquals(
+            listOf(
+                "INVALID_PROCESSOR_ARGS: Processor 'REMOVE' cannot remove the whole document '$'.",
+            ),
+            errors(ProcessorStep("REMOVE", mapOf("paths" to listOf("$.a", "$")))),
         )
     }
 
@@ -151,8 +161,8 @@ class BuiltInProcessorTest {
         val output =
             run(
                 """{"id": 1, "note": null, "lines": [{"sku": "A", "gift": null}, null]}""",
-                listOf(PathMapping("$", "$.copy")),
-                post = listOf(ProcessorCall("REMOVE_NULLS")),
+                listOf(Mapping("$", "$.copy")),
+                post = listOf(ProcessorStep("REMOVE_NULLS")),
             )
 
         assertEquals(

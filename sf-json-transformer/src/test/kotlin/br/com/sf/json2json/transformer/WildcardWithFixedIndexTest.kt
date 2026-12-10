@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -24,26 +24,26 @@ class WildcardWithFixedIndexTest {
                 ),
         )
 
-    private val names = PathMapping("$.regions[*].name", "$.out[*].name")
-    private val codes = PathMapping("$.regions[*].agencies[*].code", "$.out[*].agencies[*].code")
+    private val names = Mapping("$.regions[*].name", "$.out[*].name")
+    private val codes = Mapping("$.regions[*].agencies[*].code", "$.out[*].agencies[*].code")
 
-    private fun flag(target: String) = PathMapping(null, target, constant = "X")
+    private fun flag(target: String) = Mapping(null, target, constant = "X")
 
-    private fun transform(vararg mappings: PathMapping) =
-        transformer.transform(regions, TransformationModel(pathMappings = mappings.toList()))
+    private fun transform(vararg mappings: Mapping) =
+        transformer.transform(regions, MappingSpec(mappings = mappings.toList()))
 
     private fun out(vararg regions: Map<String, Any?>) = mapOf("out" to regions.toList())
 
     @Test
     fun `reads a fixed index under a wildcard from the parents that have it`() {
-        val output = transform(PathMapping("$.regions[*].agencies[3].code", "$.out[*].fourth"))
+        val output = transform(Mapping("$.regions[*].agencies[3].code", "$.out[*].fourth"))
 
         assertEquals(out(mapOf("fourth" to "S3")), output)
     }
 
     @Test
     fun `reads a wildcard under a fixed index`() {
-        val output = transform(PathMapping("$.regions[1].agencies[*].code", "$.northCodes[*]"))
+        val output = transform(Mapping("$.regions[1].agencies[*].code", "$.northCodes[*]"))
 
         assertEquals(mapOf("northCodes" to listOf("N0", "N1")), output)
     }

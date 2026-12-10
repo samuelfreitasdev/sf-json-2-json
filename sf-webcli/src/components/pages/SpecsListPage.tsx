@@ -8,12 +8,13 @@ import {
   MoreHorizontal,
   Plus,
   Search,
+  Sparkles,
   Table2,
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { Spec } from '../../lib/types';
-import { api } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import { timeAgo } from '../../lib/time';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -61,6 +62,7 @@ export function SpecsListPage({ onEditSpec, onDebugSpec }: SpecsListPageProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newDescription, setNewDescription] = useState('');
+  const [addingExamples, setAddingExamples] = useState(false);
 
   // The API searches names, ignoring case.
   useEffect(() => {
@@ -90,7 +92,7 @@ export function SpecsListPage({ onEditSpec, onDebugSpec }: SpecsListPageProps) {
     const name = newName.trim();
     if (!name) return toast.error('Please enter a spec name');
     try {
-      await api.create({ name, description: newDescription, specification: { pathMappings: [] } });
+      await api.create({ name, description: newDescription, specification: { mappings: [] } });
       toast.success(`Created ${name}`);
       setCreateOpen(false);
       setNewName('');
@@ -99,6 +101,41 @@ export function SpecsListPage({ onEditSpec, onDebugSpec }: SpecsListPageProps) {
     } catch (error) {
       fail(error);
     }
+  };
+
+  /**
+   * Saves each Debugger example as a spec named after it, so the Debugger has its input. Names
+   * already taken are left alone, and examples the API rejects (an invalid spec) are skipped.
+   */
+  const addExamples = async () => {
+    setAddingExamples(true);
+    // Loaded here, so the list itself does not download the examples.
+    const { ALL_EXAMPLES, exampleSpecName } = await import('./debuggerExamples');
+    let added = 0;
+    let existing = 0;
+    const rejected: string[] = [];
+    for (const example of ALL_EXAMPLES) {
+      try {
+        await api.create({
+          name: exampleSpecName(example),
+          description: example.description,
+          specification: example.spec as Spec['specification'],
+        });
+        added++;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 409) existing++;
+        else rejected.push(example.title);
+      }
+    }
+    setAddingExamples(false);
+    const notes = [
+      existing && `${existing} already saved`,
+      rejected.length && `not saved, invalid on purpose: ${rejected.join(', ')}`,
+    ].filter(Boolean);
+    toast.success(`Added ${added} example ${added === 1 ? 'spec' : 'specs'}`, {
+      description: notes.join('; ') || undefined,
+    });
+    await loadSpecs();
   };
 
   const handleDuplicate = async (spec: Spec) => {
@@ -133,6 +170,16 @@ export function SpecsListPage({ onEditSpec, onDebugSpec }: SpecsListPageProps) {
             className="h-8 w-64 pl-8"
           />
         </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={addExamples}
+          disabled={addingExamples}
+          title="Save the Debugger's examples as specs, each with its input"
+        >
+          <Sparkles />
+          {addingExamples ? 'Adding…' : 'Add examples'}
+        </Button>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           <Plus />
           New spec
@@ -147,7 +194,11 @@ export function SpecsListPage({ onEditSpec, onDebugSpec }: SpecsListPageProps) {
             ))}
           </div>
         ) : specs.length === 0 ? (
-          <EmptyState searching={!!searchQuery} onCreate={() => setCreateOpen(true)} />
+          <EmptyState
+            searching={!!searchQuery}
+            onCreate={() => setCreateOpen(true)}
+            onAddExamples={addExamples}
+          />
         ) : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-4">
             {specs.map((spec) => (
@@ -237,8 +288,8 @@ interface SpecCardProps {
 }
 
 function SpecCard({ spec, onEdit, onDebug, onDuplicate, onDelete }: SpecCardProps) {
-  const mappings = spec.specification.pathMappings.length;
-  const lookups = spec.specification.lookupTables?.length ?? 0;
+  const mappings = spec.specification.mappings.length;
+  const lookups = Object.keys(spec.specification.lookups ?? {}).length;
 
   return (
     <article className="group flex flex-col rounded-xl border bg-card p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-md">
@@ -324,7 +375,15 @@ function Chip({ icon, children }: { icon?: React.ReactNode; children: React.Reac
   );
 }
 
-function EmptyState({ searching, onCreate }: { searching: boolean; onCreate: () => void }) {
+function EmptyState({
+  searching,
+  onCreate,
+  onAddExamples,
+}: {
+  searching: boolean;
+  onCreate: () => void;
+  onAddExamples: () => void;
+}) {
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-16 text-center">
       <div className="grid size-12 place-items-center rounded-xl bg-muted text-muted-foreground">
@@ -336,13 +395,19 @@ function EmptyState({ searching, onCreate }: { searching: boolean; onCreate: () 
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">
         {searching
           ? 'Try another name.'
-          : 'A spec maps paths of one JSON document to another. Create one, or try the Debugger first.'}
+          : 'A spec maps paths of one JSON document to another. Create one, or start from the examples: each opens in the Debugger with an input to run it on.'}
       </p>
       {!searching && (
-        <Button size="sm" className="mt-5" onClick={onCreate}>
-          <Plus />
-          New spec
-        </Button>
+        <div className="mt-5 flex gap-2">
+          <Button size="sm" variant="outline" onClick={onAddExamples}>
+            <Sparkles />
+            Add examples
+          </Button>
+          <Button size="sm" onClick={onCreate}>
+            <Plus />
+            New spec
+          </Button>
+        </div>
       )}
     </div>
   );

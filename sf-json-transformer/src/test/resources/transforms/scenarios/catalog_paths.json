@@ -11,7 +11,7 @@
     { "sku": "C", "tags": ["z"], "price": { "amount": 5.0 } }
   ],
   "spec": {
-    "pathMappings": [
+    "mappings": [
       { "source": "$[*].sku", "target": "$.products[*].code" },
       { "source": "$[*].tags[*]", "target": "$.products[*].tags[*]" },
       {

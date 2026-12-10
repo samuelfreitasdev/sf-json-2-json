@@ -1,6 +1,8 @@
 package br.com.sf.json2json.services
 
 import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
+import br.com.sf.json2json.domain.exception.InvalidSpecificationNameException
+import br.com.sf.json2json.domain.exception.SpecificationNames
 import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
 import br.com.sf.json2json.domain.model.Specification
 import br.com.sf.json2json.domain.model.SpecificationSummary
@@ -23,6 +25,8 @@ class SpecificationService(
 
     /** Saves [specification] as version 1; an invalid spec is rejected before anything is saved. */
     suspend fun create(specification: Specification): Specification {
+        if (!SpecificationNames.isValid(specification.name))
+            throw InvalidSpecificationNameException(specification.name)
         transformer.validate(specification.specification)
         return specificationPort.create(specification)
     }

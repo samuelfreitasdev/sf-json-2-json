@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.internal.path
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
 import com.jayway.jsonpath.JsonPath
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -45,6 +45,27 @@ class PathManipulationServiceTest {
     }
 
     @Test
+    fun `each element comes with its value and its target split, read once for all`() {
+        val expanded =
+            service.expand(Mapping("$.stores[*].sections[*].items[*]", "$.out[*].all[*]"), stores)
+
+        assertEquals(listOf("a", "b", "c", "d"), expanded.map { it.value })
+        assertEquals(
+            expanded.map { JsonPath.compile(it.mapping.target).path },
+            expanded.map { PathSegment.text(it.target!!) },
+        )
+    }
+
+    @Test
+    fun `a target that is not definite once resolved is left to compile for each element`() {
+        val source = parse("""{ "stores": [ { "name": "a" }, { "name": "b" } ] }""")
+
+        val expanded = service.expand(Mapping("$.stores[*].name", "$.out[*][?(@.x)]"), source)
+
+        assertEquals(listOf(null, null), expanded.map { it.target })
+    }
+
+    @Test
     fun `fewer target wildcards flatten the innermost levels`() {
         val expanded =
             service.expandArrayPaths("$.stores[*].sections[*].items[*]", "$.out[*].all[*]", stores)
@@ -78,7 +99,7 @@ class PathManipulationServiceTest {
     @Test
     fun `no matches produce no mappings`() {
         assertEquals(
-            emptyList<PathMapping>(),
+            emptyList<Mapping>(),
             service.expandArrayPaths("$.missing[*].ids[*]", "$.out[*].codes[*]", stores),
         )
     }
@@ -98,7 +119,7 @@ class PathManipulationServiceTest {
             service.expandArrayPaths("$.stores[*].sections[*]", "$.a[*].b[*].c[*]", stores)
 
         assertEquals(
-            listOf(PathMapping(source = "$.stores[*].sections[*]", target = "$.a[*].b[*].c[*]")),
+            listOf(Mapping(source = "$.stores[*].sections[*]", target = "$.a[*].b[*].c[*]")),
             mapping,
         )
     }

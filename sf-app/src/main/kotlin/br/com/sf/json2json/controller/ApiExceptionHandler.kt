@@ -1,5 +1,6 @@
 package br.com.sf.json2json.controller
 
+import br.com.sf.json2json.domain.exception.InvalidSpecificationNameException
 import br.com.sf.json2json.domain.exception.SpecificationAlreadyExistsException
 import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
 import br.com.sf.json2json.transformer.SpecValidationException
@@ -21,18 +22,31 @@ class ApiExceptionHandler {
     fun conflict(ex: SpecificationAlreadyExistsException): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.message)
 
+    @ExceptionHandler(InvalidSpecificationNameException::class)
+    fun invalidName(ex: InvalidSpecificationNameException): ProblemDetail =
+        badRequest("Invalid specification name", ex)
+
     @ExceptionHandler(SpecValidationException::class)
     fun invalidSpecification(ex: SpecValidationException): ProblemDetail =
         badRequest("Invalid specification", ex).apply {
             setProperty(
                 "errors",
-                ex.errors.map { mapOf("code" to it.code, "description" to it.description) },
+                ex.errors.map { error ->
+                    buildMap {
+                        put("code", error.code)
+                        put("description", error.description)
+                        error.mapping?.let { put("mapping", it) }
+                    }
+                },
             )
         }
 
     @ExceptionHandler(TransformationException::class)
     fun transformationFailed(ex: TransformationException): ProblemDetail =
-        badRequest("Transformation failed", ex).apply { setProperty("code", ex.code) }
+        badRequest("Transformation failed", ex).apply {
+            setProperty("code", ex.code)
+            ex.mapping?.let { setProperty("mapping", it) }
+        }
 
     @ExceptionHandler(IllegalArgumentException::class)
     fun invalidInput(ex: IllegalArgumentException): ProblemDetail =

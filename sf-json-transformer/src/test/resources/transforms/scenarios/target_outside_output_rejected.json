@@ -1,0 +1,11 @@
+{
+  "description": "rejects targets at the root or at a list index, since the output is always an object",
+  "input": [{ "n": 1 }],
+  "spec": {
+    "mappings": [
+      { "source": "$[*].n", "target": "$[*].n" },
+      { "target": "$", "constant": 1 }
+    ]
+  },
+  "expectedError": "SpecValidationException"
+}

@@ -128,16 +128,16 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
       <div className="max-w-5xl space-y-3 px-6 pb-10 text-sm leading-relaxed [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em]">
         <Collapsible
           defaultOpen
-          title="Path mappings"
+          title="Mappings"
           hint="Read a JSONPath from the input, write it to the output"
         >
           <p>
-            A spec is a list of <code>pathMappings</code>. Each one copies the value at its{' '}
+            A spec is a list of <code>mappings</code>. Each one copies the value at its{' '}
             <code>source</code> path to its <code>target</code> path, creating the objects and
             arrays the target needs. The whole spec is validated before anything runs.
           </p>
           <Code>{`{
-  "pathMappings": [
+  "mappings": [
     { "source": "$.order.id", "target": "$.invoice.number" },
     { "source": "$.order.customer['first name']", "target": "$.invoice.customer" }
   ]
@@ -163,23 +163,23 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
         </Collapsible>
 
         <Collapsible
-          title="Lookup tables and constants"
+          title="Lookups and constants"
           hint="Translate codes, or write values that are not in the input"
         >
           <Code>{`{
-  "lookupTables": [{ "tableName": "statuses", "tableData": { "P": "PAID" } }],
-  "pathMappings": [
-    { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" },
+  "lookups": { "statuses": { "P": "PAID" } },
+  "mappings": [
+    { "source": "$.order.status", "target": "$.invoice.status", "lookup": "statuses" },
     { "target": "$.invoice.currency", "constant": "BRL" }
   ]
 }`}</Code>
           <p>
-            A mapping that names a table which does not exist is rejected when the spec is
+            A mapping that names a lookup which does not exist is rejected when the spec is
             validated. A constant whose target has wildcards (<code>$.items[*].currency</code>)
             fills every element the other mappings created, at any depth: it runs after all of
             them.
           </p>
-          <Examples examples={examplesOf('Constants', 'Lookup tables')} onTry={onTry} />
+          <Examples examples={examplesOf('Constants', 'Lookups')} onTry={onTry} />
         </Collapsible>
 
         <Collapsible title="Missing values and null" hint="What is skipped and what is written">
@@ -236,7 +236,7 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
           </p>
           <Code>{`{
   "preProcessors":  [{ "processor": "UNWRAP", "args": { "path": "$.data" } }],
-  "pathMappings":   [{ "source": "$.orders[*].id", "target": "$.invoices[*].number" }],
+  "mappings":   [{ "source": "$.orders[*].id", "target": "$.invoices[*].number" }],
   "postProcessors": [{ "processor": "REMOVE_NULLS" }]
 }`}</Code>
           <ul className="list-disc space-y-2 pl-6">
@@ -277,7 +277,7 @@ export function WikiPage({ onTryExample: onTry }: WikiPageProps) {
           <ul className="list-disc space-y-2 pl-6">
             <li>
               <strong>Invalid specification</strong>: the spec itself is wrong (unknown operator,
-              missing lookup table, target with more wildcards than the source).
+              missing lookup, target with more wildcards than the source).
             </li>
             <li>
               <strong>Transformation failed</strong>: the spec is valid but cannot be applied to

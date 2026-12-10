@@ -2,7 +2,7 @@
   "description": "writes epoch milliseconds as UTC ISO-8601 instants, whatever the machine's time zone",
   "input": { "issuedAt": 1768473000000, "paidAt": 1768473000250, "start": 0 },
   "spec": {
-    "pathMappings": [
+    "mappings": [
       {
         "source": "$.issuedAt",
         "target": "$.issued",
