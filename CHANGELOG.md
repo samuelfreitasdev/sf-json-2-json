@@ -11,6 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `JsonTransformer.operators` and `JsonTransformer.processors` list what a spec can name, the
   added ones included; the API serves them at `GET /api/operators` and `GET /api/processors`
   ([#86](https://github.com/samuelfreitasdev/sf-json-2-json/pull/86))
+- The web UI's Editor has a form for the mappings, next to the JSON: one row per mapping with
+  its source or constant, target, operation and lookup
+  ([#87](https://github.com/samuelfreitasdev/sf-json-2-json/pull/87))
 
 ## [3.0.0] - 2026-12-10
 

@@ -9,7 +9,7 @@ Vite + React + TypeScript UI to edit and try specifications. Root conventions in
   the node plugin downloads (version pinned in `build.gradle.kts`), and `sf-app` copies `dist/`
   into `classpath:/static`, so `./gradlew :sf-app:bootRun` serves the UI at `http://localhost:8080`.
 - Talks to `sf-app` only through `src/lib/api.ts` (`/api/specification`, `/api/transform`,
-  `/api/transform/trace`); errors arrive as RFC 9457 problems (`title` + `detail`) and surface as `ApiError`.
+  `/api/transform/trace`, `/api/operators`); errors arrive as RFC 9457 problems (`title` + `detail`) and surface as `ApiError`.
 - A spec is identified by its **name**; saving an existing one creates a new active version.
 - `src/components/ui/` are shadcn/ui components (Radix primitives), copied under the MIT license
   kept in `src/components/ui/LICENSE`; `vite.config.ts` aliases their versioned imports
@@ -54,6 +54,10 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
 - `components/json/highlight.ts` – maps normalized JsonPaths (`$['a'][0]`, the trace's notation)
   to text ranges through the CodeMirror JSON syntax tree, and marks them; `JsonEditor` takes
   `highlights` and reports the path under the mouse with `onPointerPath`.
+- `src/components/spec/SpecBuilder` – the Editor's form view of a spec: one row per mapping,
+  operators from `GET /api/operators`. It edits the same `MappingSpec` as the JSON view and writes
+  it back pretty-printed; `lib/mappingForm.ts` keeps a mapping it touched free of unused fields
+  and reads typed values (`10`, `true`, `"10"`).
 - `src/components/` – `Layout` (sidebar, theme switch), `PageHeader`, `json/` (editor and pane).
 - `App.tsx` loads the Editor, Debugger and Documentation pages with `React.lazy`, so the first load
   (the Specs list) carries neither CodeMirror nor the examples. Keep the Specs list free of static

@@ -67,4 +67,13 @@ export interface Page<T> {
   totalElements: number;
 }
 
+/** An operator the engine knows, as `GET /api/operators` lists it. */
+export interface OperatorInfo {
+  name: string;
+  /** The type of value it works on. */
+  type: 'NUMBER' | 'WHOLE_NUMBER' | 'TEXT' | 'BOOLEAN';
+  /** Whether it works on the source alone, with no operand. */
+  unary: boolean;
+}
+
 export type PageType = 'list' | 'editor' | 'tester' | 'wiki';
