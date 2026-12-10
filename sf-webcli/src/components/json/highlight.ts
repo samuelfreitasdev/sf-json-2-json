@@ -10,7 +10,7 @@ import { ensureSyntaxTree, foldedRanges, unfoldEffect } from '@codemirror/langua
 import type { SyntaxNode } from '@lezer/common';
 
 /** How a highlighted value took part in a mapping. */
-export type HighlightKind = 'mapping' | 'source' | 'operand' | 'target' | 'error';
+export type HighlightKind = 'mapping' | 'source' | 'operand' | 'target' | 'error' | 'diff';
 
 /** A value to highlight, named by its normalized JsonPath (`$['a'][0]['b']`), as the trace gives it. */
 export interface PathHighlight {
@@ -94,6 +94,7 @@ const marks: Record<HighlightKind, Decoration> = {
   operand: Decoration.mark({ class: 'cm-hl cm-hl-operand' }),
   target: Decoration.mark({ class: 'cm-hl cm-hl-target' }),
   error: Decoration.mark({ class: 'cm-hl cm-hl-error' }),
+  diff: Decoration.mark({ class: 'cm-hl cm-hl-diff' }),
 };
 
 /** Keeps the highlighted values' marks; they follow edits until the next highlight is set. */
@@ -137,6 +138,10 @@ export const highlightExtension = [
     '.cm-hl-error': {
       backgroundColor: 'color-mix(in oklch, var(--destructive) 12%, transparent)',
       outline: '1px solid color-mix(in oklch, var(--destructive) 45%, transparent)',
+    },
+    '.cm-hl-diff': {
+      backgroundColor: 'color-mix(in oklch, var(--destructive) 12%, transparent)',
+      outline: '1px dashed color-mix(in oklch, var(--destructive) 55%, transparent)',
     },
   }),
 ];

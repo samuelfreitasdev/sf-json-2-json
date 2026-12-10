@@ -1,11 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, CircleAlert, Gauge, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  CircleAlert,
+  Gauge,
+  ListChecks,
+  Loader2,
+  Play,
+  Sparkles,
+  Workflow,
+} from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { MappingTrace, Spec, MappingSpec, TracedTransformation } from '../../lib/types';
 import { api, ApiError, SpecProblem } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { useMediaQuery, useSessionState } from '../../lib/hooks';
 import { inputFor, rememberInput } from '../../lib/specInputs';
+import { jsonDiff } from '../../lib/jsonDiff';
+import { ExpectedPane, marks } from './ExpectedPane';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -72,6 +83,8 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [selected, setSelected] = useSessionState('debugger.selected', '');
   const [specJson, setSpecJson] = useSessionState('debugger.spec', '');
   const [inputJson, setInputJson] = useSessionState('debugger.input', '');
+  const [expectedJson, setExpectedJson] = useSessionState('debugger.expected', '');
+  const [showExpected, setShowExpected] = useSessionState('debugger.showExpected', false);
   const [autoRun, setAutoRun] = useSessionState('debugger.autoRun', true);
   const [mode, setMode] = useSessionState<HighlightMode>('debugger.highlight', 'off');
   const [inputView, setInputView] = useSessionState<InputView>('debugger.inputView', 'original');
@@ -101,6 +114,16 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   // The input the pre-processors returned: what the mappings read and the highlights point into.
   const processed = result?.kind === 'output' && !stale ? result.processed : undefined;
   const showProcessed = inputView === 'processed' && processed !== undefined;
+  // The current output against the expected one, once both are there.
+  const output = result?.kind === 'output' && !stale ? result.json : null;
+  const expected = expectedJson.trim() ? parseJson(expectedJson) : null;
+  const differences = useMemo(
+    () =>
+      showExpected && output !== null && expected?.ok
+        ? jsonDiff(JSON.parse(output), expected.value)
+        : null,
+    [showExpected, output, expectedJson],
+  );
 
   useEffect(() => {
     api
@@ -141,6 +164,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
     setSelected('');
     setSpecJson(pretty(example.spec));
     setInputJson(pretty(example.input));
+    setExpectedJson(example.expected === undefined ? '' : pretty(example.expected));
   };
 
   /** Runs the spec on the input and shows the output; false when it failed. */
@@ -288,6 +312,17 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
         <Toggle
           variant="outline"
           size="sm"
+          pressed={showExpected}
+          onPressedChange={setShowExpected}
+          aria-label="Compare the output with the expected one"
+          className="px-2.5 text-xs"
+        >
+          <ListChecks />
+          Expected
+        </Toggle>
+        <Toggle
+          variant="outline"
+          size="sm"
           pressed={showPerformance}
           onPressedChange={setShowPerformance}
           aria-label="Show how long the runs take"
@@ -350,13 +385,36 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize="34%" id="output" minSize="15%">
-            <OutputPane
-              result={result}
-              running={running}
-              stale={stale}
-              ready={ready}
-              highlights={highlight.output}
-            />
+            {showExpected ? (
+              <ResizablePanelGroup orientation="vertical">
+                <ResizablePanel defaultSize="55%" id="output-actual" minSize="20%">
+                  <OutputPane
+                    result={result}
+                    running={running}
+                    stale={stale}
+                    ready={ready}
+                    highlights={[...highlight.output, ...marks(differences, 'missing')]}
+                  />
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+                <ResizablePanel defaultSize="45%" id="output-expected" minSize="20%">
+                  <ExpectedPane
+                    value={expectedJson}
+                    onChange={setExpectedJson}
+                    differences={differences}
+                    onUseOutput={output === null ? undefined : () => setExpectedJson(output)}
+                  />
+                </ResizablePanel>
+              </ResizablePanelGroup>
+            ) : (
+              <OutputPane
+                result={result}
+                running={running}
+                stale={stale}
+                ready={ready}
+                highlights={highlight.output}
+              />
+            )}
           </ResizablePanel>
         </ResizablePanelGroup>
         {showPerformance && (
