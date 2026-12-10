@@ -13,6 +13,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   input, the response size, a chart of the last 40 runs, and **Run 20×** for steadier figures.
   `/api/transform` and `/api/transform/trace` tell the engine's time in a `Server-Timing` header
   ([#74](https://github.com/samuelfreitasdev/sf-json-2-json/pull/74))
+- The Debugger lists the spec's mappings with what each read and wrote, and flags the ones that
+  wrote nothing; pointing at an output value highlights the mapping that wrote it
+  ([#78](https://github.com/samuelfreitasdev/sf-json-2-json/pull/78))
 
 ### Changed
 

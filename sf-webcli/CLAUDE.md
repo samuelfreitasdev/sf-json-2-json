@@ -43,7 +43,9 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
   input, spec and output in resizable panes; runs the draft through `/api/transform` without
   saving it, on Run, Cmd/Ctrl+Enter or auto-run), `WikiPage` (spec reference).
   `MappingHighlight` holds the Debugger's highlight mode: while it is on, runs use the trace, and
-  the mapping under the mouse (or clicked) highlights what it read and wrote.
+  the mapping under the mouse (or clicked) highlights what it read and wrote; it is picked from
+  the spec, from `MappingsList` (one row per mapping, with its read and write counts) or from the
+  output (the mapping that wrote the value).
   `PerformancePanel` (with `RunsChart`, a plain SVG chart: no chart library) shows how long the
   runs take, from the `Timing` that `api.transform`/`api.trace` measure: round trip and body
   sizes on the client, the engine's time from the `Server-Timing` header.

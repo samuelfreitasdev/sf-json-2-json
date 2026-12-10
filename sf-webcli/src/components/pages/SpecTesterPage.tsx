@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, CircleAlert, Gauge, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
+import {
+  ChevronDown,
+  CircleAlert,
+  Gauge,
+  ListTree,
+  Loader2,
+  Play,
+  Sparkles,
+  Workflow,
+} from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { MappingTrace, Spec, MappingSpec, TracedTransformation } from '../../lib/types';
 import { api, ApiError } from '../../lib/api';
@@ -33,6 +42,7 @@ import {
   HighlightSummary,
   useMappingHighlight,
 } from './MappingHighlight';
+import { MappingsList } from './MappingsList';
 import {
   BENCHMARK_RUNS,
   KEPT_RUNS,
@@ -69,6 +79,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [result, setResult] = useState<Result | null>(null);
   const [ranWith, setRanWith] = useState('');
   const [running, setRunning] = useState(false);
+  const [showMappings, setShowMappings] = useSessionState('debugger.showMappings', false);
   const [showPerformance, setShowPerformance] = useSessionState('debugger.performance', true);
   const [samples, setSamples] = useState<RunSample[]>([]);
   const [runCount, setRunCount] = useState(0);
@@ -131,7 +142,8 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       // Tracing costs a little more, so it only runs while highlighting is on, or to show what
       // the pre-processors made of the input.
       const model = spec.value as MappingSpec;
-      const traced = mode !== 'off' || (model.preProcessors?.length ?? 0) > 0;
+      const wantsTrace = mode !== 'off' || showMappings;
+      const traced = wantsTrace || (model.preProcessors?.length ?? 0) > 0;
       const { value, timing } = traced
         ? await api.trace(model, input.value)
         : await api.transform(model, input.value);
@@ -142,7 +154,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
         kind: 'output',
         json: pretty(output),
         ms: Math.round(timing.roundTripMs),
-        trace: mode === 'off' ? undefined : trace,
+        trace: wantsTrace ? trace : undefined,
         processed: read == null ? undefined : pretty(read),
       });
       setSamples((kept) => [...kept, { key: runKey(current), traced, timing }].slice(-KEPT_RUNS));
@@ -159,7 +171,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       setRanWith(current);
       setRunning(false);
     }
-  }, [spec, input, current, mode]);
+  }, [spec, input, current, mode, showMappings]);
 
   /** Runs the same spec and input several times in a row, for steadier statistics. */
   const runRepeatedly = async () => {
@@ -184,7 +196,8 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   }, [autoRun, ready, current, ranWith]);
 
   // Turning highlighting on traces the current output once, without waiting for an edit.
-  const needsTrace = mode !== 'off' && result?.kind === 'output' && !stale && !result.trace;
+  const needsTrace =
+    (mode !== 'off' || showMappings) && result?.kind === 'output' && !stale && !result.trace;
   useEffect(() => {
     if (needsTrace && !running) runRef.current();
   }, [needsTrace, running]);
@@ -300,17 +313,47 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize="36%" id="spec" minSize="15%">
-            <JsonPane
-              badge={<Step n={2} />}
-              title="Spec"
-              hint={selected ? `draft of ${selected}` : 'draft'}
-              value={specJson}
-              onChange={setSpecJson}
-              placeholder='{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }'
-              actions={<HighlightSummary highlight={highlight} traced={!!trace} />}
-              highlights={highlight.spec}
-              onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
-            />
+            <ResizablePanelGroup orientation="vertical">
+              <ResizablePanel id="spec-editor" minSize="25%">
+                <JsonPane
+                  badge={<Step n={2} />}
+                  title="Spec"
+                  hint={selected ? `draft of ${selected}` : 'draft'}
+                  value={specJson}
+                  onChange={setSpecJson}
+                  placeholder='{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }'
+                  actions={
+                    <>
+                      <HighlightSummary highlight={highlight} traced={!!trace} />
+                      <Toggle
+                        size="sm"
+                        pressed={showMappings}
+                        onPressedChange={setShowMappings}
+                        aria-label="List the mappings with what each read and wrote"
+                        title="Mappings"
+                        className="h-7 min-w-7 px-1.5"
+                      >
+                        <ListTree />
+                      </Toggle>
+                    </>
+                  }
+                  highlights={highlight.spec}
+                  onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
+                />
+              </ResizablePanel>
+              {showMappings && (
+                <>
+                  <ResizableHandle withHandle />
+                  <ResizablePanel defaultSize="40%" id="spec-mappings" minSize="15%">
+                    <MappingsList
+                      mappings={spec?.ok ? ((spec.value as MappingSpec).mappings ?? []) : []}
+                      trace={trace}
+                      highlight={highlight}
+                    />
+                  </ResizablePanel>
+                </>
+              )}
+            </ResizablePanelGroup>
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize="34%" id="output" minSize="15%">
@@ -320,6 +363,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
               stale={stale}
               ready={ready}
               highlights={highlight.output}
+              onPointerPath={mode === 'off' ? undefined : highlight.onOutputPointer}
             />
           </ResizablePanel>
         </ResizablePanelGroup>
@@ -381,9 +425,11 @@ interface OutputPaneProps {
   stale: boolean;
   ready: boolean;
   highlights: PathHighlight[];
+  /** Picks the mapping that wrote the value under the mouse. */
+  onPointerPath?: (path: string | null, action: 'hover' | 'click') => void;
 }
 
-function OutputPane({ result, running, stale, ready, highlights }: OutputPaneProps) {
+function OutputPane({ result, running, stale, ready, highlights, onPointerPath }: OutputPaneProps) {
   const badge = running ? (
     <Badge variant="secondary" className="gap-1">
       <Loader2 className="size-3 animate-spin" />
@@ -417,6 +463,7 @@ function OutputPane({ result, running, stale, ready, highlights }: OutputPanePro
       actions={badge}
       status={status}
       highlights={highlights}
+      onPointerPath={onPointerPath}
       className={stale ? '[&_.cm-content]:opacity-60' : undefined}
     >
       {!result ? (
