@@ -48,6 +48,9 @@ A spec to save:
 }
 ```
 
+A saved spec also has its `version`, `isActive` and `createdAt`, the time it was saved as a UTC
+instant (`"2026-12-10T18:18:28.270021Z"`).
+
 The specification is validated before it is saved. The name names the spec in the URLs: it must
 not be blank, start or end with a space, or be longer than 100 characters.
 
