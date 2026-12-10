@@ -49,6 +49,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Specs saved by the app in Docker no longer show as saved in the future in the web UI: the API
+  sends `createdAt` as a UTC instant (`...Z`) instead of the server's local time with no zone
+  ([#82](https://github.com/samuelfreitasdev/sf-json-2-json/pull/82))
 - A target at the root (`$`) or at a list index (`$[0]`, `$[*].n`) is a validation error
   (`TARGET_OUTSIDE_OBJECT`) instead of an internal error while transforming, and an operand path
   with more wildcards than its source is one too (`OPERAND_HAS_MORE_WILDCARDS`)
