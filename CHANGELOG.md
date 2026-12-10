@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-10
+
 ### Added
 
 - `JsonTransformer.operators` and `JsonTransformer.processors` list what a spec can name, the
@@ -247,7 +249,8 @@ The first release.
 - Apache License 2.0, contributing guide, code of conduct, security policy, issue and pull
   request templates; git flow with **CI** (`./gradlew build` on JDK 21 and 25) and **PR rules** checks.
 
-[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/samuelfreitasdev/sf-json-2-json/releases/tag/v1.0.0
