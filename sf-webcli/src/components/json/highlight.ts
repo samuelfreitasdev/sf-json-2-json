@@ -69,7 +69,7 @@ function keyOf(state: EditorState, name: SyntaxNode): string {
  * A traced path in the notation of [valueRanges]: the trace keeps a key the spec wrote in double
  * quotes (`$["a b"]`) as it was written.
  */
-function singleQuoted(path: string): string {
+export function singleQuoted(path: string): string {
   return path.replace(/\["([^"]*)"\]/g, "['$1']");
 }
 

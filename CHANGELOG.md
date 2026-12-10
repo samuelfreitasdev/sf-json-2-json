@@ -25,6 +25,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The Debugger compares the output with an expected one (**Expected**): it counts and marks the
   values that changed, are missing or were not expected. Examples fill in their expected output
   ([#77](https://github.com/samuelfreitasdev/sf-json-2-json/pull/77))
+- The Debugger lists the spec's mappings with what each read and wrote, and flags the ones that
+  wrote nothing; pointing at an output value highlights the mapping that wrote it
+  ([#78](https://github.com/samuelfreitasdev/sf-json-2-json/pull/78))
 
 ### Changed
 

@@ -62,8 +62,13 @@ a draft.
 - **Highlight** shows what a mapping touched: in **Hover** mode, point at a mapping in the spec;
   in **Click** mode, click it to pin it. The values it read are marked in the input (operands with
   a dashed border), the values it wrote are marked in the output, and the badge in the spec header
-  sums it up (`#10 3 values + 3 operands → 3 positions`). The screenshot shows the `MULTIPLY`
+  sums it up (`#10 3 values + 3 operands → 3 positions`). It works the other way too: point at
+  (or click) a value in the output to light up the mapping that wrote it. The screenshot shows the `MULTIPLY`
   mapping of the **Invoice from an order** example: each price times its quantity.
+- **Mappings** (the list button in the spec header) lists the spec's mappings, one row each
+  (`$.order.id → $.invoice.number`, with its operator or lookup), with what each read and wrote
+  in the last run (`3 → 3`). A mapping that wrote nothing is flagged: its source matched nothing
+  in this input. Pointing at (or clicking) a row highlights that mapping, as in the spec.
 - **Processed** input: when the spec has `preProcessors`, the input header offers **Original**
   and **Processed**. The processed view is read-only and shows the input as the pre-processors
   left it: what the mappings read, so the highlights are marked there.
