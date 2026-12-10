@@ -45,6 +45,27 @@ class PathManipulationServiceTest {
     }
 
     @Test
+    fun `each element comes with its value and its target split, read once for all`() {
+        val expanded =
+            service.expand(Mapping("$.stores[*].sections[*].items[*]", "$.out[*].all[*]"), stores)
+
+        assertEquals(listOf("a", "b", "c", "d"), expanded.map { it.value })
+        assertEquals(
+            expanded.map { JsonPath.compile(it.mapping.target).path },
+            expanded.map { PathSegment.text(it.target!!) },
+        )
+    }
+
+    @Test
+    fun `a target that is not definite once resolved is left to compile for each element`() {
+        val source = parse("""{ "stores": [ { "name": "a" }, { "name": "b" } ] }""")
+
+        val expanded = service.expand(Mapping("$.stores[*].name", "$.out[*][?(@.x)]"), source)
+
+        assertEquals(listOf(null, null), expanded.map { it.target })
+    }
+
+    @Test
     fun `fewer target wildcards flatten the innermost levels`() {
         val expanded =
             service.expandArrayPaths("$.stores[*].sections[*].items[*]", "$.out[*].all[*]", stores)

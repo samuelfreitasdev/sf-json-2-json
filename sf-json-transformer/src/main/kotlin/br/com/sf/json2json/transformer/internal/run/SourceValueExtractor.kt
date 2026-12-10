@@ -24,6 +24,16 @@ internal class SourceValueExtractor {
         return extractFromJsonPath(srcPath, jsonContext, configuration)
     }
 
+    /**
+     * The source of one element of a wildcard mapping, from its [value], already read at the
+     * definite [path]; null when the value is `null`, so the element is read on its own to tell an
+     * explicit `null` from a missing value.
+     */
+    fun element(value: Any?, path: String, configuration: Configuration): SourceValueResult? =
+        value?.let {
+            SourceValueResult(processArrayValue(it, path, true, configuration), false)
+        }
+
     /** The operand of [operation]: its constant, or the value at its path (`null` if missing). */
     fun extractOperand(operation: Operation, jsonContext: DocumentContext): Any? {
         val path = operation.operandPath ?: return operation.operand
@@ -50,7 +60,7 @@ internal class SourceValueExtractor {
             )
 
         return SourceValueResult(
-            processArrayValue(srcValue, srcPath, compiledSrcPath, configuration),
+            processArrayValue(srcValue, srcPath, compiledSrcPath.isDefinite, configuration),
             false,
         )
     }
@@ -77,7 +87,7 @@ internal class SourceValueExtractor {
     private fun processArrayValue(
         srcValue: Any?,
         srcPath: String,
-        compiledSrcPath: JsonPath,
+        definite: Boolean,
         configuration: Configuration,
     ): Any? {
         if (ScalarTypeValidator.isScalar(srcValue)) {
@@ -95,8 +105,7 @@ internal class SourceValueExtractor {
 
         // An empty list read at a definite path is a value like an empty object; from a deep scan
         // or a filter it means nothing matched, and the mapping is skipped.
-        val matchedNothing =
-            !compiledSrcPath.isDefinite && configuration.jsonProvider().length(srcValue) == 0
+        val matchedNothing = !definite && configuration.jsonProvider().length(srcValue) == 0
         return if (matchedNothing) null else srcValue
     }
 

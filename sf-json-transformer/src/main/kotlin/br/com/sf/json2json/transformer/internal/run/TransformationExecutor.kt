@@ -8,6 +8,7 @@ import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
 import br.com.sf.json2json.transformer.internal.path.JsonPathUtils.Companion.deeplySet
 import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil.isArrayWildCard
 import br.com.sf.json2json.transformer.internal.path.PathManipulationService
+import br.com.sf.json2json.transformer.internal.path.PreparedMapping
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -29,17 +30,38 @@ internal class TransformationExecutor(
         jsonContext: DocumentContext,
         model: MappingSpec,
         writes: MutableList<TracedWrite>? = null,
+    ) =
+        executeTransformation(
+            PreparedMapping(mapping),
+            inputObject,
+            configuration,
+            jsonContext,
+            model,
+            writes,
+        )
+
+    /** Applies [prepared], using the source value and the target segments it already has. */
+    fun executeTransformation(
+        prepared: PreparedMapping,
+        inputObject: DocumentContext,
+        configuration: Configuration,
+        jsonContext: DocumentContext,
+        model: MappingSpec,
+        writes: MutableList<TracedWrite>? = null,
     ) {
+        val mapping = prepared.mapping
         val trace = writes?.let { WriteTrace(it, mapping, jsonContext) }
         val sourceResult =
-            sourceValueExtractor.extractSourceValue(mapping, jsonContext, configuration)
+            prepared.value?.let {
+                sourceValueExtractor.element(it, mapping.source!!, configuration)
+            } ?: sourceValueExtractor.extractSourceValue(mapping, jsonContext, configuration)
         var srcValue = sourceResult.value
 
         // A source that exists with an explicit null is written as null (unless the policy
         // omits it); lookups and operations are skipped for it.
         if (srcValue == null && sourceResult.isExplicitNull) {
             if (nullValuePolicy == NullValuePolicy.WRITE) {
-                deeplySet(inputObject, JsonPath.compile(mapping.target), null)
+                write(prepared, null, inputObject)
                 trace?.wrote(mapping.target)
             }
             return
@@ -71,7 +93,7 @@ internal class TransformationExecutor(
         if (srcValue === MISSING_OPERAND) return
 
         // Set the transformed value in the target path
-        setTargetValue(mapping, srcValue, inputObject, configuration, trace)
+        setTargetValue(prepared, srcValue, inputObject, configuration, trace)
     }
 
     /**
@@ -112,20 +134,31 @@ internal class TransformationExecutor(
     }
 
     private fun setTargetValue(
-        mapping: Mapping,
+        prepared: PreparedMapping,
         srcValue: Any?,
         inputObject: DocumentContext,
         configuration: Configuration,
         trace: WriteTrace?,
     ) {
-        val target = mapping.target
+        val target = prepared.mapping.target
 
-        if (configuration.jsonProvider().isArray(srcValue) && isArrayWildCard(target)) {
+        // A target already split has no wildcard left.
+        if (
+            prepared.target == null &&
+                configuration.jsonProvider().isArray(srcValue) &&
+                isArrayWildCard(target)
+        ) {
             setArrayValues(srcValue, target, inputObject, configuration, trace)
         } else {
-            deeplySet(inputObject, JsonPath.compile(target), srcValue)
+            write(prepared, srcValue, inputObject)
             trace?.wrote(target)
         }
+    }
+
+    /** Writes [value] at the target of [prepared], split already or compiled now. */
+    private fun write(prepared: PreparedMapping, value: Any?, output: DocumentContext) {
+        if (prepared.target != null) deeplySet(output, prepared.target, value)
+        else deeplySet(output, JsonPath.compile(prepared.mapping.target), value)
     }
 
     private fun setArrayValues(

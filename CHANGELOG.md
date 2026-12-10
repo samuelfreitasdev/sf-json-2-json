@@ -34,6 +34,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   transformed at once on different threads no longer wait on each other: the values are written
   straight into the output instead of through JsonPath's shared path cache
   ([#70](https://github.com/samuelfreitasdev/sf-json-2-json/pull/70))
+- Mappings with wildcards run several times faster again (about 7 times on a large document with
+  deep lists, 2.5 times on a small one with many mappings): each element's value is read with all
+  the others in one pass, and its source and target paths are no longer compiled again for each
+  element ([#73](https://github.com/samuelfreitasdev/sf-json-2-json/pull/73))
 
 ### Fixed
 
@@ -54,6 +58,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The app runs transformations on a worker thread instead of the web server's event loop, so a
   large input no longer holds up the other requests while it is transformed
   ([#71](https://github.com/samuelfreitasdev/sf-json-2-json/pull/71))
+- A wildcard source with an apostrophe in a key (`$.l[*]["it's"]`) is read instead of failing
+  with an internal JsonPath error, and one with a backslash in a key (`$.l[*]['a\\b']`) is read
+  instead of silently dropped, in transformations and in traces alike
+  ([#73](https://github.com/samuelfreitasdev/sf-json-2-json/pull/73))
 
 ## [2.0.0] - 2026-12-09
 

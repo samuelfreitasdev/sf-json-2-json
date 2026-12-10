@@ -36,7 +36,7 @@ internal class SpecRunner(
             when (compiled.kind) {
                 Kind.LIST_FILL -> executor.fillList(mapping, output, writes)
                 Kind.WILDCARD_EXPANSION ->
-                    paths.expandArrayPaths(mapping, input).forEach {
+                    paths.expand(mapping, input).forEach {
                         executor.executeTransformation(
                             it,
                             output,

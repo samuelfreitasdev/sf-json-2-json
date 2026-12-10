@@ -3,12 +3,13 @@ package br.com.sf.json2json.transformer
 import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
+import com.jayway.jsonpath.Option
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
-/** What a mapping writes when an operand is missing or a list is empty. */
-@DisplayName("Missing operands and empty lists")
+/** What a mapping writes when a value or an operand is missing, or a list is empty. */
+@DisplayName("Missing values, missing operands and empty lists")
 class MissingValuesTest {
 
     private val transformer = JsonTransformer()
@@ -28,6 +29,41 @@ class MissingValuesTest {
         val output = transform(mapOf("a" to 2), times("$.a", "$.r", "$.missing"))
 
         assertEquals(emptyMap<String, Any?>(), output)
+    }
+
+    private val elements =
+        mapOf("a" to listOf(mapOf("n" to 1), mapOf("n" to null), emptyMap(), mapOf("n" to 2)))
+
+    private val eachElement = Mapping("$.a[*].n", "$.o[*].v")
+
+    @Test
+    fun `tells an explicit null from a missing field in each element of a list`() {
+        val omitting = JsonTransformer.builder().nullValuePolicy(NullValuePolicy.OMIT).build()
+
+        assertEquals(
+            mapOf("o" to listOf(mapOf("v" to 1), mapOf("v" to null), emptyMap(), mapOf("v" to 2))),
+            transform(elements, eachElement),
+        )
+        assertEquals(
+            mapOf("o" to listOf(mapOf("v" to 1), emptyMap(), emptyMap(), mapOf("v" to 2))),
+            omitting.transform(elements, MappingSpec(mappings = listOf(eachElement))),
+        )
+    }
+
+    @Test
+    fun `leaves out a missing field of a list element when JsonPath reads missing leaves as null`() {
+        val leafToNull =
+            JsonTransformer.builder()
+                .configuration(
+                    DefaultJsonPathConfiguration.configurationDefault()
+                        .addOptions(Option.DEFAULT_PATH_LEAF_TO_NULL),
+                )
+                .build()
+
+        assertEquals(
+            mapOf("o" to listOf(mapOf("v" to 1), mapOf("v" to null), emptyMap(), mapOf("v" to 2))),
+            leafToNull.transform(elements, MappingSpec(mappings = listOf(eachElement))),
+        )
     }
 
     @Test

@@ -28,22 +28,30 @@ internal class JsonPathUtils {
             if (!path.isDefinite) {
                 throw ErrorCode.TARGET_NOT_DEFINITE.failure(path.path)
             }
-            val segments = segments(path.path)
+            val segments = PathSegment.parse(path.path) ?: throw notWritable(path.path)
+            return deeplySet(json, segments, value)
+        }
+
+        /** Sets [value] at the definite path made of [segments], like the other [deeplySet]. */
+        fun deeplySet(
+            json: DocumentContext,
+            segments: List<PathSegment>,
+            value: Any?,
+        ): LinkedHashMap<String, Any?> {
             if (segments.isEmpty()) throw notWritable("$")
 
             val root = json.json<LinkedHashMap<String, Any?>>()
             var parent: Any? = root
-            var at = "$"
-            for ((position, segment) in segments.withIndex()) {
-                at += segment.text
-                val next = segments.getOrNull(position + 1)
-                parent =
-                    if (next == null) {
-                        segment.set(parent, value, at)
-                        null
-                    } else {
-                        segment.child(parent, next, at)
-                    }
+            for (position in segments.indices) {
+                val segment = segments[position]
+                val container =
+                    segment.containerIn(parent)
+                        ?: throw notWritable(PathSegment.text(segments.subList(0, position + 1)))
+                if (position == segments.lastIndex) {
+                    segment.put(container, value)
+                } else {
+                    parent = segment.childIn(container, segments[position + 1])
+                }
             }
             return root
         }
@@ -51,76 +59,45 @@ internal class JsonPathUtils {
         private fun notWritable(path: String) = ErrorCode.TARGET_NOT_WRITABLE.failure(path)
 
         /**
-         * Splits a compiled path (`$['a b']["c.d"][0]`) into its fields and indexes. JsonPath
-         * quotes a key there without escaping it (`$['it's']`), so a key ends at the quote that
-         * closes its bracket.
+         * The list (for an index) or the object (for a key) this segment is read in, if [parent] is
+         * one.
          */
-        private fun segments(compiled: String): List<Segment> {
-            val segments = mutableListOf<Segment>()
-            var at = 1 // after the `$`
-            while (at < compiled.length) {
-                val quote = compiled[at + 1]
-                if (quote == '\'' || quote == '"') {
-                    val end = compiled.indexOf("$quote]", at + 2)
-                    segments += Segment(key = compiled.substring(at + 2, end))
-                    at = end + 2
-                } else {
-                    val end = compiled.indexOf(']', at)
-                    segments += Segment(index = compiled.substring(at + 1, end).toInt())
-                    at = end + 1
-                }
+        private fun PathSegment.containerIn(parent: Any?): Any? =
+            if (index != null) parent as? MutableList<*> else parent as? MutableMap<*, *>
+
+        /** An empty container that this segment can be written into. */
+        private fun PathSegment.newContainer(): Any =
+            if (index != null) mutableListOf<Any?>() else linkedMapOf<String, Any?>()
+
+        /**
+         * What this segment names in [container], created for [next] when it is missing or `null`.
+         */
+        @Suppress("UNCHECKED_CAST")
+        private fun PathSegment.childIn(container: Any, next: PathSegment): Any? {
+            if (index != null) {
+                val list = container as MutableList<Any?>
+                grow(list) { next.newContainer() }
+                return list[index] ?: next.newContainer().also { list[index] = it }
             }
-            return segments
+            val map = container as MutableMap<String, Any?>
+            return map[key] ?: next.newContainer().also { map[key!!] = it }
         }
 
-        /** A field [key] or a list [index] of a path. */
-        private class Segment(val key: String? = null, val index: Int? = null) {
-            /** The segment as JsonPath reads it back, for messages: `['it\'s']`, `[0]`. */
-            val text =
-                if (key == null) "[$index]"
-                else "['" + key.replace("\\", "\\\\").replace("'", "\\'") + "']"
-
-            /** An empty container that this segment can be written into. */
-            fun newContainer(): Any =
-                if (index != null) mutableListOf<Any?>() else linkedMapOf<String, Any?>()
-
-            /**
-             * The container this segment names in [parent], created for [next] when it is missing
-             * or `null`. [at] is the path up to this segment, for the error.
-             */
-            fun child(parent: Any?, next: Segment, at: String): Any {
-                if (index != null) {
-                    val list = listIn(parent, at)
-                    grow(list) { next.newContainer() }
-                    return list[index] ?: next.newContainer().also { list[index] = it }
-                }
-                val map = mapIn(parent, at)
-                return map[key] ?: next.newContainer().also { map[key!!] = it }
+        /** Writes [value] at this segment of [container]. */
+        @Suppress("UNCHECKED_CAST")
+        private fun PathSegment.put(container: Any, value: Any?) {
+            if (index != null) {
+                val list = container as MutableList<Any?>
+                grow(list) { null }
+                list[index] = value
+            } else {
+                (container as MutableMap<String, Any?>)[key!!] = value
             }
+        }
 
-            /** Writes [value] at this segment of [parent]. */
-            fun set(parent: Any?, value: Any?, at: String) {
-                if (index != null) {
-                    val list = listIn(parent, at)
-                    grow(list) { null }
-                    list[index] = value
-                } else {
-                    mapIn(parent, at)[key!!] = value
-                }
-            }
-
-            /** Adds [gap]s to [list] until it has this segment's index. */
-            private fun grow(list: MutableList<Any?>, gap: () -> Any?) {
-                while (list.size <= index!!) list.add(gap())
-            }
-
-            @Suppress("UNCHECKED_CAST")
-            private fun listIn(parent: Any?, at: String): MutableList<Any?> =
-                parent as? MutableList<Any?> ?: throw notWritable(at)
-
-            @Suppress("UNCHECKED_CAST")
-            private fun mapIn(parent: Any?, at: String): MutableMap<String, Any?> =
-                parent as? MutableMap<String, Any?> ?: throw notWritable(at)
+        /** Adds [gap]s to [list] until it has this segment's index. */
+        private fun PathSegment.grow(list: MutableList<Any?>, gap: () -> Any?) {
+            while (list.size <= index!!) list.add(gap())
         }
     }
 }

@@ -21,9 +21,10 @@ dump in `api/`).
 - `internal/run/` – running a compiled spec: `SpecRunner` (all mappings into one output
   document), `CompiledMapping`, `TransformationExecutor` (applies one `Mapping`),
   `SourceValueExtractor`, `LookupService`, `SourcePathTracer`.
-- `internal/path/` – path handling: `PathManipulationService` (wildcard expansion),
-  `JsonPathUtils.deeplySet` (writes a value at a definite path, creating missing
-  parents/arrays), `JsonPathWildcardUtil`, `JsonPathUtil`.
+- `internal/path/` – path handling: `PathManipulationService` (wildcard expansion into
+  `PreparedMapping`s), `PathSegment` (splits a compiled path into keys and indexes without
+  JsonPath, and escapes them back), `JsonPathUtils.deeplySet` (writes a value at a definite path,
+  creating missing parents/arrays), `JsonPathWildcardUtil`, `JsonPathUtil`.
 - `internal/operator/` – `OperatorRegistry`, which holds the built-in operators plus the
   builder's (names must be unique), and `Arithmetic` (exact number arithmetic). The type check
   and its error live in `Operator.apply`; `PREPEND`,
@@ -49,7 +50,12 @@ To add one, follow the `create-operation` skill (`.claude/skills/create-operatio
 ## Wildcards
 
 - Mappings with wildcards on both sides (`$[*].a.ids[*]` → `$.a[*].codes[*]`) are expanded by
-  `PathManipulationService.expandArrayPaths` into definite mappings using `Option.AS_PATH_LIST`.
+  `PathManipulationService.expand` into definite mappings: one JsonPath read, whose
+  `EvaluationListener` hands over each match's path and value. Each element keeps its value and
+  its target as `PathSegment`s, so no element compiles a path again: a per-element
+  `JsonPath.compile` was most of a run, since the concrete paths are all different and miss
+  JsonPath's cache. An element read as `null` is read again on its own, to tell an explicit
+  `null` from a missing leaf (`DEFAULT_PATH_LEAF_TO_NULL`).
   Same wildcard count keeps every index; fewer target wildcards flatten the innermost levels.
   An operand path with wildcards (`operation.operandPath`) takes the leading source
   indexes, so it reads the same element (`$[*].items[*].qty`) or one of its parents (`$[*].rate`).
@@ -84,6 +90,9 @@ To add one, follow the `create-operation` skill (`.claude/skills/create-operatio
   `SourceValueResult.isExplicitNull` and `NullValuePolicy` rely on.
 - Keys with spaces, dots or quotes only work in bracket notation (`$['a b']['c.d']`); keep
   `deeplySet` and any path building on bracket segments, never on `split('.')`.
+- JsonPath prints compiled and matched paths with keys unescaped (`$['it's']`), so such a path
+  does not compile again. Never feed one back to `JsonPath.compile`: split it with
+  `PathSegment.parse`, and rebuild text with `PathSegment.text`, which escapes.
 
 ## Tests and fixtures
 
