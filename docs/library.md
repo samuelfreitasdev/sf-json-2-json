@@ -17,7 +17,7 @@ default branch, `develop`, builds the next snapshot:
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:2.1.0-SNAPSHOT") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.0.0-SNAPSHOT") }
 ```
 
 ## Usage
