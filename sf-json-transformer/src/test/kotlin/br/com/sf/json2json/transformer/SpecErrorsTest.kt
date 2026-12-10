@@ -65,6 +65,29 @@ class SpecErrorsTest {
     }
 
     @Test
+    fun `reports a spec in the old format as unreadable instead of running no mappings`() {
+        val spec = """{"pathMappings": [{"source": "$.a", "target": "$.b"}]}"""
+
+        val error = assertThrows<SpecValidationException> { JsonTransformer().compile(spec) }
+
+        assertEquals(listOf(ErrorCode.SPEC_NOT_READABLE), error.errors.map { it.code })
+        assertTrue("pathMappings" in error.errors.single().description)
+    }
+
+    @Test
+    fun `reports a misspelled mapping field as unreadable instead of ignoring it`() {
+        val spec =
+            """
+            {"lookups": {"s": {"A": "x"}},
+             "mappings": [{"source": "$.a", "target": "$.b", "lookupTable": "s"}]}
+            """
+
+        val error = assertThrows<SpecValidationException> { JsonTransformer().compile(spec) }
+
+        assertTrue("lookupTable" in error.errors.single().description)
+    }
+
+    @Test
     fun `reports a lookup whose table is null as not defined`() {
         val spec =
             """{"lookups": {"codes": null}, "mappings": [{"source": "$.a", "target": "$.b", "lookup": "codes"}]}"""

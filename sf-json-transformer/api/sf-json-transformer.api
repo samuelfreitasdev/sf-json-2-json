@@ -20,6 +20,7 @@ public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
 	public static final field LOOKUP_NAME_TOO_LONG Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field MISSING_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field OPERAND_HAS_MORE_WILDCARDS Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field OPERATION_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field OPERATOR_WITHOUT_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field PROCESSOR_FAILED Lbr/com/sf/json2json/transformer/ErrorCode;
@@ -31,6 +32,7 @@ public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
 	public static final field TARGET_NOT_DEFINITE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field TARGET_NOT_DEFINITE_OR_WILDCARD Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field TARGET_NOT_WRITABLE Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field TARGET_OUTSIDE_OBJECT Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field UNARY_OPERATOR_WITH_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field UNKNOWN_LOOKUP Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field UNKNOWN_OPERATOR Lbr/com/sf/json2json/transformer/ErrorCode;

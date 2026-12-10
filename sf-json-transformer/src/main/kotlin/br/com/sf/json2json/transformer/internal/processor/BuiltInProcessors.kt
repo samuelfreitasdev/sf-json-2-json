@@ -31,9 +31,13 @@ internal fun builtInProcessors(configuration: Configuration): List<Processor> {
             "REMOVE",
             check = { args ->
                 val paths = args["paths"]
-                if (paths is List<*> && paths.isNotEmpty() && paths.all { compiled(it) != null })
-                    null
-                else "needs 'paths': a list of JSONPaths"
+                when {
+                    paths !is List<*> || paths.isEmpty() || paths.any { compiled(it) == null } ->
+                        "needs 'paths': a list of JSONPaths"
+                    paths.any { (it as String).trim() == "$" } ->
+                        "cannot remove the whole document '$'"
+                    else -> null
+                }
             },
         ) { document, args ->
             val context = JsonPath.parse(document, lenient)

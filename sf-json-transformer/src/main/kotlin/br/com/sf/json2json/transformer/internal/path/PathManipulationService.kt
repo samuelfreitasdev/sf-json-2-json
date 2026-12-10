@@ -40,8 +40,8 @@ internal class PathManipulationService {
     fun expandArrayPaths(mapping: Mapping, source: DocumentContext): List<Mapping> {
         val srcPath = mapping.source ?: return listOf(mapping)
         val dstPath = mapping.target
-        val srcPathTrimmed = srcPath.replace(WHITESPACE, "")
-        val dstPathTrimmed = dstPath.replace(WHITESPACE, "")
+        val srcPathTrimmed = JsonPathWildcardUtil.tidy(srcPath)
+        val dstPathTrimmed = JsonPathWildcardUtil.tidy(dstPath)
         val unchanged = listOf(mapping.copy(source = srcPathTrimmed, target = dstPathTrimmed))
 
         val srcWildcards = countWildcards(srcPathTrimmed)
@@ -136,7 +136,6 @@ internal class PathManipulationService {
 
     private companion object {
         const val WILDCARD = "[*]"
-        val WHITESPACE = "\\s".toRegex()
         val INDEX = Regex("""\[\d+]""")
         val SEGMENT = Regex("""\['(?:[^'\\]|\\.)*'\]|\[[^\]]*\]""")
     }

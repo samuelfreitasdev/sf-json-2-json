@@ -147,6 +147,16 @@ class BuiltInProcessorTest {
     }
 
     @Test
+    fun `REMOVE refuses the root, which cannot be deleted`() {
+        assertEquals(
+            listOf(
+                "INVALID_PROCESSOR_ARGS: Processor 'REMOVE' cannot remove the whole document '$'.",
+            ),
+            errors(ProcessorStep("REMOVE", mapOf("paths" to listOf("$.a", "$")))),
+        )
+    }
+
+    @Test
     fun `REMOVE_NULLS drops null fields at any depth and keeps list positions`() {
         val output =
             run(

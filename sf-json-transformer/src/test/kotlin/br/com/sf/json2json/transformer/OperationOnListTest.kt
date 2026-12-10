@@ -6,6 +6,7 @@ import br.com.sf.json2json.core.transformer.model.Operation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 /** An operation on a source that reads a list applies to each element, as a lookup does. */
 @DisplayName("Operations on deep scans, filters and lists")
@@ -77,5 +78,35 @@ class OperationOnListTest {
             )
 
         assertEquals(mapOf("r" to listOf(11)), transform(mapping, tables = table))
+    }
+
+    @Test
+    fun `rejects an operand path with more wildcards than its source`() {
+        val error =
+            assertThrows<SpecValidationException> {
+                transformer.compile(
+                    MappingSpec(
+                        mappings =
+                            listOf(
+                                Mapping(
+                                    "$.l[*]",
+                                    "$.r[*]",
+                                    operation =
+                                        Operation(operator = "ADD", operandPath = "$.k[*].m[*]"),
+                                ),
+                                Mapping(
+                                    "$.a",
+                                    "$.b",
+                                    operation = Operation(operator = "ADD", operandPath = "$.l[*]"),
+                                ),
+                            ),
+                    ),
+                )
+            }
+
+        assertEquals(
+            listOf(ErrorCode.OPERAND_HAS_MORE_WILDCARDS, ErrorCode.OPERAND_HAS_MORE_WILDCARDS),
+            error.errors.map { it.code },
+        )
     }
 }

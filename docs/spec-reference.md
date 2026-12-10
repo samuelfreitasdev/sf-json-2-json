@@ -133,7 +133,7 @@ gives it `args`.
 | Processor      | `args`                     | What it does                                                                                   |
 |----------------|----------------------------|------------------------------------------------------------------------------------------------|
 | `UNWRAP`       | `path`: one definite path  | The object or list at `path` becomes the whole document: `{"data": {...}}` → `{...}`.          |
-| `REMOVE`       | `paths`: a list of paths   | Deletes every field or element the paths match, wildcards included; a path that matches nothing is skipped. |
+| `REMOVE`       | `paths`: a list of paths   | Deletes every field or element the paths match, wildcards included; a path that matches nothing is skipped. The root (`$`) is refused. |
 | `REMOVE_NULLS` | none                       | Drops the fields whose value is `null`, at any depth; list elements keep their positions.     |
 
 - A pre-processor may return an object or a list; a post-processor must return an object, as the
@@ -150,8 +150,12 @@ The whole spec is checked before anything runs, and every problem is reported at
 each (`CODE: description`; the codes are the `ErrorCode` enum). Errors come mapping by mapping,
 then the lookups. It is rejected when:
 
+- the spec has a field the format does not know (a misspelled one, or `pathMappings` from the
+  format before 3.0.0), or gives the same name twice in one object;
 - a path is not valid JSONPath, or a target is neither a definite path nor a wildcard array;
-- a target has more wildcards than its source;
+- a target is the root (`$`) or starts with a list index (`$[0]`, `$[*]`): the output is always an
+  object, so a target names one of its fields;
+- a target, or an operand path, has more wildcards than its source;
 - a mapping has neither a source nor a constant, or has both;
 - an operator is unknown, a binary operator has no operand, a unary operator has one, or an
   operator has no source;

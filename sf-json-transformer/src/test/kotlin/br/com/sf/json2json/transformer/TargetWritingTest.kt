@@ -41,11 +41,4 @@ class TargetWritingTest {
 
         assertThrows<TransformationException> { transform(mapOf("a" to 1), mappings) }
     }
-
-    @Test
-    fun `reports a list index at the root of an object output as a transformation error`() {
-        val mappings = listOf(Mapping("$.a", "$.x"), Mapping("$.a", "$[0]"))
-
-        assertThrows<TransformationException> { transform(mapOf("a" to 1), mappings) }
-    }
 }

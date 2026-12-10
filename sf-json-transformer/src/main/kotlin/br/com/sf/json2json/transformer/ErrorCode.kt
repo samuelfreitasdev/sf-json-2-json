@@ -20,6 +20,8 @@ enum class ErrorCode {
     WILDCARD_TARGET_WITHOUT_LIST_SOURCE,
     /** A target has more wildcards than its source. */
     TARGET_HAS_MORE_WILDCARDS,
+    /** A target is the root or a list index, outside the output object. */
+    TARGET_OUTSIDE_OBJECT,
     /** A mapping has neither a source nor a constant. */
     MISSING_SOURCE,
     /** A mapping has both a source and a constant. */
@@ -32,6 +34,8 @@ enum class ErrorCode {
     UNARY_OPERATOR_WITH_OPERAND,
     /** A binary operator without its operand. */
     MISSING_OPERAND,
+    /** An operand path has more wildcards than the source it is read along with. */
+    OPERAND_HAS_MORE_WILDCARDS,
     /** Both `operand` and `operandPath` are set. */
     AMBIGUOUS_OPERAND,
     /** A constant or an operand that is an object or a list. */

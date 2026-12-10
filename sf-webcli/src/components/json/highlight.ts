@@ -65,6 +65,14 @@ function keyOf(state: EditorState, name: SyntaxNode): string {
   }
 }
 
+/**
+ * A traced path in the notation of [valueRanges]: the trace keeps a key the spec wrote in double
+ * quotes (`$["a b"]`) as it was written.
+ */
+function singleQuoted(path: string): string {
+  return path.replace(/\["([^"]*)"\]/g, "['$1']");
+}
+
 /** The path of the innermost value at a position, or null outside every value. */
 export function pathAt(state: EditorState, pos: number): string | null {
   let best: string | null = null;
@@ -97,7 +105,7 @@ const highlightField = StateField.define<DecorationSet>({
       const ranges = valueRanges(transaction.state);
       return Decoration.set(
         effect.value.flatMap(({ path, kind }) => {
-          const range = ranges.get(path);
+          const range = ranges.get(singleQuoted(path));
           return range && range.to > range.from ? [marks[kind].range(range.from, range.to)] : [];
         }),
         true,

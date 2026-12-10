@@ -14,12 +14,30 @@ internal class MappingValidator : MappingRule {
         val source = mapping.source?.takeUnless { it.isEmpty() }
         val syntaxErrors = listOfNotNull(source, mapping.target).flatMap(::invalidPath)
         // The other rules compile the paths again, so they only run on valid ones.
-        if (source == null) return syntaxErrors + missingValue(mapping)
+        val targetErrors =
+            if (syntaxErrors.isEmpty() && !namesAField(mapping.target))
+                listOf(ValidationError.of(ErrorCode.TARGET_OUTSIDE_OBJECT, mapping.target))
+            else emptyList()
+        if (source == null) return syntaxErrors + targetErrors + missingValue(mapping)
         if (mapping.constant != null)
             return syntaxErrors + ValidationError.of(ErrorCode.CONSTANT_WITH_SOURCE, mapping.target)
         if (syntaxErrors.isNotEmpty()) return syntaxErrors
 
-        return targetNotWritable(mapping.target) + validateWildcardRules(source, mapping.target)
+        return targetErrors +
+            targetNotWritable(mapping.target) +
+            validateWildcardRules(source, mapping.target)
+    }
+
+    /**
+     * The output is a JSON object, so a target starts with one of its fields: `$.a`, `$['a']`. The
+     * root (`$`) and list indexes (`$[0]`, `$[*]`) are outside it.
+     */
+    private fun namesAField(target: String): Boolean {
+        val rest = target.trim().removePrefix("$")
+        return !target.trim().startsWith("$") ||
+            rest.startsWith(".") ||
+            rest.startsWith("['") ||
+            rest.startsWith("[\"")
     }
 
     /** A target must point to a single place, or to the elements of a list with `[*]`. */
@@ -34,8 +52,8 @@ internal class MappingValidator : MappingRule {
         val isSrcArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(source)
         val isTargetArrayWildCard = JsonPathWildcardUtil.isArrayWildCard(target)
 
-        val srcWildcards = countWildcards(source)
-        val targetWildcards = countWildcards(target)
+        val srcWildcards = JsonPathWildcardUtil.count(source)
+        val targetWildcards = JsonPathWildcardUtil.count(target)
         if (isSrcArrayWildCard && targetWildcards > srcWildcards) {
             errors.add(
                 ValidationError.of(
@@ -90,11 +108,4 @@ internal class MappingValidator : MappingRule {
         !JsonPath.compile(path).isDefinite
     }
         .getOrDefault(false)
-
-    private fun countWildcards(path: String): Int =
-        WILDCARD.findAll(path.replace("\\s".toRegex(), "")).count()
-
-    private companion object {
-        val WILDCARD = Regex("""\[\*]""")
-    }
 }

@@ -1,0 +1,24 @@
+{
+  "description": "reads negative indexes, slices, functions and deep scans, and writes past the end of a new list",
+  "input": { "l": [1, 2, 3], "a": { "p": 1 }, "b": [{ "p": 2 }] },
+  "spec": {
+    "mappings": [
+      { "source": "$.l[-1]", "target": "$.last" },
+      { "source": "$.l[0:2]", "target": "$.firstTwo" },
+      { "source": "$.l.length()", "target": "$.count" },
+      {
+        "source": "$..p",
+        "target": "$.doubled[*]",
+        "operation": { "operator": "MULTIPLY", "operand": 2 }
+      },
+      { "source": "$.l[0]", "target": "$.sparse[2]" }
+    ]
+  },
+  "expected": {
+    "last": 3,
+    "firstTwo": [1, 2],
+    "count": 3,
+    "doubled": [2, 4],
+    "sparse": [null, null, 1]
+  }
+}

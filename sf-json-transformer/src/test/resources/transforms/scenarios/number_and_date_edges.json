@@ -1,0 +1,33 @@
+{
+  "description": "keeps results exact past the long range, negates null to null and converts dates before 1970 and with an offset",
+  "input": {
+    "max": 9223372036854775807,
+    "tenth": 0.1,
+    "ten": 10,
+    "flag": null,
+    "epoch": -1000,
+    "at": "2026-01-01T00:00:00+03:00"
+  },
+  "spec": {
+    "mappings": [
+      {
+        "source": "$.max",
+        "target": "$.square",
+        "operation": { "operator": "MULTIPLY", "operandPath": "$.max" }
+      },
+      { "source": "$.tenth", "target": "$.sum", "operation": { "operator": "ADD", "operand": 0.2 } },
+      { "source": "$.ten", "target": "$.quarter", "operation": { "operator": "DIVIDE", "operand": 4 } },
+      { "source": "$.flag", "target": "$.negated", "operation": { "operator": "NOT" } },
+      { "source": "$.epoch", "target": "$.before1970", "operation": { "operator": "TO_ISO_8601" } },
+      { "source": "$.at", "target": "$.millis", "operation": { "operator": "TO_EPOCH_MILLIS" } }
+    ]
+  },
+  "expected": {
+    "square": 85070591730234615847396907784232501249,
+    "sum": 0.3,
+    "quarter": 2.5,
+    "negated": null,
+    "before1970": "1969-12-31T23:59:59Z",
+    "millis": 1767214800000
+  }
+}

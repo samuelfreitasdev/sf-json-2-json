@@ -1,5 +1,6 @@
 package br.com.sf.json2json.controller
 
+import br.com.sf.json2json.domain.exception.InvalidSpecificationNameException
 import br.com.sf.json2json.domain.exception.SpecificationAlreadyExistsException
 import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
 import br.com.sf.json2json.transformer.SpecValidationException
@@ -20,6 +21,10 @@ class ApiExceptionHandler {
     @ExceptionHandler(SpecificationAlreadyExistsException::class)
     fun conflict(ex: SpecificationAlreadyExistsException): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.message)
+
+    @ExceptionHandler(InvalidSpecificationNameException::class)
+    fun invalidName(ex: InvalidSpecificationNameException): ProblemDetail =
+        badRequest("Invalid specification name", ex)
 
     @ExceptionHandler(SpecValidationException::class)
     fun invalidSpecification(ex: SpecValidationException): ProblemDetail =

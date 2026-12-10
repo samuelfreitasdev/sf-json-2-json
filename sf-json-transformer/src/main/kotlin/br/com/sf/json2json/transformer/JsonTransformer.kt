@@ -14,6 +14,7 @@ import br.com.sf.json2json.transformer.internal.run.TransformationExecutor
 import br.com.sf.json2json.transformer.internal.validation.builtInRules
 import com.jayway.jsonpath.Configuration
 import tools.jackson.core.StreamReadFeature
+import tools.jackson.databind.DeserializationFeature
 
 /**
  * The library's entry point: validates a spec into a [CompiledSpec], and transforms JSON with it.
@@ -133,9 +134,11 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
 
 /**
  * Reads spec text. A name given twice in the same object is an error, not "the last one wins", so a
- * lookup defined twice is never dropped without a word.
+ * lookup defined twice is never dropped without a word; so is a field the spec format does not
+ * have, such as a misspelled one or one from an older format.
  */
 private val specReader =
     DefaultJsonPathConfiguration.objectMapperDefault()
         .readerFor(MappingSpec::class.java)
         .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+        .with(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
