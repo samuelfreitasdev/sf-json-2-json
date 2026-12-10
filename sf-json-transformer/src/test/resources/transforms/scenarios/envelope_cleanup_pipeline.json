@@ -1,0 +1,29 @@
+{
+  "description": "unwraps a list from an API envelope, drops internal fields, translates numeric codes by their text and removes the nulls it wrote",
+  "input": {
+    "data": [
+      { "id": 1, "tier": 1, "email": null, "internal": "x" },
+      { "id": 2, "tier": 3, "email": "b@example.com", "internal": "y" }
+    ]
+  },
+  "spec": {
+    "preProcessors": [
+      { "processor": "UNWRAP", "args": { "path": "$.data" } },
+      { "processor": "REMOVE", "args": { "paths": ["$[*].internal"] } }
+    ],
+    "lookups": { "tiers": { "1": "gold", "2": "silver" } },
+    "mappings": [
+      { "source": "$[*].id", "target": "$.customers[*].id" },
+      { "source": "$[*].tier", "target": "$.customers[*].tier", "lookup": "tiers" },
+      { "source": "$[*].email", "target": "$.customers[*].email" },
+      { "source": "$[*].internal", "target": "$.customers[*].internal" }
+    ],
+    "postProcessors": [{ "processor": "REMOVE_NULLS" }]
+  },
+  "expected": {
+    "customers": [
+      { "id": 1, "tier": "gold" },
+      { "id": 2, "tier": 3, "email": "b@example.com" }
+    ]
+  }
+}

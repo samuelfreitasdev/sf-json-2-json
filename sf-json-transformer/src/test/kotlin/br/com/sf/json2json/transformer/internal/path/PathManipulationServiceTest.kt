@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.internal.path
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
 import com.jayway.jsonpath.JsonPath
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -78,7 +78,7 @@ class PathManipulationServiceTest {
     @Test
     fun `no matches produce no mappings`() {
         assertEquals(
-            emptyList<PathMapping>(),
+            emptyList<Mapping>(),
             service.expandArrayPaths("$.missing[*].ids[*]", "$.out[*].codes[*]", stores),
         )
     }
@@ -98,7 +98,7 @@ class PathManipulationServiceTest {
             service.expandArrayPaths("$.stores[*].sections[*]", "$.a[*].b[*].c[*]", stores)
 
         assertEquals(
-            listOf(PathMapping(source = "$.stores[*].sections[*]", target = "$.a[*].b[*].c[*]")),
+            listOf(Mapping(source = "$.stores[*].sections[*]", target = "$.a[*].b[*].c[*]")),
             mapping,
         )
     }

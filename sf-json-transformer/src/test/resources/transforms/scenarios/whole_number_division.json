@@ -2,7 +2,7 @@
   "description": "divides whole numbers keeping the fraction, and keeps a whole result whole",
   "input": { "total": 250, "count": 10, "items": [{ "qty": 7 }, { "qty": 8 }] },
   "spec": {
-    "pathMappings": [
+    "mappings": [
       {
         "source": "$.total",
         "target": "$.quarter",

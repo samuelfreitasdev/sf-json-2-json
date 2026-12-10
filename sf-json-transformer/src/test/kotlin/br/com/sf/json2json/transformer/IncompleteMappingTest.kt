@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -14,44 +14,44 @@ class IncompleteMappingTest {
 
     private val transformer = JsonTransformer()
 
-    private fun rejection(mapping: PathMapping): String =
+    private fun rejection(mapping: Mapping): String =
         assertThrows<SpecValidationException> {
-                transformer.validate(TransformationModel(pathMappings = listOf(mapping)))
+                transformer.validate(MappingSpec(mappings = listOf(mapping)))
             }
             .message
             .orEmpty()
 
     @Test
     fun `rejects a mapping with neither a source nor a constant`() {
-        val message = rejection(PathMapping(null, "$.r"))
+        val message = rejection(Mapping(null, "$.r"))
 
         assertTrue("MISSING_SOURCE" in message, message)
     }
 
     @Test
     fun `rejects a mapping with both a source and a constant`() {
-        val mapping = PathMapping("$.a", "$.r", constant = 1)
+        val mapping = Mapping("$.a", "$.r", constant = 1)
 
         assertTrue("CONSTANT_WITH_SOURCE" in rejection(mapping))
     }
 
     @Test
     fun `rejects a constant that is a list`() {
-        val mapping = PathMapping(null, "$.r", constant = listOf(1, 2))
+        val mapping = Mapping(null, "$.r", constant = listOf(1, 2))
 
         assertTrue("CONSTANT_NOT_SCALAR" in rejection(mapping))
     }
 
     @Test
     fun `rejects an operand that is an object`() {
-        val mapping = PathMapping("$.a", "$.r", operation = Operation("ADD", mapOf("x" to 1)))
+        val mapping = Mapping("$.a", "$.r", operation = Operation("ADD", mapOf("x" to 1)))
 
         assertTrue("CONSTANT_NOT_SCALAR" in rejection(mapping))
     }
 
     @Test
     fun `rejects an operation on a constant`() {
-        val mapping = PathMapping(null, "$.r", operation = Operation("NOT"), constant = true)
+        val mapping = Mapping(null, "$.r", operation = Operation("NOT"), constant = true)
 
         assertTrue("OPERATOR_WITHOUT_SOURCE" in rejection(mapping))
     }

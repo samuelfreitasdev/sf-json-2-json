@@ -2,7 +2,7 @@
   "description": "skips a function that has nothing to work on, as it skips a source that matches nothing",
   "input": { "order": { "id": "A-1", "items": [], "notes": ["gift"] } },
   "spec": {
-    "pathMappings": [
+    "mappings": [
       { "source": "$.order.id", "target": "$.id" },
       { "source": "$.sum($.order.items[*].price)", "target": "$.total" },
       { "source": "$.avg($.order.missing[*].qty)", "target": "$.averageQty" },

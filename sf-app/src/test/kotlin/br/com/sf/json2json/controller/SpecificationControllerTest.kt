@@ -27,7 +27,7 @@ class SpecificationControllerTest : ApiTest() {
             .isEqualTo(1)
             .jsonPath("$.specifications[0].description")
             .isEqualTo("first")
-            .jsonPath("$.specifications[0].specification.pathMappings[0].target")
+            .jsonPath("$.specifications[0].specification.mappings[0].target")
             .isEqualTo("$.b")
     }
 
@@ -152,9 +152,9 @@ class SpecificationControllerTest : ApiTest() {
     companion object {
         private const val API = "/api/specification"
         private const val VALID_SPEC =
-            """{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }"""
+            """{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }"""
         private const val SPEC_NOT_READABLE =
-            """{ "pathMappings": [ { "source": "$.a", "target": "$.b",
+            """{ "mappings": [ { "source": "$.a", "target": "$.b",
                  "operation": { "operator": "POW", "operand": 2 } } ] }"""
     }
 }

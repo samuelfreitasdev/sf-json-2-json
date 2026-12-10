@@ -14,7 +14,7 @@ at `/v3/api-docs` and the Swagger UI at `/swagger-ui.html` while the app runs.
 ```bash
 curl -s localhost:8080/api/transform -H 'Content-Type: application/json' -d '{
   "input": { "order": { "id": "ORD-1" } },
-  "specification": { "pathMappings": [{ "source": "$.order.id", "target": "$.invoice.number" }] }
+  "specification": { "mappings": [{ "source": "$.order.id", "target": "$.invoice.number" }] }
 }'
 # { "invoice" : { "number" : "ORD-1" } }
 ```
@@ -23,7 +23,7 @@ curl -s localhost:8080/api/transform -H 'Content-Type: application/json' -d '{
 
 | Method and path                         | Body               | Returns                                              |
 |-----------------------------------------|--------------------|------------------------------------------------------|
-| `GET /api/specification?q=&page=0&size=25` | —               | a page with the active version of each spec whose name contains `q` (case ignored) |
+| `GET /api/specification?q=&page=0&size=25` | —               | a page with the active version of each spec whose name contains `q` (case ignored); `page` from 0, `size` from 1 to 100 |
 | `GET /api/specification/{name}`         | —                  | every version, newest first, and `currentVersion`    |
 | `POST /api/specification`               | a spec             | `201` and the saved spec, as version 1               |
 | `POST /api/specification/{name}/update` | a spec             | `204`; saves the next version and makes it active    |
@@ -36,13 +36,14 @@ A spec to save:
   "name": "order-invoice",
   "description": "Builds an invoice from an order",
   "specification": {
-    "lookupTables": [],
-    "pathMappings": [{ "source": "$.order.id", "target": "$.invoice.number" }]
+    "lookups": {},
+    "mappings": [{ "source": "$.order.id", "target": "$.invoice.number" }]
   }
 }
 ```
 
-The specification is validated before it is saved.
+The specification is validated before it is saved. The name names the spec in the URLs: it must
+not be blank, start or end with a space, or be longer than 100 characters.
 
 ## Errors
 
@@ -52,6 +53,8 @@ Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problems:
 |--------|----------------------------------------------------------------------|
 | `400`  | `Invalid specification`: the spec failed [validation](spec-reference.md#validation) |
 | `400`  | `Transformation failed`: the spec cannot be applied to this input    |
+| `400`  | `Invalid specification name`: see [Specs](#specs)                     |
+| `400`  | The body is not valid JSON, gives the same name twice in one object, has a field the API does not know, or misses a required one; or `page`/`size` is out of range |
 | `404`  | No spec with that name                                               |
 | `409`  | A spec with that name already exists                                 |
 

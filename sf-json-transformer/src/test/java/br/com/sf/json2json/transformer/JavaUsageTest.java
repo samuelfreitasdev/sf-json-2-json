@@ -3,10 +3,10 @@ package br.com.sf.json2json.transformer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import br.com.sf.json2json.core.transformer.model.PathMapping;
+import br.com.sf.json2json.core.transformer.model.Mapping;
 import br.com.sf.json2json.core.transformer.model.Operation;
-import br.com.sf.json2json.core.transformer.model.ProcessorCall;
-import br.com.sf.json2json.core.transformer.model.TransformationModel;
+import br.com.sf.json2json.core.transformer.model.ProcessorStep;
+import br.com.sf.json2json.core.transformer.model.MappingSpec;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -21,7 +21,7 @@ class JavaUsageTest {
         CompiledSpec spec =
                 new JsonTransformer()
                         .compile(
-                                "{\"pathMappings\":[{\"source\":\"$.order.id\",\"target\":\"$.invoice.number\"}]}");
+                                "{\"mappings\":[{\"source\":\"$.order.id\",\"target\":\"$.invoice.number\"}]}");
 
         Map<String, Object> output = spec.transform("{\"order\":{\"id\":\"ORD-1\"}}");
 
@@ -30,12 +30,12 @@ class JavaUsageTest {
 
     @Test
     void buildsTheSpecModelWithoutItsOptionalFields() {
-        TransformationModel model =
-                new TransformationModel(
-                        List.of(),
+        MappingSpec model =
+                new MappingSpec(
+                        Map.of(),
                         List.of(
-                                new PathMapping("$.a", "$.b"),
-                                new PathMapping(null, "$.c", null, null, "fixed")));
+                                new Mapping("$.a", "$.b"),
+                                new Mapping(null, "$.c", null, null, "fixed")));
 
         Map<String, Object> output = new JsonTransformer().compile(model).transform(Map.of("a", 1));
 
@@ -52,16 +52,16 @@ class JavaUsageTest {
                                         "UPPER", ValueType.TEXT, value -> ((String) value).toUpperCase()))
                         .rule(
                                 spec ->
-                                        spec.getLookupTables().isEmpty()
+                                        spec.getLookups().isEmpty()
                                                 ? List.of()
                                                 : List.of(
                                                         new ValidationError(
                                                                 ErrorCode.RULE_FAILED, "No lookups")))
                         .build();
-        TransformationModel model =
-                new TransformationModel(
-                        List.of(),
-                        List.of(new PathMapping("$.name", "$.name", null, new Operation("UPPER"))));
+        MappingSpec model =
+                new MappingSpec(
+                        Map.of(),
+                        List.of(new Mapping("$.name", "$.name", null, new Operation("UPPER"))));
 
         assertEquals(
                 Map.of("name", "ANA"), transformer.compile(model).transform(Map.of("name", "ana")));
@@ -69,10 +69,10 @@ class JavaUsageTest {
 
     @Test
     void reportsErrorsThroughTheirCodes() {
-        TransformationModel invalid =
-                new TransformationModel(
-                        List.of(),
-                        List.of(new PathMapping("$.a", "$.b", null, new Operation("FOO"))));
+        MappingSpec invalid =
+                new MappingSpec(
+                        Map.of(),
+                        List.of(new Mapping("$.a", "$.b", null, new Operation("FOO"))));
 
         SpecValidationException error =
                 assertThrows(
@@ -91,12 +91,12 @@ class JavaUsageTest {
                                         args -> args.containsKey("key") ? null : "needs a key",
                                         (document, args) -> Map.of((String) args.get("key"), document)))
                         .build();
-        TransformationModel model =
-                new TransformationModel(
-                        List.of(),
-                        List.of(new PathMapping("$.body.id", "$.id")),
-                        List.of(new ProcessorCall("WRAP", Map.of("key", "body"))),
-                        List.of(new ProcessorCall("REMOVE_NULLS")));
+        MappingSpec model =
+                new MappingSpec(
+                        Map.of(),
+                        List.of(new Mapping("$.body.id", "$.id")),
+                        List.of(new ProcessorStep("WRAP", Map.of("key", "body"))),
+                        List.of(new ProcessorStep("REMOVE_NULLS")));
 
         assertEquals(Map.of("id", 7), transformer.compile(model).transform(Map.of("id", 7)));
     }

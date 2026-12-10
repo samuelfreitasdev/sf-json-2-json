@@ -1,0 +1,9 @@
+{
+  "description": "rejects a spec in the format before 3.0.0 instead of running no mappings",
+  "input": { "a": 1 },
+  "spec": {
+    "lookupTables": [{ "tableName": "s", "tableData": { "1": "one" } }],
+    "pathMappings": [{ "source": "$.a", "target": "$.b", "lookupTable": "s" }]
+  },
+  "expectedError": "SpecValidationException"
+}

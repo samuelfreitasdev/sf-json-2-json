@@ -20,8 +20,18 @@ spring:
     user: '@flyway.user@'
     password: '@flyway.password@'
   jackson:
+    read:
+      # A spec that defines a lookup twice is rejected instead of keeping the last one.
+      strict-duplicate-detection: true
     serialization:
       indent_output: true
+    deserialization:
+      # A misspelled field, or one from an older spec format, is an error instead of being ignored.
+      fail-on-unknown-properties: true
+  webflux:
+    # Every error, the framework's included, is an RFC 9457 problem.
+    problemdetails:
+      enabled: true
   jmx:
     enabled: true
   docker:

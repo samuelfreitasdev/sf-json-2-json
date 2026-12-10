@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.MappingTrace
 import br.com.sf.json2json.core.transformer.model.TracedTransformation
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.internal.processor.ProcessorRegistry
 import br.com.sf.json2json.transformer.internal.run.CompiledMapping
 import br.com.sf.json2json.transformer.internal.run.SpecRunner
@@ -16,12 +16,12 @@ import com.jayway.jsonpath.Configuration
  */
 class CompiledSpec
 internal constructor(
-    val model: TransformationModel,
+    val model: MappingSpec,
     private val runner: SpecRunner,
     private val configuration: Configuration,
     processors: ProcessorRegistry,
 ) {
-    private val runOrder: List<CompiledMapping> = CompiledMapping.inRunOrder(model.pathMappings)
+    private val runOrder: List<CompiledMapping> = CompiledMapping.inRunOrder(model.mappings)
     private val pre = processors.chain(model.preProcessors, objectOnly = false)
     private val post = processors.chain(model.postProcessors, objectOnly = true)
 

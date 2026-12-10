@@ -24,22 +24,17 @@ internal class JsonPathUtils {
                 throw ErrorCode.TARGET_NOT_DEFINITE.failure(path.path)
             }
 
-            // The compiled path is in bracket notation (`$['a b']['c.d'][0]`), so keys with
-            // spaces, dots or quotes survive; keep that notation while walking it.
-            val parts = SEGMENT.findAll(path.path).toList()
+            val parts = segments(path.path)
 
             var currentPath = "$"
             var prevPath: String
 
             // traverse the JSON path and create parent if it doesn't already exist
             for ((position, segment) in parts.withIndex()) {
-                val quotedKey = segment.groups[1]?.value
-                val isNodeArray = quotedKey == null
-                val node = if (isNodeArray) segment.groupValues[2] else unescape(quotedKey!!)
+                val isNodeArray = segment.index != null
 
                 prevPath = currentPath
-                currentPath =
-                    if (isNodeArray) "$currentPath[$node]" else "$currentPath['$quotedKey']"
+                currentPath += segment.text
 
                 val nodeValue = readOrNull(json, currentPath)
 
@@ -49,8 +44,7 @@ internal class JsonPathUtils {
                  * 2. create a new array with an initial capacity if none exists yet
                  */
                 if (isNodeArray) {
-                    val nodeIndex = node.toInt()
-                    var expandSize = nodeIndex + 1
+                    var expandSize = segment.index!! + 1
                     var arrayNode: MutableList<Any?>?
 
                     val prevNodeValue = readOrNull(json, prevPath)
@@ -67,7 +61,7 @@ internal class JsonPathUtils {
 
                     // expand the array: gaps in a list of values stay null, gaps in a list of
                     // objects become empty objects so deeper segments can be created in them
-                    val isLeafArray = segment == parts.last()
+                    val isLeafArray = position == parts.lastIndex
                     repeat(expandSize) {
                         arrayNode.add(if (isLeafArray) null else linkedMapOf<String, Any?>())
                     }
@@ -77,11 +71,11 @@ internal class JsonPathUtils {
                 } else if (nodeValue == null) {
                     try {
                         // a list when the next segment is an index, so it is extended above
-                        val isListNext = parts.getOrNull(position + 1)?.groups?.get(1) == null
+                        val isListNext = parts.getOrNull(position + 1)?.index != null
                         val created: Any =
                             if (isListNext && position < parts.lastIndex) mutableListOf<Any?>()
                             else linkedMapOf<String, Any?>()
-                        json.put(prevPath, node, created)
+                        json.put(prevPath, segment.key, created)
                     } catch (ex: InvalidModificationException) {
                         throw notWritable(currentPath, ex)
                     }
@@ -97,10 +91,36 @@ internal class JsonPathUtils {
         private fun notWritable(path: String, cause: Exception?) =
             ErrorCode.TARGET_NOT_WRITABLE.failure(path, cause = cause)
 
-        /** `['quoted key']` (group 1, still escaped) or `[index]` (group 2). */
-        private val SEGMENT = Regex("""\['((?:[^'\\]|\\.)*)'\]|\[(\d+)\]""")
+        /**
+         * Splits a compiled path (`$['a b']["c.d"][0]`) into its fields and indexes. JsonPath
+         * quotes a key there without escaping it (`$['it's']`), so a key ends at the quote that
+         * closes its bracket.
+         */
+        private fun segments(compiled: String): List<Segment> {
+            val segments = mutableListOf<Segment>()
+            var at = 1 // after the `$`
+            while (at < compiled.length) {
+                val quote = compiled[at + 1]
+                if (quote == '\'' || quote == '"') {
+                    val end = compiled.indexOf("$quote]", at + 2)
+                    segments += Segment(key = compiled.substring(at + 2, end))
+                    at = end + 2
+                } else {
+                    val end = compiled.indexOf(']', at)
+                    segments += Segment(index = compiled.substring(at + 1, end).toInt())
+                    at = end + 1
+                }
+            }
+            return segments
+        }
 
-        private fun unescape(key: String): String = key.replace(Regex("""\\(.)"""), "$1")
+        /** A field [key] or a list [index] of a path. */
+        private class Segment(val key: String? = null, val index: Int? = null) {
+            /** The segment as JsonPath reads it back: `['it\'s']`, `[0]`. */
+            val text =
+                if (key == null) "[$index]"
+                else "['" + key.replace("\\", "\\\\").replace("'", "\\'") + "']"
+        }
 
         /**
          * Reads [path] returning `null` when it does not exist, regardless of whether the

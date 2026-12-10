@@ -1,7 +1,7 @@
 package br.com.sf.json2json.adapters.specification.config
 
-import br.com.sf.json2json.adapters.specification.config.converter.JsonToTransformationModelConverter
-import br.com.sf.json2json.adapters.specification.config.converter.TransformationModelToJsonConverter
+import br.com.sf.json2json.adapters.specification.config.converter.JsonToMappingSpecConverter
+import br.com.sf.json2json.adapters.specification.config.converter.MappingSpecToJsonConverter
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.data.r2dbc.config.EnableR2dbcAuditing
@@ -22,8 +22,8 @@ class DatabaseConfig {
         R2dbcCustomConversions.of(
             PostgresDialect.INSTANCE,
             listOf(
-                TransformationModelToJsonConverter(objectMapper),
-                JsonToTransformationModelConverter(objectMapper),
+                MappingSpecToJsonConverter(objectMapper),
+                JsonToMappingSpecConverter(objectMapper),
             ),
         )
 }

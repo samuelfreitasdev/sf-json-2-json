@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.internal.run
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil.isArrayWildCard
 import com.jayway.jsonpath.JsonPath
 
@@ -9,7 +9,7 @@ import com.jayway.jsonpath.JsonPath
  *
  * @property index the mapping's position in the spec, kept for the trace.
  */
-internal class CompiledMapping(val index: Int, val mapping: PathMapping) {
+internal class CompiledMapping(val index: Int, val mapping: Mapping) {
 
     val kind: Kind =
         when {
@@ -33,15 +33,15 @@ internal class CompiledMapping(val index: Int, val mapping: PathMapping) {
          * source to tell how many elements there are, so it runs after the others, over the
          * elements they put in the output.
          */
-        fun inRunOrder(mappings: List<PathMapping>): List<CompiledMapping> =
+        fun inRunOrder(mappings: List<Mapping>): List<CompiledMapping> =
             mappings.mapIndexed(::CompiledMapping).sortedBy {
                 it.kind == Kind.LIST_FILL
             } // stable: spec order within each group
 
-        private fun isListFill(mapping: PathMapping): Boolean =
+        private fun isListFill(mapping: Mapping): Boolean =
             mapping.source == null && isArrayWildCard(mapping.target)
 
-        private fun isWildcardExpansion(mapping: PathMapping): Boolean {
+        private fun isWildcardExpansion(mapping: Mapping): Boolean {
             val source = mapping.source ?: return false
             return !JsonPath.compile(source).isDefinite &&
                 !JsonPath.compile(mapping.target).isDefinite &&

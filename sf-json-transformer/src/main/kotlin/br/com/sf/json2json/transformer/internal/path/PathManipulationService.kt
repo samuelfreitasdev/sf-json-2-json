@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.internal.path
 
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.transformer.internal.run.TransformationExecutor
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -29,19 +29,19 @@ internal class PathManipulationService {
         srcPath: String,
         dstPath: String,
         source: DocumentContext,
-    ): List<PathMapping> = expandArrayPaths(PathMapping(source = srcPath, target = dstPath), source)
+    ): List<Mapping> = expandArrayPaths(Mapping(source = srcPath, target = dstPath), source)
 
     /**
-     * Expands [mapping] like [expandArrayPaths] and carries its lookup table and operation to every
+     * Expands [mapping] like [expandArrayPaths] and carries its lookup and operation to every
      * expanded mapping. The `[*]` of an operand path (`operation.operandPath`) take the leading
      * source indexes, so `$[*].items[*].price` times `$[*].items[*].qty` multiplies the fields of
      * the same item, and `$[*].rate` reads the rate of the item's parent.
      */
-    fun expandArrayPaths(mapping: PathMapping, source: DocumentContext): List<PathMapping> {
+    fun expandArrayPaths(mapping: Mapping, source: DocumentContext): List<Mapping> {
         val srcPath = mapping.source ?: return listOf(mapping)
         val dstPath = mapping.target
-        val srcPathTrimmed = srcPath.replace(WHITESPACE, "")
-        val dstPathTrimmed = dstPath.replace(WHITESPACE, "")
+        val srcPathTrimmed = JsonPathWildcardUtil.tidy(srcPath)
+        val dstPathTrimmed = JsonPathWildcardUtil.tidy(dstPath)
         val unchanged = listOf(mapping.copy(source = srcPathTrimmed, target = dstPathTrimmed))
 
         val srcWildcards = countWildcards(srcPathTrimmed)
@@ -136,7 +136,6 @@ internal class PathManipulationService {
 
     private companion object {
         const val WILDCARD = "[*]"
-        val WHITESPACE = "\\s".toRegex()
         val INDEX = Regex("""\[\d+]""")
         val SEGMENT = Regex("""\['(?:[^'\\]|\\.)*'\]|\[[^\]]*\]""")
     }

@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -25,10 +25,10 @@ class ExtensionTest {
             .build()
 
     private fun mapping(operator: String, constant: Any? = null) =
-        TransformationModel(
-            pathMappings =
+        MappingSpec(
+            mappings =
                 listOf(
-                    PathMapping(
+                    Mapping(
                         source = "$.v",
                         target = "$.r",
                         operation = Operation(operator = operator, operand = constant),
@@ -102,17 +102,17 @@ class ExtensionTest {
     @Test
     fun `reports an added rule's errors after the built-in ones`() {
         val noConstants = SpecRule { spec ->
-            spec.pathMappings
+            spec.mappings
                 .filter { it.source == null }
                 .map { ValidationError(ErrorCode.RULE_FAILED, "Constant at ${it.target}") }
         }
         val strict = JsonTransformer.builder().rule(noConstants).build()
         val spec =
-            TransformationModel(
-                pathMappings =
+            MappingSpec(
+                mappings =
                     listOf(
-                        PathMapping(source = "$.a", target = "$.b", lookupTable = "missing"),
-                        PathMapping(
+                        Mapping(source = "$.a", target = "$.b", lookup = "missing"),
+                        Mapping(
                             target = "$.c",
                             constant = 1,
                         ),
@@ -122,7 +122,7 @@ class ExtensionTest {
         val error = assertThrows<SpecValidationException> { strict.compile(spec) }
 
         assertEquals(
-            listOf(ErrorCode.UNKNOWN_LOOKUP_TABLE, ErrorCode.RULE_FAILED),
+            listOf(ErrorCode.UNKNOWN_LOOKUP, ErrorCode.RULE_FAILED),
             error.errors.map { it.code },
         )
         assertEquals("Constant at $.c", error.errors.last().description)
@@ -131,7 +131,7 @@ class ExtensionTest {
     @Test
     fun `compiles a spec an added rule accepts`() {
         val strict = JsonTransformer.builder().rule { emptyList() }.build()
-        val spec = TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b")))
+        val spec = MappingSpec(mappings = listOf(Mapping("$.a", "$.b")))
 
         assertEquals(mapOf("b" to 1), strict.compile(spec).transform(mapOf("a" to 1)))
     }

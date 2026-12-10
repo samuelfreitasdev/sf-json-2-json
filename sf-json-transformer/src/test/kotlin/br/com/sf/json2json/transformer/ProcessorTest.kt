@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.ProcessorCall
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
+import br.com.sf.json2json.core.transformer.model.ProcessorStep
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -40,17 +40,17 @@ class ProcessorTest {
             .processor(toList)
             .build()
 
-    private val copyId = PathMapping("$.id", "$.number")
+    private val copyId = Mapping("$.id", "$.number")
 
     private fun spec(
-        pre: List<ProcessorCall> = emptyList(),
-        post: List<ProcessorCall> = emptyList(),
-        mappings: List<PathMapping> = listOf(copyId),
-    ) = TransformationModel(pathMappings = mappings, preProcessors = pre, postProcessors = post)
+        pre: List<ProcessorStep> = emptyList(),
+        post: List<ProcessorStep> = emptyList(),
+        mappings: List<Mapping> = listOf(copyId),
+    ) = MappingSpec(mappings = mappings, preProcessors = pre, postProcessors = post)
 
     @Test
     fun `reads the sources from the input the pre-processors changed`() {
-        val spec = spec(pre = listOf(ProcessorCall("OPEN", mapOf("key" to "data"))))
+        val spec = spec(pre = listOf(ProcessorStep("OPEN", mapOf("key" to "data"))))
 
         val output = transformer.compile(spec).transform(mapOf("data" to mapOf("id" to 7)))
 
@@ -63,8 +63,8 @@ class ProcessorTest {
             spec(
                 pre =
                     listOf(
-                        ProcessorCall("OPEN", mapOf("key" to "outer")),
-                        ProcessorCall("OPEN", mapOf("key" to "inner")),
+                        ProcessorStep("OPEN", mapOf("key" to "outer")),
+                        ProcessorStep("OPEN", mapOf("key" to "inner")),
                     ),
             )
 
@@ -79,8 +79,8 @@ class ProcessorTest {
             spec(
                 post =
                     listOf(
-                        ProcessorCall("STAMP", mapOf("n" to 1)),
-                        ProcessorCall("STAMP", mapOf("n" to 2)),
+                        ProcessorStep("STAMP", mapOf("n" to 1)),
+                        ProcessorStep("STAMP", mapOf("n" to 2)),
                     ),
             )
 
@@ -94,7 +94,7 @@ class ProcessorTest {
         val spec =
             """
             {"preProcessors": [{"processor": "OPEN", "args": {"key": "data"}}],
-             "pathMappings": [{"source": "$.id", "target": "$.number"}],
+             "mappings": [{"source": "$.id", "target": "$.number"}],
              "postProcessors": [{"processor": "STAMP", "args": {"n": 1}}]}
             """
 
@@ -106,7 +106,7 @@ class ProcessorTest {
     @Test
     fun `leaves the caller's input unchanged`() {
         val input = mutableMapOf<String, Any?>("id" to 7)
-        val spec = spec(pre = listOf(ProcessorCall("STAMP", mapOf("n" to 1))))
+        val spec = spec(pre = listOf(ProcessorStep("STAMP", mapOf("n" to 1))))
 
         transformer.compile(spec).transform(input)
 
@@ -116,7 +116,7 @@ class ProcessorTest {
     @Test
     fun `rejects a processor no one registered, before or after`() {
         val spec =
-            spec(pre = listOf(ProcessorCall("TRIM")), post = listOf(ProcessorCall("SORT_KEYS")))
+            spec(pre = listOf(ProcessorStep("TRIM")), post = listOf(ProcessorStep("SORT_KEYS")))
 
         val error = assertThrows<SpecValidationException> { transformer.compile(spec) }
 
@@ -131,7 +131,7 @@ class ProcessorTest {
 
     @Test
     fun `rejects the arguments a processor's check refuses, with its reason`() {
-        val spec = spec(pre = listOf(ProcessorCall("OPEN")))
+        val spec = spec(pre = listOf(ProcessorStep("OPEN")))
 
         val error = assertThrows<SpecValidationException> { transformer.compile(spec) }
 
@@ -144,7 +144,7 @@ class ProcessorTest {
     @Test
     fun `reports the errors of the processors after those of the mappings`() {
         val spec =
-            spec(pre = listOf(ProcessorCall("TRIM")), mappings = listOf(PathMapping(null, "$.r")))
+            spec(pre = listOf(ProcessorStep("TRIM")), mappings = listOf(Mapping(null, "$.r")))
 
         val error = assertThrows<SpecValidationException> { transformer.compile(spec) }
 
@@ -156,7 +156,7 @@ class ProcessorTest {
 
     @Test
     fun `fails the transformation when a processor rejects its document`() {
-        val spec = spec(pre = listOf(ProcessorCall("FAILING")))
+        val spec = spec(pre = listOf(ProcessorStep("FAILING")))
 
         val error =
             assertThrows<TransformationException> {
@@ -169,7 +169,7 @@ class ProcessorTest {
 
     @Test
     fun `fails when a post-processor returns something other than an object`() {
-        val spec = spec(post = listOf(ProcessorCall("TO_LIST")))
+        val spec = spec(post = listOf(ProcessorStep("TO_LIST")))
 
         val error =
             assertThrows<TransformationException> {
@@ -186,8 +186,8 @@ class ProcessorTest {
     fun `lets a pre-processor turn the input into a list`() {
         val spec =
             spec(
-                pre = listOf(ProcessorCall("TO_LIST")),
-                mappings = listOf(PathMapping("$[0].id", "$.number")),
+                pre = listOf(ProcessorStep("TO_LIST")),
+                mappings = listOf(Mapping("$[0].id", "$.number")),
             )
 
         assertEquals(mapOf("number" to 7), transformer.compile(spec).transform(mapOf("id" to 7)))
@@ -195,7 +195,7 @@ class ProcessorTest {
 
     @Test
     fun `traces the input the pre-processors returned, which the input paths point into`() {
-        val spec = spec(pre = listOf(ProcessorCall("OPEN", mapOf("key" to "data"))))
+        val spec = spec(pre = listOf(ProcessorStep("OPEN", mapOf("key" to "data"))))
 
         val traced = transformer.compile(spec).trace(mapOf("data" to mapOf("id" to 7)))
 
@@ -214,9 +214,9 @@ class ProcessorTest {
     fun `keeps the traced input as the mappings read it, whatever the post-processors change`() {
         val spec =
             spec(
-                pre = listOf(ProcessorCall("OPEN", mapOf("key" to "data"))),
-                post = listOf(ProcessorCall("REMOVE", mapOf("paths" to listOf("$.copy.secret")))),
-                mappings = listOf(PathMapping("$", "$.copy")),
+                pre = listOf(ProcessorStep("OPEN", mapOf("key" to "data"))),
+                post = listOf(ProcessorStep("REMOVE", mapOf("paths" to listOf("$.copy.secret")))),
+                mappings = listOf(Mapping("$", "$.copy")),
             )
 
         val traced =

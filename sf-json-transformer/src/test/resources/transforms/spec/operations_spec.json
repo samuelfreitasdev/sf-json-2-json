@@ -1,14 +1,11 @@
 {
-  "lookupTables": [
-    {
-      "tableName": "countries",
-      "tableData": {
-        "BR": "Brazil",
-        "US": "United States"
-      }
+  "lookups": {
+    "countries": {
+      "BR": "Brazil",
+      "US": "United States"
     }
-  ],
-  "pathMappings": [
+  },
+  "mappings": [
     {
       "source": "$.a",
       "target": "$.sum",
@@ -42,7 +39,7 @@
     {
       "source": "$.country",
       "target": "$.countryName",
-      "lookupTable": "countries"
+      "lookup": "countries"
     }
   ]
 }

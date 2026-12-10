@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.operations
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.find
@@ -19,10 +19,10 @@ class BooleanOperationTest : DeepTransformationTest() {
         val active = source.list(a).map { it as Boolean }
         val result =
             transform(
-                PathMapping(a, "$.and[*]", operation = op("AND", false)),
-                PathMapping(a, "$.or[*]", operation = op("OR", true)),
-                PathMapping(a, "$.xor[*]", operation = op("XOR", true)),
-                PathMapping(a, "$.not[*]", operation = op("NOT")),
+                Mapping(a, "$.and[*]", operation = op("AND", false)),
+                Mapping(a, "$.or[*]", operation = op("OR", true)),
+                Mapping(a, "$.xor[*]", operation = op("XOR", true)),
+                Mapping(a, "$.not[*]", operation = op("NOT")),
             )
 
         assertAll(

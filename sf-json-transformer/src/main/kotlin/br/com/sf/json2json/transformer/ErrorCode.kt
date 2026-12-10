@@ -20,6 +20,8 @@ enum class ErrorCode {
     WILDCARD_TARGET_WITHOUT_LIST_SOURCE,
     /** A target has more wildcards than its source. */
     TARGET_HAS_MORE_WILDCARDS,
+    /** A target is the root or a list index, outside the output object. */
+    TARGET_OUTSIDE_OBJECT,
     /** A mapping has neither a source nor a constant. */
     MISSING_SOURCE,
     /** A mapping has both a source and a constant. */
@@ -32,16 +34,16 @@ enum class ErrorCode {
     UNARY_OPERATOR_WITH_OPERAND,
     /** A binary operator without its operand. */
     MISSING_OPERAND,
+    /** An operand path has more wildcards than the source it is read along with. */
+    OPERAND_HAS_MORE_WILDCARDS,
     /** Both `operand` and `operandPath` are set. */
     AMBIGUOUS_OPERAND,
     /** A constant or an operand that is an object or a list. */
     CONSTANT_NOT_SCALAR,
-    MISSING_TABLE_NAME,
-    INVALID_TABLE_NAME,
-    TABLE_NAME_TOO_LONG,
-    DUPLICATE_TABLE_NAME,
-    /** A mapping names a lookup table the spec does not define. */
-    UNKNOWN_LOOKUP_TABLE,
+    INVALID_LOOKUP_NAME,
+    LOOKUP_NAME_TOO_LONG,
+    /** A mapping names a lookup the spec does not define. */
+    UNKNOWN_LOOKUP,
     /** A pre- or post-processor name no processor has. */
     UNKNOWN_PROCESSOR,
     /** A processor's check refused the args of a step. */

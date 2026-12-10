@@ -6,6 +6,44 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the spec uses standard names. `pathMappings` is `mappings`, and a mapping's
+  `lookupTable` is `lookup`, as in MapStruct's `@Mapping`. `lookupTables`, a list of
+  `{"tableName", "tableData"}`, is `lookups`: an object with each table under its name
+  (`"lookups": { "statuses": { "P": "PAID" } }`). Stored specs are rewritten by a database
+  migration ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- **Breaking:** in the library, `TransformationModel` is `MappingSpec`, `PathMapping` is
+  `Mapping`, `ProcessorCall` is `ProcessorStep`, and `LookupTable` is gone: `MappingSpec.lookups`
+  is a map from name to table. The error codes `UNKNOWN_LOOKUP_TABLE`, `INVALID_TABLE_NAME` and
+  `TABLE_NAME_TOO_LONG` are `UNKNOWN_LOOKUP`, `INVALID_LOOKUP_NAME` and `LOOKUP_NAME_TOO_LONG`;
+  `MISSING_TABLE_NAME` and `DUPLICATE_TABLE_NAME` are gone ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A spec read from text that gives the same name twice in one object (a lookup defined twice, for
+  one) is rejected as unreadable instead of keeping the last one; the app answers any request whose
+  JSON does so with `400 Bad Request`
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A spec with a field the format does not know, such as one still in the format before this
+  release or a misspelled `lookup`, is rejected as unreadable (`SPEC_NOT_READABLE`) instead of
+  being ignored; the app answers `400 Bad Request` to any request body with an unknown field
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- The app answers every error with an RFC 9457 problem, including a body that is not JSON or
+  misses a field. A spec name must not be blank, start or end with a space, or be longer than 100
+  characters, and a page `size` must be between 1 and 100; both are `400 Bad Request`
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+
+### Fixed
+
+- A target at the root (`$`) or at a list index (`$[0]`, `$[*].n`) is a validation error
+  (`TARGET_OUTSIDE_OBJECT`) instead of an internal error while transforming, and an operand path
+  with more wildcards than its source is one too (`OPERAND_HAS_MORE_WILDCARDS`)
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- `REMOVE` refuses the root (`$`) when the spec is validated instead of failing with an internal
+  error ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A target key written in double quotes (`$["a b"]`), or with an escaped apostrophe or backslash,
+  is written instead of silently dropped, and spaces inside the keys of a wildcard path are kept;
+  the Debugger highlights double-quoted targets too
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+
 ## [2.0.0] - 2026-12-09
 
 ### Added

@@ -7,10 +7,10 @@
 
 A Kotlin library that turns one JSON document into another from a declarative specification:
 each mapping reads a **JSONPath** from the source and writes it to a JSONPath in the target,
-optionally through a lookup table or an operation. Each new format needs only a JSON spec, not new code.
+optionally through a lookup or an operation. Each new format needs only a JSON spec, not new code.
 
 - Paths at any depth, including nested wildcards that keep or flatten array indexes
-- Constants, lookup tables, filters (`[?(@.x > 1)]`), deep scan (`..`) and functions (`$.sum(...)`)
+- Constants, lookups, filters (`[?(@.x > 1)]`), deep scan (`..`) and functions (`$.sum(...)`)
 - [Operations](docs/operations.md): text concatenation, arithmetic, boolean logic and date conversion
 - Validation of the whole spec before anything runs, with every problem reported at once
 - A trace of what each mapping read and wrote, for debugging
@@ -42,10 +42,10 @@ Spec:
 
 ```json
 {
-  "lookupTables": [{ "tableName": "statuses", "tableData": { "P": "PAID" } }],
-  "pathMappings": [
+  "lookups": { "statuses": { "P": "PAID" } },
+  "mappings": [
     { "source": "$.order.id", "target": "$.invoice.number" },
-    { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" },
+    { "source": "$.order.status", "target": "$.invoice.status", "lookup": "statuses" },
     { "target": "$.invoice.currency", "constant": "BRL" },
     {
       "source": "$.order.customer.first",

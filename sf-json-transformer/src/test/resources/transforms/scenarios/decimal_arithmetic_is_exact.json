@@ -9,7 +9,7 @@
     "fees": { "a": 0.1, "b": 0.2 }
   },
   "spec": {
-    "pathMappings": [
+    "mappings": [
       {
         "source": "$.items[*].price",
         "target": "$.taxes[*]",

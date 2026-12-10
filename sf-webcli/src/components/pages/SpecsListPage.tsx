@@ -90,7 +90,7 @@ export function SpecsListPage({ onEditSpec, onDebugSpec }: SpecsListPageProps) {
     const name = newName.trim();
     if (!name) return toast.error('Please enter a spec name');
     try {
-      await api.create({ name, description: newDescription, specification: { pathMappings: [] } });
+      await api.create({ name, description: newDescription, specification: { mappings: [] } });
       toast.success(`Created ${name}`);
       setCreateOpen(false);
       setNewName('');
@@ -237,8 +237,8 @@ interface SpecCardProps {
 }
 
 function SpecCard({ spec, onEdit, onDebug, onDuplicate, onDelete }: SpecCardProps) {
-  const mappings = spec.specification.pathMappings.length;
-  const lookups = spec.specification.lookupTables?.length ?? 0;
+  const mappings = spec.specification.mappings.length;
+  const lookups = Object.keys(spec.specification.lookups ?? {}).length;
 
   return (
     <article className="group flex flex-col rounded-xl border bg-card p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-md">

@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
@@ -16,7 +16,7 @@ class JsonTransformerTest {
 
     @Test
     fun `transforms an input whose root is an array`() {
-        val model = TransformationModel(pathMappings = listOf(PathMapping("$[*].n", "$.r[*].n")))
+        val model = MappingSpec(mappings = listOf(Mapping("$[*].n", "$.r[*].n")))
 
         val output = transformer.transform(listOf(mapOf("n" to 1), mapOf("n" to 2)), model)
 
@@ -25,7 +25,7 @@ class JsonTransformerTest {
 
     @Test
     fun `writes an explicit null from the input`() {
-        val model = TransformationModel(pathMappings = listOf(PathMapping("$.email", "$.contact")))
+        val model = MappingSpec(mappings = listOf(Mapping("$.email", "$.contact")))
 
         val output = transformer.transform(mapOf("email" to null), model)
 
@@ -34,8 +34,7 @@ class JsonTransformerTest {
 
     @Test
     fun `writes constants from an empty input object`() {
-        val model =
-            TransformationModel(pathMappings = listOf(PathMapping(null, "$.k", constant = "fixed")))
+        val model = MappingSpec(mappings = listOf(Mapping(null, "$.k", constant = "fixed")))
 
         assertEquals(mapOf("k" to "fixed"), transformer.transform(emptyMap<String, Any?>(), model))
     }
@@ -43,8 +42,7 @@ class JsonTransformerTest {
     @Test
     fun `surfaces an invalid spec as the library's validation error, one line per problem`() {
         val unknown = Operation(operator = "FOO", operand = 1)
-        val model =
-            TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, unknown)))
+        val model = MappingSpec(mappings = listOf(Mapping("$.a", "$.b", null, unknown)))
 
         val error =
             assertThrows<SpecValidationException> { transformer.transform(mapOf("a" to 1), model) }
@@ -57,26 +55,23 @@ class JsonTransformerTest {
     @Test
     fun `validates a spec without an input`() {
         val unknown = Operation(operator = "FOO", operand = 1)
-        val invalid =
-            TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, unknown)))
+        val invalid = MappingSpec(mappings = listOf(Mapping("$.a", "$.b", null, unknown)))
 
-        transformer.validate(TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b"))))
+        transformer.validate(MappingSpec(mappings = listOf(Mapping("$.a", "$.b"))))
         assertThrows<SpecValidationException> { transformer.validate(invalid) }
     }
 
     @Test
     fun `surfaces a failing mapping as the library's transformation error`() {
         val byZero = Operation(operator = "DIVIDE", operand = 0)
-        val model =
-            TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b", null, byZero)))
+        val model = MappingSpec(mappings = listOf(Mapping("$.a", "$.b", null, byZero)))
 
         assertThrows<TransformationException> { transformer.transform(mapOf("a" to 1), model) }
     }
 
     @Test
     fun `surfaces an unknown JsonPath function as the library's transformation error`() {
-        val model =
-            TransformationModel(pathMappings = listOf(PathMapping("$.summ($.a[*])", "$.total")))
+        val model = MappingSpec(mappings = listOf(Mapping("$.summ($.a[*])", "$.total")))
 
         val error =
             assertThrows<TransformationException> {
@@ -88,11 +83,11 @@ class JsonTransformerTest {
     @Test
     fun `surfaces a target below a text value as the library's transformation error`() {
         val model =
-            TransformationModel(
-                pathMappings =
+            MappingSpec(
+                mappings =
                     listOf(
-                        PathMapping("$.name", "$.customer"),
-                        PathMapping("$.id", "$.customer.ids.first"),
+                        Mapping("$.name", "$.customer"),
+                        Mapping("$.id", "$.customer.ids.first"),
                     ),
             )
 
@@ -103,7 +98,7 @@ class JsonTransformerTest {
 
     @Test
     fun `rejects an input that is neither an object nor an array`() {
-        val model = TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b")))
+        val model = MappingSpec(mappings = listOf(Mapping("$.a", "$.b")))
 
         assertThrows<IllegalArgumentException> { transformer.transform(42, model) }
         assertThrows<IllegalArgumentException> { transformer.transform("42", model) }
@@ -112,7 +107,7 @@ class JsonTransformerTest {
 
     @Test
     fun `reads an input given as JSON text like the same input as a map`() {
-        val model = TransformationModel(pathMappings = listOf(PathMapping("$.a.b", "$.r")))
+        val model = MappingSpec(mappings = listOf(Mapping("$.a.b", "$.r")))
 
         assertEquals(
             transformer.transform(mapOf("a" to mapOf("b" to 1)), model),
@@ -124,11 +119,11 @@ class JsonTransformerTest {
     fun `leaves the input unchanged when the output reuses and extends its objects`() {
         val input = mapOf("items" to listOf(mutableMapOf<String, Any?>("id" to 1)))
         val model =
-            TransformationModel(
-                pathMappings =
+            MappingSpec(
+                mappings =
                     listOf(
-                        PathMapping("$.items[*]", "$.out[*]"),
-                        PathMapping(
+                        Mapping("$.items[*]", "$.out[*]"),
+                        Mapping(
                             null,
                             "$.out[*].flag",
                             constant = true,
@@ -146,7 +141,7 @@ class JsonTransformerTest {
     fun `runs a compiled spec on several inputs`() {
         val spec =
             transformer.compile(
-                TransformationModel(pathMappings = listOf(PathMapping("$.a", "$.b"))),
+                MappingSpec(mappings = listOf(Mapping("$.a", "$.b"))),
             )
 
         assertEquals(mapOf("b" to 1), spec.transform(mapOf("a" to 1)))

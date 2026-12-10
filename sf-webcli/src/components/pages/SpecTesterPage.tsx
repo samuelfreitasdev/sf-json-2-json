@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, CircleAlert, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
-import { MappingTrace, Spec, TransformationModel } from '../../lib/types';
+import { MappingTrace, Spec, MappingSpec } from '../../lib/types';
 import { api, ApiError } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { useMediaQuery, useSessionState } from '../../lib/hooks';
@@ -98,7 +98,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       .get(name)
       .then((summary) => {
         const active = summary.specifications.find((s) => s.isActive);
-        setSpecJson(pretty(active?.specification ?? { pathMappings: [] }));
+        setSpecJson(pretty(active?.specification ?? { mappings: [] }));
       })
       .catch((error) => toast.error(error.message));
   };
@@ -117,7 +117,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
     try {
       // Tracing costs a little more, so it only runs while highlighting is on, or to show what
       // the pre-processors made of the input.
-      const model = spec.value as TransformationModel;
+      const model = spec.value as MappingSpec;
       const traced = mode !== 'off' || (model.preProcessors?.length ?? 0) > 0;
       const { output, trace, input: read } = traced
         ? await api.trace(model, input.value)
@@ -262,7 +262,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
               hint={selected ? `draft of ${selected}` : 'draft'}
               value={specJson}
               onChange={setSpecJson}
-              placeholder='{ "pathMappings": [ { "source": "$.a", "target": "$.b" } ] }'
+              placeholder='{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }'
               actions={<HighlightSummary highlight={highlight} traced={!!trace} />}
               highlights={highlight.spec}
               onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}

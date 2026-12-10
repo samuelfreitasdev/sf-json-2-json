@@ -1,9 +1,10 @@
 package br.com.sf.json2json.transformer.internal.validation
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.ErrorCode
 import br.com.sf.json2json.transformer.ValidationError
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
+import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil
 import com.jayway.jsonpath.JsonPath
 
 /**
@@ -12,7 +13,7 @@ import com.jayway.jsonpath.JsonPath
  */
 internal class OperationValidator(private val operators: OperatorRegistry) : MappingRule {
 
-    override fun validate(mapping: PathMapping): List<ValidationError> {
+    override fun validate(mapping: Mapping): List<ValidationError> {
         val operation = mapping.operation ?: return emptyList()
         val name = operation.operator
         val path = operation.operandPath
@@ -21,7 +22,8 @@ internal class OperationValidator(private val operators: OperatorRegistry) : Map
         val hasOperand = path != null || constant != null
 
         return buildList {
-            if (path != null) invalidPath(path)?.let(::add)
+            if (path != null)
+                invalidPath(path)?.let(::add) ?: moreWildcards(path, mapping)?.let(::add)
             if (constant != null && !ScalarTypeValidator.isScalar(constant))
                 add(ValidationError.of(ErrorCode.CONSTANT_NOT_SCALAR))
             if (path != null && constant != null)
@@ -37,6 +39,22 @@ internal class OperationValidator(private val operators: OperatorRegistry) : Map
                     add(ValidationError.of(ErrorCode.MISSING_OPERAND, name))
             }
         }
+    }
+
+    /** The operand is read at the source's indexes, so it cannot have more wildcards. */
+    private fun moreWildcards(path: String, mapping: Mapping): ValidationError? {
+        val source = mapping.source ?: return null
+        val operandWildcards = JsonPathWildcardUtil.count(path)
+        val sourceWildcards = JsonPathWildcardUtil.count(source)
+        return if (operandWildcards > sourceWildcards)
+            ValidationError.of(
+                ErrorCode.OPERAND_HAS_MORE_WILDCARDS,
+                path,
+                operandWildcards,
+                source,
+                sourceWildcards,
+            )
+        else null
     }
 
     private fun invalidPath(path: String): ValidationError? =

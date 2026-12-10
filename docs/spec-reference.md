@@ -1,28 +1,30 @@
 # Spec reference
 
-A spec is a JSON document with two lists: `pathMappings`, the work to do, and `lookupTables`, the
-translation tables some mappings use. Mappings run in order, and each one writes into the same
-output document; a constant that fills a list runs after the others (see [Constants](#constants)).
-Two optional lists, `preProcessors` and `postProcessors`, change the whole input before the
-mappings and the whole output after them (see [Pre- and post-processing](#pre--and-post-processing)).
+A spec is a JSON document with two parts: `mappings`, the list of work to do, and `lookups`, the
+translation tables some mappings use, by name. Mappings run in order, and each one writes into
+the same output document; a constant that fills a list runs after the others (see
+[Constants](#constants)). Two optional lists, `preProcessors` and `postProcessors`, change the
+whole input before the mappings and the whole output after them (see
+[Pre- and post-processing](#pre--and-post-processing)). A mapping's fields follow MapStruct's
+`@Mapping`: `source`, `target`, `constant`.
 
 ```json
 {
-  "lookupTables": [{ "tableName": "statuses", "tableData": { "P": "PAID" } }],
-  "pathMappings": [
+  "lookups": { "statuses": { "P": "PAID" } },
+  "mappings": [
     { "source": "$.order.id", "target": "$.invoice.number" },
-    { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" }
+    { "source": "$.order.status", "target": "$.invoice.status", "lookup": "statuses" }
   ]
 }
 ```
 
-| Path mapping field    | Meaning                                                                    |
-|-----------------------|----------------------------------------------------------------------------|
-| `source`              | JSONPath read from the input. Optional when the mapping writes a constant. |
-| `target`              | JSONPath written in the output; missing objects and arrays are created.    |
-| `lookupTable`         | Name of a table in `lookupTables` that translates the source value.        |
-| `constant`            | A value written as is, in place of `source` (see [Constants](#constants)). |
-| `operation`           | An [operation](operations.md) on the source value.                         |
+| Mapping field | Meaning                                                                    |
+|---------------|----------------------------------------------------------------------------|
+| `source`      | JSONPath read from the input. Optional when the mapping writes a constant. |
+| `target`      | JSONPath written in the output; missing objects and arrays are created.    |
+| `lookup`      | Name of one of the `lookups`, which translates the source value.           |
+| `constant`    | A value written as is, in place of `source` (see [Constants](#constants)). |
+| `operation`   | An [operation](operations.md) on the source value.                         |
 
 | `operation` field | Meaning                                             |
 |-------------------|-----------------------------------------------------|
@@ -85,22 +87,25 @@ either order: `$.invoice.items[*].lines[0].unit` writes in the first line of eac
 one, and `$.invoice.items[2].lines[*].unit` in every line of the third item, if there is one. A constant without wildcards runs in its place, so a later
 mapping writing the same target replaces it.
 
-## Lookup tables
+## Lookups
 
 ```json
 {
-  "lookupTables": [{ "tableName": "statuses", "tableData": { "P": "PAID", "C": "CANCELLED" } }],
-  "pathMappings": [
-    { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" }
+  "lookups": { "statuses": { "P": "PAID", "C": "CANCELLED" } },
+  "mappings": [
+    { "source": "$.order.status", "target": "$.invoice.status", "lookup": "statuses" }
   ]
 }
 ```
 
+- `lookups` is an object: each key is a lookup's name (a letter, then letters, digits or `_`), and
+  its value is the table, from source value to translated value. A name given twice in the JSON
+  makes the spec unreadable.
 - Keys are text; a number or boolean source is looked up by its text (`1` matches `"1"`).
 - Values can be any JSON value: text, a number, a boolean, an object or a list.
 - A value that is not in the table is written unchanged.
 - A list source is translated element by element.
-- A mapping that names a table that does not exist is rejected when the spec is validated.
+- A mapping that names a lookup that does not exist is rejected when the spec is validated.
 
 A lookup runs before the operation, so the operation sees the translated value.
 
@@ -116,7 +121,7 @@ A lookup runs before the operation, so the operation sees the translated value.
 ```json
 {
   "preProcessors":  [{ "processor": "UNWRAP", "args": { "path": "$.data" } }],
-  "pathMappings":   [{ "source": "$.orders[*].id", "target": "$.invoices[*].number" }],
+  "mappings":   [{ "source": "$.orders[*].id", "target": "$.invoices[*].number" }],
   "postProcessors": [{ "processor": "REMOVE_NULLS" }]
 }
 ```
@@ -128,7 +133,7 @@ gives it `args`.
 | Processor      | `args`                     | What it does                                                                                   |
 |----------------|----------------------------|------------------------------------------------------------------------------------------------|
 | `UNWRAP`       | `path`: one definite path  | The object or list at `path` becomes the whole document: `{"data": {...}}` → `{...}`.          |
-| `REMOVE`       | `paths`: a list of paths   | Deletes every field or element the paths match, wildcards included; a path that matches nothing is skipped. |
+| `REMOVE`       | `paths`: a list of paths   | Deletes every field or element the paths match, wildcards included; a path that matches nothing is skipped. The root (`$`) is refused. |
 | `REMOVE_NULLS` | none                       | Drops the fields whose value is `null`, at any depth; list elements keep their positions.     |
 
 - A pre-processor may return an object or a list; a post-processor must return an object, as the
@@ -136,23 +141,26 @@ gives it `args`.
   that rejects its document (`UNWRAP` with nothing at its path).
 - An unknown processor (`UNKNOWN_PROCESSOR`) or `args` the processor refuses
   (`INVALID_PROCESSOR_ARGS`) are validation errors, reported after those of the mappings and the
-  lookup tables.
+  lookups.
 - An application adds its own processors to the library: see [Extending](library.md#extending).
 
 ## Validation
 
 The whole spec is checked before anything runs, and every problem is reported at once, one line
 each (`CODE: description`; the codes are the `ErrorCode` enum). Errors come mapping by mapping,
-then the lookup tables. It is rejected when:
+then the lookups. It is rejected when:
 
+- the spec has a field the format does not know (a misspelled one, or `pathMappings` from the
+  format before 3.0.0), or gives the same name twice in one object;
 - a path is not valid JSONPath, or a target is neither a definite path nor a wildcard array;
-- a target has more wildcards than its source;
+- a target is the root (`$`) or starts with a list index (`$[0]`, `$[*]`): the output is always an
+  object, so a target names one of its fields;
+- a target, or an operand path, has more wildcards than its source;
 - a mapping has neither a source nor a constant, or has both;
 - an operator is unknown, a binary operator has no operand, a unary operator has one, or an
   operator has no source;
 - a constant or an operand is not a scalar, or `operand` and `operandPath` are both set;
-- a lookup table has no name, an invalid or too long name, a duplicate name, or a mapping names a
-  table that does not exist;
+- a lookup name is invalid or too long, or a mapping names a lookup that does not exist;
 - a processor is unknown, or refuses its `args`.
 
 Errors that depend on the input (an operation on a value of the wrong type, a division by zero)

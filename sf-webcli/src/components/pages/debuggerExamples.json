@@ -6,25 +6,19 @@
         "title": "Invoice from an order",
         "description": "Lookups, a constant, a concatenation and a per-item product, from a web order.",
         "spec": {
-          "lookupTables": [
-            {
-              "tableName": "statuses",
-              "tableData": {
-                "P": "PAID",
-                "C": "CANCELLED",
-                "W": "WAITING_PAYMENT"
-              }
+          "lookups": {
+            "statuses": {
+              "P": "PAID",
+              "C": "CANCELLED",
+              "W": "WAITING_PAYMENT"
             },
-            {
-              "tableName": "paymentMethods",
-              "tableData": {
-                "CC": "Credit card",
-                "PX": "Pix",
-                "BL": "Boleto"
-              }
+            "paymentMethods": {
+              "CC": "Credit card",
+              "PX": "Pix",
+              "BL": "Boleto"
             }
-          ],
-          "pathMappings": [
+          },
+          "mappings": [
             {
               "source": "$.order.id",
               "target": "$.invoice.number"
@@ -36,7 +30,7 @@
             {
               "source": "$.order.status",
               "target": "$.invoice.status",
-              "lookupTable": "statuses"
+              "lookup": "statuses"
             },
             {
               "target": "$.invoice.currency",
@@ -81,7 +75,7 @@
             {
               "source": "$.order.payment.method",
               "target": "$.invoice.payment.method",
-              "lookupTable": "paymentMethods"
+              "lookup": "paymentMethods"
             },
             {
               "source": "$.order.payment.total",
@@ -186,7 +180,7 @@
         "title": "Rename and reshape",
         "description": "A flat record from a legacy CRM, renamed and nested into a new model.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.customer_id",
               "target": "$.customer.id"
@@ -289,7 +283,7 @@
         "title": "Indexes and odd keys",
         "description": "First, second and last element, and keys with spaces, dots or dashes in bracket notation.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.items[0].sku",
               "target": "$.summary.firstSku"
@@ -376,7 +370,7 @@
         "title": "Filters, deep scan and functions",
         "description": "Select with filters, find every sku with `..` (bundles included), aggregate with functions.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.items[?(@.qty > 1)].sku",
               "target": "$.bulkSkus"
@@ -487,7 +481,7 @@
         "title": "Element by element",
         "description": "With [*] on both sides, each element keeps its index, at any depth: one invoice per order, one line per item.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.orders[*].id",
               "target": "$.invoices[*].number"
@@ -619,7 +613,7 @@
         "title": "Flatten nested lists",
         "description": "Fewer wildcards in the target flatten the innermost lists: one list per warehouse, then one for all of them.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.warehouses[*].code",
               "target": "$.stock[*].warehouse"
@@ -724,7 +718,7 @@
         "title": "Input that is an array",
         "description": "The root of the input can be a list, such as an export of employees.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$[*].name",
               "target": "$.people[*].fullName"
@@ -815,7 +809,7 @@
         "title": "Four levels, element by element",
         "description": "Companies, departments, teams and members: every level keeps its indexes, so each member lands in its own team, department and company.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.companies[*].name",
               "target": "$.org[*].company"
@@ -1015,17 +1009,14 @@
         "title": "Flatten four levels",
         "description": "Sellers, orders, shipments and packages: keep the seller and flatten the three inner levels into one list of tracking codes, then flatten everything into one list.",
         "spec": {
-          "lookupTables": [
-            {
-              "tableName": "carriers",
-              "tableData": {
-                "COR": "Correios",
-                "JAD": "Jadlog",
-                "LOG": "Loggi"
-              }
+          "lookups": {
+            "carriers": {
+              "COR": "Correios",
+              "JAD": "Jadlog",
+              "LOG": "Loggi"
             }
-          ],
-          "pathMappings": [
+          },
+          "mappings": [
             {
               "source": "$.sellers[*].name",
               "target": "$.tracking[*].seller"
@@ -1041,7 +1032,7 @@
             {
               "source": "$.sellers[*].orders[*].shipments[*].carrier",
               "target": "$.carriers[*]",
-              "lookupTable": "carriers"
+              "lookup": "carriers"
             }
           ]
         },
@@ -1158,17 +1149,14 @@
         "title": "Operations, lookups and constants at depth",
         "description": "Regions, stores, orders and items: the total multiplies each item by its own qty, statuses are translated, loyalty points use the multiplier of the item's store (a parent), a constant fills every line, and the gift without qty leaves a gap.",
         "spec": {
-          "lookupTables": [
-            {
-              "tableName": "statuses",
-              "tableData": {
-                "S": "SHIPPED",
-                "R": "RETURNED",
-                "P": "PENDING"
-              }
+          "lookups": {
+            "statuses": {
+              "S": "SHIPPED",
+              "R": "RETURNED",
+              "P": "PENDING"
             }
-          ],
-          "pathMappings": [
+          },
+          "mappings": [
             {
               "source": "$.regions[*].code",
               "target": "$.report[*].region"
@@ -1196,7 +1184,7 @@
             {
               "source": "$.regions[*].stores[*].orders[*].items[*].status",
               "target": "$.report[*].stores[*].orders[*].lines[*].status",
-              "lookupTable": "statuses"
+              "lookup": "statuses"
             },
             {
               "source": "$.regions[*].stores[*].orders[*].items[*].price",
@@ -1412,7 +1400,7 @@
         "title": "Fixed values",
         "description": "A mapping without a source writes its constant: text, a number or a boolean.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.order.id",
               "target": "$.invoice.number"
@@ -1469,7 +1457,7 @@
         "title": "Fill every element of a list",
         "description": "A constant with [*] in its target fills each element the other mappings wrote, at any depth.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "target": "$.invoices[*].currency",
               "constant": "BRL"
@@ -1600,46 +1588,34 @@
     ]
   },
   {
-    "name": "Lookup tables",
+    "name": "Lookups",
     "examples": [
       {
         "title": "Translate codes",
         "description": "Codes become labels; a code missing from the table (the country AR) is written unchanged.",
         "spec": {
-          "lookupTables": [
-            {
-              "tableName": "statuses",
-              "tableData": {
-                "P": "PAID",
-                "C": "CANCELLED",
-                "W": "WAITING_PAYMENT"
-              }
+          "lookups": {
+            "statuses": {
+              "P": "PAID",
+              "C": "CANCELLED",
+              "W": "WAITING_PAYMENT"
             },
-            {
-              "tableName": "paymentMethods",
-              "tableData": {
-                "CC": "Credit card",
-                "PX": "Pix",
-                "BL": "Boleto"
-              }
+            "paymentMethods": {
+              "CC": "Credit card",
+              "PX": "Pix",
+              "BL": "Boleto"
             },
-            {
-              "tableName": "carriers",
-              "tableData": {
-                "COR": "Correios",
-                "JAD": "Jadlog",
-                "LOG": "Loggi"
-              }
+            "carriers": {
+              "COR": "Correios",
+              "JAD": "Jadlog",
+              "LOG": "Loggi"
             },
-            {
-              "tableName": "countries",
-              "tableData": {
-                "BR": "Brazil",
-                "PT": "Portugal"
-              }
+            "countries": {
+              "BR": "Brazil",
+              "PT": "Portugal"
             }
-          ],
-          "pathMappings": [
+          },
+          "mappings": [
             {
               "source": "$.order.id",
               "target": "$.order.id"
@@ -1647,27 +1623,27 @@
             {
               "source": "$.order.status",
               "target": "$.order.status",
-              "lookupTable": "statuses"
+              "lookup": "statuses"
             },
             {
               "source": "$.order.payment.method",
               "target": "$.order.paymentMethod",
-              "lookupTable": "paymentMethods"
+              "lookup": "paymentMethods"
             },
             {
               "source": "$.order.shipping.carrier",
               "target": "$.order.carrier",
-              "lookupTable": "carriers"
+              "lookup": "carriers"
             },
             {
               "source": "$.order.shipping.country",
               "target": "$.order.shipTo",
-              "lookupTable": "countries"
+              "lookup": "countries"
             },
             {
               "source": "$.order.billing.country",
               "target": "$.order.billTo",
-              "lookupTable": "countries"
+              "lookup": "countries"
             }
           ]
         },
@@ -1702,29 +1678,26 @@
         "title": "Lists and rich values",
         "description": "A list is translated element by element; table values can be objects, numbers or text.",
         "spec": {
-          "lookupTables": [
-            {
-              "tableName": "plans",
-              "tableData": {
-                "1": {
-                  "name": "Basic",
-                  "monthly": 10,
-                  "users": 1
-                },
-                "2": {
-                  "name": "Pro",
-                  "monthly": 30,
-                  "users": 5
-                },
-                "3": {
-                  "name": "Business",
-                  "monthly": 90,
-                  "users": 25
-                }
+          "lookups": {
+            "plans": {
+              "1": {
+                "name": "Basic",
+                "monthly": 10,
+                "users": 1
+              },
+              "2": {
+                "name": "Pro",
+                "monthly": 30,
+                "users": 5
+              },
+              "3": {
+                "name": "Business",
+                "monthly": 90,
+                "users": 25
               }
             }
-          ],
-          "pathMappings": [
+          },
+          "mappings": [
             {
               "source": "$.subscriptions[*].customer",
               "target": "$.billing[*].customer"
@@ -1732,7 +1705,7 @@
             {
               "source": "$.subscriptions[*].plan",
               "target": "$.billing[*].plan",
-              "lookupTable": "plans"
+              "lookup": "plans"
             }
           ]
         },
@@ -1802,7 +1775,7 @@
         "title": "Missing path vs explicit null",
         "description": "A path that matches nothing (phone, birthDate) is skipped; an explicit null (email, complement) is written as null.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.customer.id",
               "target": "$.contact.id"
@@ -1866,7 +1839,7 @@
         "title": "Gaps keep their place",
         "description": "An element without the field leaves a gap instead of shifting the next ones: the savings account has no balance yet.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.accounts[*].id",
               "target": "$.statement[*].account"
@@ -1939,7 +1912,7 @@
         "title": "Prefix and suffix",
         "description": "PREPEND puts the operand first, CONCAT puts it last, for each customer.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.customers[*].firstName",
               "target": "$.letters[*].greeting",
@@ -1995,7 +1968,7 @@
         "title": "Join two fields",
         "description": "The operand can be another path of the input, read at the same index of each element.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.contacts[*].name",
               "target": "$.directory[*].name"
@@ -2061,7 +2034,7 @@
         "title": "Arithmetic",
         "description": "ADD, SUBTRACT, MULTIPLY and DIVIDE on a cart, with a constant or another path.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.cart.items[*].sku",
               "target": "$.lines[*].sku"
@@ -2158,7 +2131,7 @@
         "title": "Operand order and big numbers",
         "description": "SUBTRACT_FROM and DIVIDE_INTO put the operand first; results stay exact past the size of an Int.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.products[*].sku",
               "target": "$.stock[*].sku"
@@ -2244,7 +2217,7 @@
         "title": "AND, OR, XOR",
         "description": "Combine two flags of each order: done when paid and shipped, started when either, needs attention when only one is set.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.orders[*].id",
               "target": "$.status[*].order"
@@ -2332,7 +2305,7 @@
         "title": "Negate a list of flags",
         "description": "NOT takes no operand; with wildcards or on a filtered list it applies to each element.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.store.open",
               "target": "$.store.closed",
@@ -2424,7 +2397,7 @@
         "title": "ISO-8601 to epoch milliseconds",
         "description": "TO_EPOCH_MILLIS reads an ISO-8601 instant, with or without fractions of a second.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.order.createdAt",
               "target": "$.order.createdAtMillis",
@@ -2489,7 +2462,7 @@
         "title": "Epoch milliseconds to ISO-8601",
         "description": "TO_ISO_8601 writes a UTC instant, for each element of a list too.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.logs[*].level",
               "target": "$.entries[*].level"
@@ -2573,7 +2546,7 @@
               }
             }
           ],
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.orders[*].id",
               "target": "$.invoices[*].number"
@@ -2654,7 +2627,7 @@
               }
             }
           ],
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.order.id",
               "target": "$.quote.number"
@@ -2716,7 +2689,7 @@
         "title": "Clean the output",
         "description": "After the mappings, REMOVE_NULLS drops the fields the input had as null, and REMOVE takes out a field used only along the way.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.customer.id",
               "target": "$.contact.id"
@@ -2802,9 +2775,9 @@
     "examples": [
       {
         "title": "Invalid spec",
-        "description": "Every problem is reported at once, before anything runs: an unknown operator, a target with nothing to write, a target with more wildcards than its source and a missing lookup table.",
+        "description": "Every problem is reported at once, before anything runs: an unknown operator, a target with nothing to write, a target with more wildcards than its source and a missing lookup.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.orders[*].id",
               "target": "$.invoices[*].number"
@@ -2827,7 +2800,7 @@
             {
               "source": "$.orders[*].customer",
               "target": "$.invoices[*].billTo",
-              "lookupTable": "customers"
+              "lookup": "customers"
             }
           ]
         },
@@ -2887,14 +2860,14 @@
           "UNKNOWN_OPERATOR",
           "MISSING_SOURCE",
           "TARGET_HAS_MORE_WILDCARDS",
-          "UNKNOWN_LOOKUP_TABLE"
+          "UNKNOWN_LOOKUP"
         ]
       },
       {
         "title": "Valid spec, bad input",
         "description": "The spec is fine, but one item has its price as text (\"24,00\") where a number is needed.",
         "spec": {
-          "pathMappings": [
+          "mappings": [
             {
               "source": "$.items[*].sku",
               "target": "$.lines[*].sku"

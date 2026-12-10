@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bug, Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
-import { Spec, TransformationModel } from '../../lib/types';
+import { Spec, MappingSpec } from '../../lib/types';
 import { api } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { timeAgo } from '../../lib/time';
@@ -21,7 +21,7 @@ interface SpecEditorPageProps {
 }
 
 const NEW = '__new__';
-const EMPTY_SPEC = pretty({ pathMappings: [{ source: '$.a', target: '$.b' }] });
+const EMPTY_SPEC = pretty({ mappings: [{ source: '$.a', target: '$.b' }] });
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
 
 export function SpecEditorPage({ specName, onDebug }: SpecEditorPageProps) {
@@ -58,7 +58,7 @@ export function SpecEditorPage({ specName, onDebug }: SpecEditorPageProps) {
       .get(specToLoad)
       .then((summary) => {
         const active = summary.specifications.find((s) => s.isActive);
-        const json = pretty(active?.specification ?? { pathMappings: [] });
+        const json = pretty(active?.specification ?? { mappings: [] });
         setSelected(summary.name);
         setName(summary.name);
         setDescription(active?.description ?? '');
@@ -84,7 +84,7 @@ export function SpecEditorPage({ specName, onDebug }: SpecEditorPageProps) {
     const body = {
       name: name.trim(),
       description,
-      specification: parsed.value as TransformationModel,
+      specification: parsed.value as MappingSpec,
     };
     setSaving(true);
     try {
@@ -118,7 +118,7 @@ export function SpecEditorPage({ specName, onDebug }: SpecEditorPageProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const model = parsed.ok ? (parsed.value as Partial<TransformationModel>) : null;
+  const model = parsed.ok ? (parsed.value as Partial<MappingSpec>) : null;
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto lg:overflow-hidden">
@@ -207,8 +207,8 @@ export function SpecEditorPage({ specName, onDebug }: SpecEditorPageProps) {
             </div>
             {model && (
               <dl className="grid grid-cols-2 gap-2 pt-1">
-                <Stat label="Mappings" value={model.pathMappings?.length ?? 0} />
-                <Stat label="Lookup tables" value={model.lookupTables?.length ?? 0} />
+                <Stat label="Mappings" value={model.mappings?.length ?? 0} />
+                <Stat label="Lookups" value={Object.keys(model.lookups ?? {}).length} />
               </dl>
             )}
           </Panel>
