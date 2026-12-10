@@ -209,7 +209,7 @@ function Stat({
 
 function Legend({ baseline }: { baseline?: number }) {
   return (
-    <div className="flex items-center gap-4 pl-11 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-11 text-xs whitespace-nowrap text-muted-foreground">
       <span className="flex items-center gap-1.5">
         <span className="size-2.5 rounded-sm bg-chart-emphasis" />
         Engine (server)
