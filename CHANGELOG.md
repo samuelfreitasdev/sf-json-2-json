@@ -21,6 +21,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The web UI loads faster: the Specs list no longer downloads the JSON editor and the examples,
+  which load with the first page that uses them (the first download drops from about 1 MB to
+  430 KB) ([#81](https://github.com/samuelfreitasdev/sf-json-2-json/pull/81))
 - **Breaking:** the spec uses standard names. `pathMappings` is `mappings`, and a mapping's
   `lookupTable` is `lookup`, as in MapStruct's `@Mapping`. `lookupTables`, a list of
   `{"tableName", "tableData"}`, is `lookups`: an object with each table under its name
