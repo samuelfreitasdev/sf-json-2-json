@@ -57,6 +57,35 @@ class QuotedKeyTest {
     }
 
     @Test
+    fun `reads keys with an apostrophe or a backslash in every element of a list`() {
+        val spec =
+            transformer.compile(
+                MappingSpec(
+                    mappings =
+                        listOf(
+                            Mapping("$.l[*][\"it's\"]", "$.o[*].apostrophe"),
+                            Mapping("$.l[*]['back\\\\slash']", "$.o[*].backslash"),
+                        ),
+                ),
+            )
+        val input =
+            """{ "l": [ { "it's": 1, "back\\slash": 2 }, { "it's": 3, "back\\slash": 4 } ] }"""
+
+        val expected =
+            mapOf(
+                "o" to
+                    listOf(
+                        mapOf("apostrophe" to 1, "backslash" to 2),
+                        mapOf("apostrophe" to 3, "backslash" to 4),
+                    ),
+            )
+        assertEquals(expected, spec.transform(input))
+        val traced = spec.trace(input)
+        assertEquals(expected, traced.output)
+        assertEquals(listOf("$['l'][1]['it's']"), traced.trace[0].writes[1].sources)
+    }
+
+    @Test
     fun `reads back from the input every key it can write`() {
         val input = """{ "it's": 1, "back\\slash": 2, "a]b": 3, "a b": 4 }"""
 
