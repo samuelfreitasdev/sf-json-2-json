@@ -17,6 +17,10 @@ internal class OperatorRegistry(operators: List<Operator>) {
     /** The operator called [name], or `null` when there is none. */
     operator fun get(name: String): Operator? = byName[name]
 
+    /** Every operator, in the order they were given. */
+    val all: List<Operator>
+        get() = byName.values.toList()
+
     /** These operators followed by [more]. */
     operator fun plus(more: List<Operator>) = OperatorRegistry(byName.values + more)
 

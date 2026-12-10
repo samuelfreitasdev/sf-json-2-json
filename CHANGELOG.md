@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `JsonTransformer.operators` and `JsonTransformer.processors` list what a spec can name, the
+  added ones included; the API serves them at `GET /api/operators` and `GET /api/processors`
+  ([#86](https://github.com/samuelfreitasdev/sf-json-2-json/pull/86))
+
 ## [3.0.0] - 2026-12-10
 
 ### Added

@@ -165,6 +165,10 @@ val transformer =
   problems, usually with the `RULE_FAILED` code and your own description. They run after the
   built-in rules, and all errors are reported together.
 
+`transformer.operators` and `transformer.processors` list what its specs can name: the library's,
+then the ones added. Each `Operator` tells its `name`, the `type` of value it works on and whether
+it is `unary`; a spec editor can offer them.
+
 ## Errors
 
 | Exception                               | When                                                                 |
