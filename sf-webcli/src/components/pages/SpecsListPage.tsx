@@ -15,7 +15,6 @@ import {
 import { toast } from 'sonner@2.0.3';
 import { Spec } from '../../lib/types';
 import { api, ApiError } from '../../lib/api';
-import { ALL_EXAMPLES, exampleSpecName } from './debuggerExamples';
 import { timeAgo } from '../../lib/time';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -110,6 +109,8 @@ export function SpecsListPage({ onEditSpec, onDebugSpec }: SpecsListPageProps) {
    */
   const addExamples = async () => {
     setAddingExamples(true);
+    // Loaded here, so the list itself does not download the examples.
+    const { ALL_EXAMPLES, exampleSpecName } = await import('./debuggerExamples');
     let added = 0;
     let existing = 0;
     const rejected: string[] = [];
