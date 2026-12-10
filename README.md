@@ -83,7 +83,7 @@ Output:
 
 ### The library
 
-Version 2.0.0 is released here on GitHub, but not on Maven Central yet. Until it is, install it
+Version 3.0.0 is released here on GitHub, but not on Maven Central yet. Until it is, install it
 in your local Maven repository from the sources (JDK 21+); the default branch, `develop`, builds
 the next snapshot:
 
