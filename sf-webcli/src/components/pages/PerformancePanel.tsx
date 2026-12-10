@@ -1,6 +1,7 @@
-import { Gauge, Loader2, Repeat, Trash2 } from 'lucide-react';
+import { Gauge, Loader2, Pin, PinOff, Repeat, Trash2 } from 'lucide-react';
 import type { Timing } from '../../lib/api';
 import { formatBytes, formatMs, percentile } from '../../lib/format';
+import { useSessionState } from '../../lib/hooks';
 import { Button } from '../ui/button';
 import { RunsChart } from './RunsChart';
 
@@ -25,6 +26,14 @@ export function runKey(text: string) {
     hash = Math.imul(hash, 0x01000193);
   }
   return (hash >>> 0).toString(16);
+}
+
+/** Medians pinned to compare later runs with, as after changing the spec. */
+interface Baseline {
+  engine?: number;
+  roundTrip?: number;
+  overhead?: number;
+  runs: number;
 }
 
 interface PerformancePanelProps {
@@ -57,6 +66,14 @@ export function PerformancePanel({
   const overhead = same.flatMap((s) =>
     s.timing.engineMs === undefined ? [] : [s.timing.roundTripMs - s.timing.engineMs],
   );
+  const [baseline, setBaseline] = useSessionState<Baseline | null>('debugger.baseline', null);
+  const pin = () =>
+    setBaseline({
+      engine: percentile(engine, 50),
+      roundTrip: percentile(roundTrips, 50),
+      overhead: percentile(overhead, 50),
+      runs: same.length,
+    });
 
   return (
     <section
@@ -72,6 +89,28 @@ export function PerformancePanel({
             : 'Run the spec to see how long it takes'}
         </p>
         <div className="ml-auto flex items-center gap-2">
+          {baseline ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setBaseline(null)}
+              title="Stop comparing with the pinned medians"
+            >
+              <PinOff />
+              Unpin baseline
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={pin}
+              disabled={same.length === 0}
+              title="Pin these medians, to compare the next runs with them"
+            >
+              <Pin />
+              Pin as baseline
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -99,12 +138,19 @@ export function PerformancePanel({
             value={median(engine)}
             spread={spread(engine)}
             empty={latest ? 'not sent by the server' : undefined}
+            change={change(engine, baseline?.engine)}
           />
-          <Stat label="Round trip" value={median(roundTrips)} spread={spread(roundTrips)} />
+          <Stat
+            label="Round trip"
+            value={median(roundTrips)}
+            spread={spread(roundTrips)}
+            change={change(roundTrips, baseline?.roundTrip)}
+          />
           <Stat
             label="Network + JSON"
             value={median(overhead)}
             spread={share(overhead, roundTrips)}
+            change={change(overhead, baseline?.overhead)}
           />
           <Stat
             label="Response"
@@ -113,8 +159,9 @@ export function PerformancePanel({
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Legend />
+          <Legend baseline={baseline?.engine} />
           <RunsChart
+            baselineMs={baseline?.engine}
             samples={samples}
             firstRun={total - samples.length + 1}
             slots={KEPT_RUNS}
@@ -132,24 +179,37 @@ function Stat({
   value,
   spread,
   empty,
+  change,
 }: {
   label: string;
   value?: string;
   spread?: string;
   empty?: string;
+  /** How the median compares with the baseline's. */
+  change?: Change;
 }) {
   return (
     <div className="rounded-lg border bg-background/60 px-3 py-2">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="text-lg font-semibold">{value ?? '—'}</div>
+      <div className="flex items-baseline gap-2">
+        <span className="text-lg font-semibold">{value ?? '—'}</span>
+        {value && change && (
+          <span
+            className={`text-xs font-medium ${change.faster ? 'text-success' : change.slower ? 'text-destructive' : 'text-muted-foreground'}`}
+            title={`Baseline ${formatMs(change.from)}`}
+          >
+            {change.text}
+          </span>
+        )}
+      </div>
       <div className="truncate text-xs text-muted-foreground">{value ? spread : empty}</div>
     </div>
   );
 }
 
-function Legend() {
+function Legend({ baseline }: { baseline?: number }) {
   return (
-    <div className="flex items-center gap-4 pl-11 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-11 text-xs whitespace-nowrap text-muted-foreground">
       <span className="flex items-center gap-1.5">
         <span className="size-2.5 rounded-sm bg-chart-emphasis" />
         Engine (server)
@@ -158,6 +218,12 @@ function Legend() {
         <span className="size-2.5 rounded-sm bg-chart-context" />
         Network + JSON
       </span>
+      {baseline !== undefined && (
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 border-t border-dashed border-foreground/70" />
+          Baseline engine {formatMs(baseline)}
+        </span>
+      )}
       <span>Faded: an earlier spec or input</span>
     </div>
   );
@@ -206,4 +272,25 @@ function share(part: number[], whole: number[]) {
   const p = percentile(part, 50);
   const w = percentile(whole, 50);
   return p === undefined || !w ? undefined : `${Math.round((p / w) * 100)}% of the round trip`;
+}
+
+interface Change {
+  text: string;
+  from: number;
+  faster: boolean;
+  slower: boolean;
+}
+
+/** "−43%" against the baseline's median; within ±5% it counts as the same. */
+function change(values: number[], from?: number): Change | undefined {
+  const now = percentile(values, 50);
+  if (now === undefined || from === undefined || from <= 0) return undefined;
+  const ratio = now / from - 1;
+  const percent = Math.round(ratio * 100);
+  return {
+    text: `${percent > 0 ? '+' : percent < 0 ? '−' : '±'}${Math.abs(percent)}%`,
+    from,
+    faster: ratio < -0.05,
+    slower: ratio > 0.05,
+  };
 }

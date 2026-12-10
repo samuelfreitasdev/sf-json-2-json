@@ -28,6 +28,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The Debugger lists the spec's mappings with what each read and wrote, and flags the ones that
   wrote nothing; pointing at an output value highlights the mapping that wrote it
   ([#78](https://github.com/samuelfreitasdev/sf-json-2-json/pull/78))
+- The Debugger's performance panel pins a baseline and compares later runs with it, so a change to
+  the spec shows how much faster or slower it made the run
+  ([#79](https://github.com/samuelfreitasdev/sf-json-2-json/pull/79))
 
 ### Changed
 
