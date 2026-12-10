@@ -54,6 +54,15 @@ instant (`"2026-12-10T18:18:28.270021Z"`).
 The specification is validated before it is saved. The name names the spec in the URLs: it must
 not be blank, start or end with a space, or be longer than 100 characters.
 
+## Operators and processors
+
+What a spec can name, as the running engine knows it, for a spec editor to offer:
+
+| Method and path       | Returns                                                                        |
+|-----------------------|--------------------------------------------------------------------------------|
+| `GET /api/operators`  | `[{ "name": "ADD", "type": "NUMBER", "unary": false }, …]`: each operator, the type of value it works on (`NUMBER`, `WHOLE_NUMBER`, `TEXT`, `BOOLEAN`) and whether it takes no operand |
+| `GET /api/processors` | `[{ "name": "UNWRAP" }, …]`: each pre- and post-processor                       |
+
 ## Errors
 
 Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problems:

@@ -135,4 +135,24 @@ class ExtensionTest {
 
         assertEquals(mapOf("b" to 1), strict.compile(spec).transform(mapOf("a" to 1)))
     }
+
+    @Test
+    fun `lists the library's operators, then the added ones, with their types`() {
+        val operators = transformer.operators.associate { it.name to (it.type to it.unary) }
+
+        assertEquals(ValueType.TEXT to false, operators["CONCAT"])
+        assertEquals(ValueType.BOOLEAN to true, operators["NOT"])
+        assertEquals(
+            listOf("UPPER", "POW", "POWER_OF"),
+            transformer.operators.takeLast(3).map { it.name },
+        )
+    }
+
+    @Test
+    fun `lists the library's processors, then the added ones`() {
+        val stamp = Processor.of("STAMP") { document, _ -> document }
+        val names = JsonTransformer.builder().processor(stamp).build().processors.map { it.name }
+
+        assertEquals(listOf("UNWRAP", "REMOVE", "REMOVE_NULLS", "STAMP"), names)
+    }
 }
