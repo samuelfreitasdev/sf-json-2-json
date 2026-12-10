@@ -43,6 +43,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is written instead of silently dropped, and spaces inside the keys of a wildcard path are kept;
   the Debugger highlights double-quoted targets too
   ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- The app runs transformations on a worker thread instead of the web server's event loop, so a
+  large input no longer holds up the other requests while it is transformed
+  ([#71](https://github.com/samuelfreitasdev/sf-json-2-json/pull/71))
 
 ## [2.0.0] - 2026-12-09
 
