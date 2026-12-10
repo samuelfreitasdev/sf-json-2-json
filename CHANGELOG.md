@@ -13,6 +13,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   input, the response size, a chart of the last 40 runs, and **Run 20×** for steadier figures.
   `/api/transform` and `/api/transform/trace` tell the engine's time in a `Server-Timing` header
   ([#74](https://github.com/samuelfreitasdev/sf-json-2-json/pull/74))
+- The Debugger compares the output with an expected one (**Expected**): it counts and marks the
+  values that changed, are missing or were not expected. Examples fill in their expected output
+  ([#77](https://github.com/samuelfreitasdev/sf-json-2-json/pull/77))
 
 ### Changed
 

@@ -47,6 +47,11 @@ a draft.
 - **Run** (`⌘↵` / `Ctrl+Enter`), or turn on **Auto-run** to run as you type. The output header
   shows the status and the time; a failure shows the error title and detail instead of the
   output.
+- **Expected** splits the output pane to compare the output with the one you expect: paste it,
+  or take the current output with **Use output**. The badge says whether they match or how many
+  values differ; differing values are marked with a dashed red border on both sides (changed,
+  missing from the output, or not expected). Key order does not count. An example fills in its
+  expected output.
 - **Highlight** shows what a mapping touched: in **Hover** mode, point at a mapping in the spec;
   in **Click** mode, click it to pin it. The values it read are marked in the input (operands with
   a dashed border), the values it wrote are marked in the output, and the badge in the spec header
