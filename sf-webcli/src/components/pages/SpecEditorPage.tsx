@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bug, Loader2, Save } from 'lucide-react';
+import { Braces, Bug, ListTree, Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { Spec, MappingSpec } from '../../lib/types';
 import { api } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { timeAgo } from '../../lib/time';
+import { useSessionState } from '../../lib/hooks';
 import { cn } from '../ui/utils';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -13,6 +14,8 @@ import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { JsonPane } from '../json/JsonPane';
+import { SpecBuilder } from '../spec/SpecBuilder';
+import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { PageHeader } from '../PageHeader';
 
 interface SpecEditorPageProps {
@@ -34,6 +37,7 @@ export function SpecEditorPage({ specName, onDebug }: SpecEditorPageProps) {
   const [viewing, setViewing] = useState<number | null>(null);
   const [saved, setSaved] = useState({ description: '', specJson: EMPTY_SPEC });
   const [saving, setSaving] = useState(false);
+  const [view, setView] = useSessionState<SpecView>('editor.view', 'form');
 
   const parsed = parseJson(specJson);
   const dirty = description !== saved.description || specJson !== saved.specJson;
@@ -169,12 +173,47 @@ export function SpecEditorPage({ specName, onDebug }: SpecEditorPageProps) {
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 pb-3 lg:flex-row">
         <div className="h-[480px] shrink-0 overflow-hidden rounded-xl border shadow-sm lg:h-auto lg:flex-1">
-          <JsonPane
-            title="Specification"
-            hint={viewing && history[0]?.version !== viewing ? `showing v${viewing}` : undefined}
-            value={specJson}
-            onChange={setSpecJson}
-          />
+          {view === 'json' ? (
+            <JsonPane
+              title="Specification"
+              hint={viewing && history[0]?.version !== viewing ? `showing v${viewing}` : undefined}
+              value={specJson}
+              onChange={setSpecJson}
+              actions={<SpecViewToggle view={view} onChange={setView} />}
+            />
+          ) : (
+            <section aria-label="Specification" className="flex h-full min-h-0 flex-col bg-card">
+              <header className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
+                <h2 className="text-sm font-semibold tracking-tight">Specification</h2>
+                <span className="truncate text-xs text-muted-foreground">
+                  {viewing && history[0]?.version !== viewing
+                    ? `showing v${viewing}`
+                    : 'mappings, one row each'}
+                </span>
+                <div className="ml-auto">
+                  <SpecViewToggle view={view} onChange={setView} />
+                </div>
+              </header>
+              <div className="min-h-0 flex-1">
+                {model ? (
+                  <SpecBuilder
+                    spec={{ mappings: [], ...model } as MappingSpec}
+                    onChange={(next) => setSpecJson(pretty(next))}
+                  />
+                ) : (
+                  <div className="grid h-full place-items-center p-6 text-center text-sm text-muted-foreground">
+                    <div className="space-y-3">
+                      <p>The JSON does not parse, so the form cannot show it.</p>
+                      <Button variant="outline" size="sm" onClick={() => setView('json')}>
+                        <Braces />
+                        Fix it in JSON
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
         </div>
 
         <aside className="flex shrink-0 flex-col gap-3 lg:w-80 lg:overflow-y-auto">
@@ -266,6 +305,32 @@ export function SpecEditorPage({ specName, onDebug }: SpecEditorPageProps) {
         </aside>
       </div>
     </div>
+  );
+}
+
+type SpecView = 'form' | 'json';
+
+/** Switches the spec between the form and its JSON; both edit the same spec. */
+function SpecViewToggle({ view, onChange }: { view: SpecView; onChange: (view: SpecView) => void }) {
+  return (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      value={view}
+      onValueChange={(next) => next && onChange(next as SpecView)}
+      aria-label="Edit the spec as a form or as JSON"
+      className="mr-1"
+    >
+      <ToggleGroupItem value="form" className="gap-1 px-2 text-xs">
+        <ListTree className="size-3.5" />
+        Form
+      </ToggleGroupItem>
+      <ToggleGroupItem value="json" className="gap-1 px-2 text-xs">
+        <Braces className="size-3.5" />
+        JSON
+      </ToggleGroupItem>
+    </ToggleGroup>
   );
 }
 
