@@ -31,13 +31,22 @@ class ApiExceptionHandler {
         badRequest("Invalid specification", ex).apply {
             setProperty(
                 "errors",
-                ex.errors.map { mapOf("code" to it.code, "description" to it.description) },
+                ex.errors.map { error ->
+                    buildMap {
+                        put("code", error.code)
+                        put("description", error.description)
+                        error.mapping?.let { put("mapping", it) }
+                    }
+                },
             )
         }
 
     @ExceptionHandler(TransformationException::class)
     fun transformationFailed(ex: TransformationException): ProblemDetail =
-        badRequest("Transformation failed", ex).apply { setProperty("code", ex.code) }
+        badRequest("Transformation failed", ex).apply {
+            setProperty("code", ex.code)
+            ex.mapping?.let { setProperty("mapping", it) }
+        }
 
     @ExceptionHandler(IllegalArgumentException::class)
     fun invalidInput(ex: IllegalArgumentException): ProblemDetail =

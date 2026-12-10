@@ -10,10 +10,11 @@ internal class LookupValidator : SpecRule {
 
     override fun validate(spec: MappingSpec): List<ValidationError> =
         spec.lookups.keys.flatMap(::nameErrors) +
-            spec.mappings
-                .mapNotNull { it.lookup }
-                .filter { spec.lookups[it] == null }
-                .map { ValidationError.of(ErrorCode.UNKNOWN_LOOKUP, it) }
+            spec.mappings.withIndex().mapNotNull { (index, mapping) ->
+                mapping.lookup
+                    ?.takeIf { spec.lookups[it] == null }
+                    ?.let { ValidationError.of(ErrorCode.UNKNOWN_LOOKUP, it).copy(mapping = index) }
+            }
 
     private fun nameErrors(name: String): List<ValidationError> =
         listOfNotNull(

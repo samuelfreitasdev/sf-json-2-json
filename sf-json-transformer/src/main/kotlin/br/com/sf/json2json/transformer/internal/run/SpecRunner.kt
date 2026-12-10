@@ -3,6 +3,7 @@ package br.com.sf.json2json.transformer.internal.run
 import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.MappingTrace
 import br.com.sf.json2json.core.transformer.model.TracedWrite
+import br.com.sf.json2json.transformer.TransformationException
 import br.com.sf.json2json.transformer.internal.path.PathManipulationService
 import br.com.sf.json2json.transformer.internal.run.CompiledMapping.Kind
 import com.jayway.jsonpath.Configuration
@@ -33,28 +34,32 @@ internal class SpecRunner(
         val traces = runOrder.map { compiled ->
             val writes = trace?.let { mutableListOf<TracedWrite>() }
             val mapping = compiled.mapping
-            when (compiled.kind) {
-                Kind.LIST_FILL -> executor.fillList(mapping, output, writes)
-                Kind.WILDCARD_EXPANSION ->
-                    paths.expand(mapping, input).forEach {
+            try {
+                when (compiled.kind) {
+                    Kind.LIST_FILL -> executor.fillList(mapping, output, writes)
+                    Kind.WILDCARD_EXPANSION ->
+                        paths.expand(mapping, input).forEach {
+                            executor.executeTransformation(
+                                it,
+                                output,
+                                configuration,
+                                input,
+                                model,
+                                writes,
+                            )
+                        }
+                    Kind.SINGLE ->
                         executor.executeTransformation(
-                            it,
+                            mapping,
                             output,
                             configuration,
                             input,
                             model,
                             writes,
                         )
-                    }
-                Kind.SINGLE ->
-                    executor.executeTransformation(
-                        mapping,
-                        output,
-                        configuration,
-                        input,
-                        model,
-                        writes,
-                    )
+                }
+            } catch (failure: TransformationException) {
+                throw failure.inMapping(compiled.index)
             }
             MappingTrace(compiled.index, writes.orEmpty())
         }

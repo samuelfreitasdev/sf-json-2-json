@@ -13,6 +13,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   input, the response size, a chart of the last 40 runs, and **Run 20×** for steadier figures.
   `/api/transform` and `/api/transform/trace` tell the engine's time in a `Server-Timing` header
   ([#74](https://github.com/samuelfreitasdev/sf-json-2-json/pull/74))
+- Errors say which mapping they come from: `ValidationError.mapping` and
+  `TransformationException.mapping` hold the index of the mapping in `mappings` (null when the
+  problem is not in one, such as a badly named lookup table or a failing processor). The API
+  sends it as `mapping` in its problems, and the Debugger marks those mappings in the spec
+  ([#75](https://github.com/samuelfreitasdev/sf-json-2-json/pull/75))
 
 ### Changed
 

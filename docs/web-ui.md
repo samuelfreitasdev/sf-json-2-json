@@ -45,8 +45,10 @@ a draft.
   [spec reference](spec-reference.md) and [operations](operations.md) describe. The deep nesting
   ones go four levels of lists down.
 - **Run** (`⌘↵` / `Ctrl+Enter`), or turn on **Auto-run** to run as you type. The output header
-  shows the status and the time; a failure shows the error title and detail instead of the
-  output.
+  shows the status and the time; a failure shows the error instead of the output: each problem
+  of an invalid spec with its code and the mapping it is in (`Mapping #2`, counted from 0, as in
+  the trace), or the mapping that failed on the input. Those mappings are marked in red in the
+  spec until it changes.
 - **Highlight** shows what a mapping touched: in **Hover** mode, point at a mapping in the spec;
   in **Click** mode, click it to pin it. The values it read are marked in the input (operands with
   a dashed border), the values it wrote are marked in the output, and the badge in the spec header
