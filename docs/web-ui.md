@@ -15,7 +15,12 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 
 - **Search** filters by name.
 - **New spec** opens an empty spec in the Editor.
-- **Debug** opens the spec in the Debugger; **Edit** opens it in the Editor.
+- **Add examples** saves the Debugger's [examples](#debugger) as specs named after them
+  (`invoice-from-an-order`), with their descriptions. Names already taken are left alone, and the
+  example of an invalid spec is skipped, as the API refuses it. An empty list offers it too.
+- **Debug** opens the spec in the Debugger, with an input to run it on: the input last written
+  for that spec in this browser, or else the input of the example it was saved from.
+  **Edit** opens it in the Editor.
 - The **⋯** menu duplicates or deletes a spec (deleting removes every version and asks first).
 
 ## Editor

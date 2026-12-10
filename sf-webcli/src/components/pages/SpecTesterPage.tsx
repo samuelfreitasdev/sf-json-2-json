@@ -5,6 +5,7 @@ import { MappingTrace, Spec, MappingSpec, TracedTransformation } from '../../lib
 import { api, ApiError } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { useMediaQuery, useSessionState } from '../../lib/hooks';
+import { inputFor, rememberInput } from '../../lib/specInputs';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -111,8 +112,16 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       .then((summary) => {
         const active = summary.specifications.find((s) => s.isActive);
         setSpecJson(pretty(active?.specification ?? { mappings: [] }));
+        // A saved spec comes with something to run it on, when there is one.
+        const saved = inputFor(name);
+        if (saved !== undefined) setInputJson(saved);
       })
       .catch((error) => toast.error(error.message));
+  };
+
+  const editInput = (text: string) => {
+    setInputJson(text);
+    if (selected) rememberInput(selected, text);
   };
 
   const loadExample = (example: DebuggerExample) => {
@@ -289,7 +298,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
               // The view toggle takes the hint's place when there is a processed input.
               hint={processed === undefined ? 'object or array' : undefined}
               value={showProcessed ? processed : inputJson}
-              onChange={showProcessed ? undefined : setInputJson}
+              onChange={showProcessed ? undefined : editInput}
               placeholder='{ "a": 1 }'
               actions={
                 processed !== undefined && <InputViewToggle view={inputView} onChange={setInputView} />

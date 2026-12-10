@@ -13,6 +13,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   input, the response size, a chart of the last 40 runs, and **Run 20×** for steadier figures.
   `/api/transform` and `/api/transform/trace` tell the engine's time in a `Server-Timing` header
   ([#74](https://github.com/samuelfreitasdev/sf-json-2-json/pull/74))
+- **Add examples** on the Specs page saves the Debugger's examples as specs. Debugging a saved
+  spec fills in an input: the one last written for it in the Debugger, or the input of the
+  example it was saved from
+  ([#76](https://github.com/samuelfreitasdev/sf-json-2-json/pull/76))
 
 ### Changed
 

@@ -53,6 +53,8 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
 - `src/components/` – `Layout` (sidebar, theme switch), `PageHeader`, `json/` (editor and pane).
 - `src/components/ui/` – shadcn/ui primitives; prefer reusing them over writing new ones.
 - `src/lib/` – `types.ts` (mirrors the API and the spec model), `api.ts` (the only API client),
-  `json.ts`, `hooks.ts`, `time.ts`, `format.ts` (small helpers).
+  `json.ts`, `hooks.ts`, `time.ts`, `format.ts` (small helpers), `specInputs.ts` (the input the
+  Debugger fills in for a saved spec: the last one written for it, kept in `localStorage`, or
+  the input of the example of the same name; examples are saved under `exampleSpecName`).
 - Chart colors: `--chart-emphasis` (the series that matters) and `--chart-context` (gray) in
   `index.css`, a pair checked for contrast and color-blind separation in both themes.
