@@ -36,6 +36,28 @@ class TargetWritingTest {
     }
 
     @Test
+    fun `writes into a list element that an earlier mapping left as a null gap`() {
+        val mappings = listOf(Mapping("$.a", "$.out[1]"), Mapping("$.b", "$.out[0].name"))
+
+        val output = transform(mapOf("a" to 1, "b" to "x"), mappings)
+
+        assertEquals(listOf(mapOf("name" to "x"), 1), output["out"])
+    }
+
+    @Test
+    fun `creates a list inside a list for a target with consecutive indexes`() {
+        val output = transform(mapOf("a" to 1), listOf(Mapping("$.a", "$.grid[1][2].v")))
+
+        assertEquals(
+            listOf(
+                emptyList<Any?>(),
+                listOf(emptyMap<String, Any?>(), emptyMap(), mapOf("v" to 1)),
+            ),
+            output["grid"],
+        )
+    }
+
+    @Test
     fun `reports a list index written into an object as a transformation error`() {
         val mappings = listOf(Mapping("$.a", "$.o.x"), Mapping("$.a", "$.o[0]"))
 

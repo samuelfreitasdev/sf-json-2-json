@@ -2,18 +2,23 @@ package br.com.sf.json2json.transformer.internal.path
 
 import br.com.sf.json2json.transformer.ErrorCode
 import com.jayway.jsonpath.DocumentContext
-import com.jayway.jsonpath.InvalidModificationException
 import com.jayway.jsonpath.JsonPath
-import com.jayway.jsonpath.PathNotFoundException
-import kotlin.math.max
 
 /** Writes values at definite paths, creating the objects and lists on the way. */
 internal class JsonPathUtils {
 
     companion object {
         /**
-         * Sets [value] at [path], creating missing parents (objects, or lists when the next segment
-         * is an index). JsonPath's own `set` does nothing when a parent is missing.
+         * Sets [value] at [path], creating missing parents: an object, or a list when the next
+         * segment is an index. JsonPath's own `set` does nothing when a parent is missing.
+         *
+         * It walks the document's maps and lists directly. Going through JsonPath for each prefix
+         * of the path compiled and read it again from the root, once per level and per value
+         * written, and contended on JsonPath's shared path cache when documents ran in parallel.
+         *
+         * A missing or `null` parent is replaced by the container the next segment needs. A list
+         * grows up to the index: its gaps are `null` when it holds the values written, and empty
+         * containers otherwise, so deeper segments can be created in them.
          */
         fun deeplySet(
             json: DocumentContext,
@@ -23,73 +28,27 @@ internal class JsonPathUtils {
             if (!path.isDefinite) {
                 throw ErrorCode.TARGET_NOT_DEFINITE.failure(path.path)
             }
+            val segments = segments(path.path)
+            if (segments.isEmpty()) throw notWritable("$")
 
-            val parts = segments(path.path)
-
-            var currentPath = "$"
-            var prevPath: String
-
-            // traverse the JSON path and create parent if it doesn't already exist
-            for ((position, segment) in parts.withIndex()) {
-                val isNodeArray = segment.index != null
-
-                prevPath = currentPath
-                currentPath += segment.text
-
-                val nodeValue = readOrNull(json, currentPath)
-
-                /**
-                 * if element is an array, then do the following
-                 * 1. if there is existing array, check if it has enough capacity, if not expand it
-                 * 2. create a new array with an initial capacity if none exists yet
-                 */
-                if (isNodeArray) {
-                    var expandSize = segment.index!! + 1
-                    var arrayNode: MutableList<Any?>?
-
-                    val prevNodeValue = readOrNull(json, prevPath)
-                    if (prevNodeValue is MutableList<*>) {
-                        arrayNode = prevNodeValue as MutableList<Any?>?
-                        // re-adjust expand size to account for existing size
-                        expandSize = max(expandSize - arrayNode!!.size, 0)
-                    } else if (prevNodeValue == null) {
-                        arrayNode = mutableListOf()
+            val root = json.json<LinkedHashMap<String, Any?>>()
+            var parent: Any? = root
+            var at = "$"
+            for ((position, segment) in segments.withIndex()) {
+                at += segment.text
+                val next = segments.getOrNull(position + 1)
+                parent =
+                    if (next == null) {
+                        segment.set(parent, value, at)
+                        null
                     } else {
-                        // an index into an object or a value would replace what is there
-                        throw notWritable(currentPath, null)
+                        segment.child(parent, next, at)
                     }
-
-                    // expand the array: gaps in a list of values stay null, gaps in a list of
-                    // objects become empty objects so deeper segments can be created in them
-                    val isLeafArray = position == parts.lastIndex
-                    repeat(expandSize) {
-                        arrayNode.add(if (isLeafArray) null else linkedMapOf<String, Any?>())
-                    }
-
-                    // set the array back to the json
-                    json.set(prevPath, arrayNode)
-                } else if (nodeValue == null) {
-                    try {
-                        // a list when the next segment is an index, so it is extended above
-                        val isListNext = parts.getOrNull(position + 1)?.index != null
-                        val created: Any =
-                            if (isListNext && position < parts.lastIndex) mutableListOf<Any?>()
-                            else linkedMapOf<String, Any?>()
-                        json.put(prevPath, segment.key, created)
-                    } catch (ex: InvalidModificationException) {
-                        throw notWritable(currentPath, ex)
-                    }
-                }
             }
-
-            // all the missing path should be created already, now just set it
-            json.set(path, value)
-
-            return json.json()
+            return root
         }
 
-        private fun notWritable(path: String, cause: Exception?) =
-            ErrorCode.TARGET_NOT_WRITABLE.failure(path, cause = cause)
+        private fun notWritable(path: String) = ErrorCode.TARGET_NOT_WRITABLE.failure(path)
 
         /**
          * Splits a compiled path (`$['a b']["c.d"][0]`) into its fields and indexes. JsonPath
@@ -116,21 +75,52 @@ internal class JsonPathUtils {
 
         /** A field [key] or a list [index] of a path. */
         private class Segment(val key: String? = null, val index: Int? = null) {
-            /** The segment as JsonPath reads it back: `['it\'s']`, `[0]`. */
+            /** The segment as JsonPath reads it back, for messages: `['it\'s']`, `[0]`. */
             val text =
                 if (key == null) "[$index]"
                 else "['" + key.replace("\\", "\\\\").replace("'", "\\'") + "']"
-        }
 
-        /**
-         * Reads [path] returning `null` when it does not exist, regardless of whether the
-         * configuration has [com.jayway.jsonpath.Option.SUPPRESS_EXCEPTIONS] enabled.
-         */
-        private fun readOrNull(json: DocumentContext, path: String): Any? =
-            try {
-                json.read<Any?>(path)
-            } catch (_: PathNotFoundException) {
-                null
+            /** An empty container that this segment can be written into. */
+            fun newContainer(): Any =
+                if (index != null) mutableListOf<Any?>() else linkedMapOf<String, Any?>()
+
+            /**
+             * The container this segment names in [parent], created for [next] when it is missing
+             * or `null`. [at] is the path up to this segment, for the error.
+             */
+            fun child(parent: Any?, next: Segment, at: String): Any {
+                if (index != null) {
+                    val list = listIn(parent, at)
+                    grow(list) { next.newContainer() }
+                    return list[index] ?: next.newContainer().also { list[index] = it }
+                }
+                val map = mapIn(parent, at)
+                return map[key] ?: next.newContainer().also { map[key!!] = it }
             }
+
+            /** Writes [value] at this segment of [parent]. */
+            fun set(parent: Any?, value: Any?, at: String) {
+                if (index != null) {
+                    val list = listIn(parent, at)
+                    grow(list) { null }
+                    list[index] = value
+                } else {
+                    mapIn(parent, at)[key!!] = value
+                }
+            }
+
+            /** Adds [gap]s to [list] until it has this segment's index. */
+            private fun grow(list: MutableList<Any?>, gap: () -> Any?) {
+                while (list.size <= index!!) list.add(gap())
+            }
+
+            @Suppress("UNCHECKED_CAST")
+            private fun listIn(parent: Any?, at: String): MutableList<Any?> =
+                parent as? MutableList<Any?> ?: throw notWritable(at)
+
+            @Suppress("UNCHECKED_CAST")
+            private fun mapIn(parent: Any?, at: String): MutableMap<String, Any?> =
+                parent as? MutableMap<String, Any?> ?: throw notWritable(at)
+        }
     }
 }
