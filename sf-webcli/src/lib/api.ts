@@ -2,14 +2,31 @@ import { Page, Spec, SpecSummary, TracedTransformation, MappingSpec } from './ty
 
 const BASE = '/api';
 
+/** One problem of an invalid spec; `mapping` is the index of the mapping it is in, if any. */
+export interface SpecProblem {
+  code: string;
+  description: string;
+  mapping?: number;
+}
+
 /** An error answered by the API as an RFC 9457 problem (title + detail). */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly title: string,
     readonly detail: string,
+    /** What is wrong with an invalid spec, one problem each. */
+    readonly errors: SpecProblem[] = [],
+    /** The index of the mapping that failed on the input. */
+    readonly mapping?: number,
   ) {
     super(detail || title);
+  }
+
+  /** The indexes of the mappings at fault, in order, without repeats. */
+  get mappings(): number[] {
+    const all = [...this.errors.map((e) => e.mapping), this.mapping];
+    return [...new Set(all.filter((m): m is number => typeof m === 'number'))];
   }
 }
 
@@ -36,6 +53,8 @@ async function failure(response: Response): Promise<ApiError> {
     problem.title ?? response.statusText,
     // A problem has `detail`; Spring's fallback error body has `message`.
     problem.detail ?? problem.message ?? '',
+    Array.isArray(problem.errors) ? problem.errors : [],
+    typeof problem.mapping === 'number' ? problem.mapping : undefined,
   );
 }
 

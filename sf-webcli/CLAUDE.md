@@ -51,6 +51,9 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
   to text ranges through the CodeMirror JSON syntax tree, and marks them; `JsonEditor` takes
   `highlights` and reports the path under the mouse with `onPointerPath`.
 - `src/components/` – `Layout` (sidebar, theme switch), `PageHeader`, `json/` (editor and pane).
+- `App.tsx` loads the Editor, Debugger and Documentation pages with `React.lazy`, so the first load
+  (the Specs list) carries neither CodeMirror nor the examples. Keep the Specs list free of static
+  imports of them; import them dynamically where it needs them.
 - `src/components/ui/` – shadcn/ui primitives; prefer reusing them over writing new ones.
 - `src/lib/` – `types.ts` (mirrors the API and the spec model), `api.ts` (the only API client),
   `json.ts`, `hooks.ts`, `time.ts`, `format.ts` (small helpers), `specInputs.ts` (the input the

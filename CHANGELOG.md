@@ -13,6 +13,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   input, the response size, a chart of the last 40 runs, and **Run 20×** for steadier figures.
   `/api/transform` and `/api/transform/trace` tell the engine's time in a `Server-Timing` header
   ([#74](https://github.com/samuelfreitasdev/sf-json-2-json/pull/74))
+- Errors say which mapping they come from: `ValidationError.mapping` and
+  `TransformationException.mapping` hold the index of the mapping in `mappings` (null when the
+  problem is not in one, such as a badly named lookup table or a failing processor). The API
+  sends it as `mapping` in its problems, and the Debugger marks those mappings in the spec
+  ([#75](https://github.com/samuelfreitasdev/sf-json-2-json/pull/75))
 - **Add examples** on the Specs page saves the Debugger's examples as specs. Debugging a saved
   spec fills in an input: the one last written for it in the Debugger, or the input of the
   example it was saved from
@@ -20,6 +25,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The web UI loads faster: the Specs list no longer downloads the JSON editor and the examples,
+  which load with the first page that uses them (the first download drops from about 1 MB to
+  430 KB) ([#81](https://github.com/samuelfreitasdev/sf-json-2-json/pull/81))
 - **Breaking:** the spec uses standard names. `pathMappings` is `mappings`, and a mapping's
   `lookupTable` is `lookup`, as in MapStruct's `@Mapping`. `lookupTables`, a list of
   `{"tableName", "tableData"}`, is `lookups`: an object with each table under its name
