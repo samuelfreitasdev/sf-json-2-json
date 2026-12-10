@@ -7,7 +7,7 @@ the errors) is in package `br.com.sf.json2json.transformer`; everything under
 
 ## Installation
 
-The artifacts are ready for Maven Central; 3.0.0 is released on GitHub but not published there
+The artifacts are ready for Maven Central; 3.1.0 is released on GitHub but not published there
 yet. Until it is, install them in your local Maven repository from the sources (JDK 21+); the
 default branch, `develop`, builds the next snapshot:
 
@@ -17,7 +17,7 @@ default branch, `develop`, builds the next snapshot:
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.0.0-SNAPSHOT") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.1.0") }
 ```
 
 ## Usage
@@ -164,6 +164,10 @@ val transformer =
 - **Rules** (`SpecRule`) check the whole `MappingSpec` on each `compile` and return its
   problems, usually with the `RULE_FAILED` code and your own description. They run after the
   built-in rules, and all errors are reported together.
+
+`transformer.operators` and `transformer.processors` list what its specs can name: the library's,
+then the ones added. Each `Operator` tells its `name`, the `type` of value it works on and whether
+it is `unary`; a spec editor can offer them.
 
 ## Errors
 

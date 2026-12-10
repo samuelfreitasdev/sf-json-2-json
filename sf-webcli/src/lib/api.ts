@@ -1,4 +1,11 @@
-import { Page, Spec, SpecSummary, TracedTransformation, MappingSpec } from './types';
+import {
+  Page,
+  Spec,
+  SpecSummary,
+  TracedTransformation,
+  MappingSpec,
+  OperatorInfo,
+} from './types';
 
 const BASE = '/api';
 
@@ -100,6 +107,9 @@ export const api = {
     request<Page<Spec>>(`/specification?q=${encodeURIComponent(q)}&page=${page}&size=${size}`),
 
   get: (name: string) => request<SpecSummary>(spec(name)),
+
+  /** The operators the engine knows, for the spec builder to offer. */
+  operators: () => request<OperatorInfo[]>('/operators'),
 
   create: (body: Pick<Spec, 'name' | 'description' | 'specification'>) =>
     request<Spec>('/specification', { method: 'POST', body: json(body) }),

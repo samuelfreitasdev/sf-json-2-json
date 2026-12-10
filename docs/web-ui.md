@@ -27,6 +27,16 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 
 ![Editor](images/editor.png)
 
+- **Form | JSON** switches how the spec is edited; both edit the same spec, and the choice is
+  kept for the session.
+  - The **form** shows one row per mapping: where the value comes from (**Path** or a fixed
+    **Value**), the target path, the operation and the lookup. An operator that takes an operand
+    asks for it, as a value or a path; the operators listed are the ones the engine knows
+    (`GET /api/operators`). Each row can move up or down, be duplicated or be removed, and **Add
+    mapping** adds one. A value reads as a number, `true`, `false` or `null` when it is one;
+    quote it (`"10"`) to keep it text.
+  - Lookup tables and processors are edited in the JSON view for now; the form keeps them as
+    they are. While the JSON does not parse, the form asks you to fix it there.
 - The JSON editor highlights syntax, folds blocks and marks parse errors inline; **Format** and
   **Copy** sit in the pane header.
 - **Details** holds the name (fixed once saved) and the description, with the mapping and lookup

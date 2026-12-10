@@ -54,6 +54,8 @@ public final class br/com/sf/json2json/transformer/JsonTransformer : br/com/sf/j
 	public static final fun builder ()Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
 	public final fun compile (Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)Lbr/com/sf/json2json/transformer/CompiledSpec;
 	public final fun compile (Ljava/lang/String;)Lbr/com/sf/json2json/transformer/CompiledSpec;
+	public final fun getOperators ()Ljava/util/List;
+	public final fun getProcessors ()Ljava/util/List;
 	public fun trace (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)Lbr/com/sf/json2json/core/transformer/model/TracedTransformation;
 	public fun transform (Ljava/lang/Object;Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)Ljava/util/Map;
 	public fun validate (Lbr/com/sf/json2json/core/transformer/model/MappingSpec;)V
