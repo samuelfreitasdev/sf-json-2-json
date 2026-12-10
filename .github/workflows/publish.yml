@@ -1,14 +1,14 @@
 name: Publish
 
 # Publishes the library (sf-core and sf-json-transformer) to Maven Central when a release tag
-# `vx.y.z` is pushed to main, or by hand. It does nothing while the repository is private: the
+# `vx.y.z` is pushed to main, or by hand (tag trigger disabled for now, see below). It does nothing while the repository is private: the
 # library is published only once the repository is public.
 #
 # Secrets: MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD (a Central Portal user token),
 # SIGNING_KEY (an ASCII-armored GPG private key) and SIGNING_KEY_PASSWORD.
+#
+# Disabled for now: it no longer runs on release tags, only when started by hand.
 on:
-  push:
-    tags: ["v*.*.*"]
   workflow_dispatch:
 
 permissions:

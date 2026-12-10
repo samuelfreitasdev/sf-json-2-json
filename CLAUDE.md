@@ -184,7 +184,8 @@ Say in the PR when one of these is knowingly bent.
   through its domain); the app modules are not published.
 - `./gradlew publishToMavenLocal` works for `-SNAPSHOT` versions; a release version needs a
   signing key, as Maven Central requires.
-- The `Publish` workflow publishes on a `v*.*.*` tag (or by hand) and checks the tag matches
+- The `Publish` workflow runs only when started by hand: its `v*.*.*` tag trigger is disabled
+  for now, so tagging a release on `main` publishes nothing. It checks the tag matches
   `version`. It needs the Central and signing secrets listed in the workflow, and the group must
   be a namespace verified in the Central Portal account those secrets belong to. The repository
   is public; the job is skipped only if it is made private again.
