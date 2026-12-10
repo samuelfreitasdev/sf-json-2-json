@@ -11,9 +11,14 @@ internal fun interface MappingRule {
     fun validate(mapping: Mapping): List<ValidationError>
 
     companion object {
-        /** Runs [rules] on each mapping in turn, so a mapping's errors are reported together. */
+        /**
+         * Runs [rules] on each mapping in turn, so a mapping's errors are reported together, each
+         * with the index of its mapping.
+         */
         fun of(vararg rules: MappingRule) = SpecRule { spec ->
-            spec.mappings.flatMap { mapping -> rules.flatMap { it.validate(mapping) } }
+            spec.mappings.flatMapIndexed { index, mapping ->
+                rules.flatMap { it.validate(mapping) }.map { it.copy(mapping = index) }
+            }
         }
     }
 }
