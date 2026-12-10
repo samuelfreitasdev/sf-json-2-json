@@ -55,6 +55,13 @@ a draft.
 - **Processed** input: when the spec has `preProcessors`, the input header offers **Original**
   and **Processed**. The processed view is read-only and shows the input as the pre-processors
   left it: what the mappings read, so the highlights are marked there.
+- **Performance** (on by default; the header toggle hides it) shows how long the runs take. Each
+  run splits its round trip into the engine's own time, which the server reports in a
+  `Server-Timing` header, and the rest: the network and the reading and writing of JSON. The tiles
+  give the median, p95 and minimum over the runs of the current spec and input, and the response
+  and request sizes; the chart stacks both parts for the last 40 runs, earlier specs or inputs
+  faded, with each run's figures on hover. **Run 20×** runs the same spec and input 20 times in a
+  row for steadier figures. The first runs after the app starts are slower, while the JVM warms up.
 
   ![Debugger with the Unwrap an API envelope example: the processed input, without the envelope, with the names a mapping read highlighted](images/debugger-preprocessing.png)
 
