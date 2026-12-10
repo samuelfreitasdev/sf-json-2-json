@@ -44,7 +44,7 @@ CI builds on 21 and 25, and the Docker image runs on 25. Always use the wrapper.
 ./gradlew build                                   # compile + tests + spotlessCheck
 ./gradlew compileKotlin compileTestKotlin         # fast compile check
 ./gradlew :sf-json-transformer:test               # library tests
-./gradlew :sf-json-transformer:test --tests '*JsonPathExtensionsTest*'
+./gradlew :sf-json-transformer:test --tests '*DeeplySetTest*'
 ./gradlew spotlessApply                           # format (ktfmt kotlinlang style)
 docker compose up -d                              # PostgreSQL on :5432 (db sf-json-2-json)
 ./gradlew :sf-app:bootRun                         # run the API (also starts compose via spring-boot-docker-compose)

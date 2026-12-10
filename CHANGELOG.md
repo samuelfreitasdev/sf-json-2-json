@@ -30,6 +30,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   misses a field. A spec name must not be blank, start or end with a space, or be longer than 100
   characters, and a page `size` must be between 1 and 100; both are `400 Bad Request`
   ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- Transformations that write many values run about 3 times faster, and several documents
+  transformed at once on different threads no longer wait on each other: the values are written
+  straight into the output instead of through JsonPath's shared path cache
+  ([#70](https://github.com/samuelfreitasdev/sf-json-2-json/pull/70))
 
 ### Fixed
 
@@ -43,6 +47,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is written instead of silently dropped, and spaces inside the keys of a wildcard path are kept;
   the Debugger highlights double-quoted targets too
   ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A field written into a list element that an earlier mapping left as a `null` gap
+  (`$.out[1]`, then `$.out[0].name`) is written instead of silently dropped, and a target with
+  consecutive indexes (`$.grid[1][2].v`) creates the inner lists instead of failing
+  ([#70](https://github.com/samuelfreitasdev/sf-json-2-json/pull/70))
 - The app runs transformations on a worker thread instead of the web server's event loop, so a
   large input no longer holds up the other requests while it is transformed
   ([#71](https://github.com/samuelfreitasdev/sf-json-2-json/pull/71))

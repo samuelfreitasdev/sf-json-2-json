@@ -43,6 +43,34 @@ spec.transform("""{ "order": { "id": "ORD-2" } }""")     // {invoice={number=ORD
 (`transform(input, model)`, `trace`, `validate`), which compiles the spec on each call. Both
 classes are thread-safe.
 
+### Many inputs in parallel
+
+A `CompiledSpec` holds no state between calls, so one compiled spec can transform many inputs at
+the same time, on as many threads as you like. The library starts no threads itself: the caller
+chooses them. A transformation is CPU work with no I/O, so a pool sized to the CPU cores fits it
+best. Compile once, then share the spec:
+
+```kotlin
+val spec = JsonTransformer().compile(specJson)
+
+// Kotlin coroutines: Dispatchers.Default has one thread per core.
+val outputs = coroutineScope {
+    inputs.map { input -> async(Dispatchers.Default) { spec.transform(input) } }.awaitAll()
+}
+```
+
+```java
+// Java: a parallel stream runs on the common ForkJoinPool, also sized to the cores.
+List<Map<String, Object>> outputs = inputs.parallelStream().map(spec::transform).toList();
+```
+
+- In both examples, the first input that fails (`TransformationException`) fails the whole batch.
+  To keep a result for each input, catch inside the task: `runCatching { spec.transform(input) }`.
+- Your own `Operator`s and `Processor`s run on the same threads, so they must be thread-safe too:
+  keep them free of shared mutable state.
+- In a server built on an event loop (WebFlux, Ktor), run transformations of large inputs on
+  such a pool, not on the event loop: `withContext(Dispatchers.Default) { spec.transform(input) }`.
+
 ### From Java
 
 ```java
