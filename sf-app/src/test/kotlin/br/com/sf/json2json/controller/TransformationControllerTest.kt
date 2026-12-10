@@ -83,9 +83,10 @@ class TransformationControllerTest : ApiTest() {
     }
 
     @Test
-    fun `explains an invalid specification as a bad request`() {
+    fun `explains an invalid specification as a bad request, naming the mapping at fault`() {
         val spec =
-            """{ "mappings": [ { "source": "$.a", "target": "$.b",
+            """{ "mappings": [ { "source": "$.a", "target": "$.ok" },
+                 { "source": "$.a", "target": "$.b",
                  "operation": { "operator": "FOO", "operand": 1 } } ] }"""
 
         transform("""{ "specification": $spec, "input": { "a": 1 } }""")
@@ -100,6 +101,8 @@ class TransformationControllerTest : ApiTest() {
             .isEqualTo("UNKNOWN_OPERATOR")
             .jsonPath("$.errors[0].description")
             .isEqualTo("Operator 'FOO' is not a recognized operator.")
+            .jsonPath("$.errors[0].mapping")
+            .isEqualTo(1)
     }
 
     @Test
@@ -116,9 +119,10 @@ class TransformationControllerTest : ApiTest() {
     }
 
     @Test
-    fun `explains a mapping that fails on the input as a bad request`() {
+    fun `explains a mapping that fails on the input as a bad request, naming the mapping`() {
         val spec =
-            """{ "mappings": [ { "source": "$.a", "target": "$.b",
+            """{ "mappings": [ { "source": "$.a", "target": "$.ok" },
+                 { "source": "$.a", "target": "$.b",
                  "operation": { "operator": "DIVIDE", "operand": 0 } } ] }"""
 
         transform("""{ "specification": $spec, "input": { "a": 1 } }""")
@@ -129,6 +133,8 @@ class TransformationControllerTest : ApiTest() {
             .isEqualTo("Transformation failed")
             .jsonPath("$.code")
             .isEqualTo("OPERATION_FAILED")
+            .jsonPath("$.mapping")
+            .isEqualTo(1)
     }
 
     @Test

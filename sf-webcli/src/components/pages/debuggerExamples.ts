@@ -31,3 +31,21 @@ export function examplesOf(...names: string[]): DebuggerExample[] {
     return group.examples;
   });
 }
+
+/** Every Debugger example, in menu order. */
+export const ALL_EXAMPLES: DebuggerExample[] = EXAMPLE_GROUPS.flatMap((g) => g.examples);
+
+/** The name an example is saved under: its title in kebab case, "invoice-from-an-order". */
+export function exampleSpecName(example: DebuggerExample) {
+  return example.title
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** The example a saved spec was made from, by its name. */
+export function exampleNamed(name: string) {
+  return ALL_EXAMPLES.find((example) => exampleSpecName(example) === name);
+}
