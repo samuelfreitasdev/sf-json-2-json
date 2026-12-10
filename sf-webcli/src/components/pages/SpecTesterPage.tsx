@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, CircleAlert, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
+import { ChevronDown, CircleAlert, Gauge, Loader2, Play, Sparkles, Workflow } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
-import { MappingTrace, Spec, MappingSpec } from '../../lib/types';
+import { MappingTrace, Spec, MappingSpec, TracedTransformation } from '../../lib/types';
 import { api, ApiError } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { useMediaQuery, useSessionState } from '../../lib/hooks';
@@ -9,6 +9,7 @@ import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
+import { Toggle } from '../ui/toggle';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { useDefaultLayout } from 'react-resizable-panels';
@@ -32,6 +33,13 @@ import {
   HighlightSummary,
   useMappingHighlight,
 } from './MappingHighlight';
+import {
+  BENCHMARK_RUNS,
+  KEPT_RUNS,
+  PerformancePanel,
+  RunSample,
+  runKey,
+} from './PerformancePanel';
 
 interface SpecTesterPageProps {
   specName?: string;
@@ -61,6 +69,10 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [result, setResult] = useState<Result | null>(null);
   const [ranWith, setRanWith] = useState('');
   const [running, setRunning] = useState(false);
+  const [showPerformance, setShowPerformance] = useSessionState('debugger.performance', true);
+  const [samples, setSamples] = useState<RunSample[]>([]);
+  const [runCount, setRunCount] = useState(0);
+  const [benchmark, setBenchmark] = useState<{ done: number; total: number } | null>(null);
   const wide = useMediaQuery('(min-width: 1024px)');
   // Pane sizes are kept per orientation, across visits.
   const layout = useDefaultLayout({ id: wide ? 'debugger.row' : 'debugger.column' });
@@ -109,8 +121,9 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
     setInputJson(pretty(example.input));
   };
 
+  /** Runs the spec on the input and shows the output; false when it failed. */
   const run = useCallback(async () => {
-    if (!spec?.ok || !input?.ok) return;
+    if (!spec?.ok || !input?.ok) return false;
     setRunning(true);
     const started = performance.now();
     const elapsed = () => Math.round(performance.now() - started);
@@ -119,27 +132,47 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       // the pre-processors made of the input.
       const model = spec.value as MappingSpec;
       const traced = mode !== 'off' || (model.preProcessors?.length ?? 0) > 0;
-      const { output, trace, input: read } = traced
+      const { value, timing } = traced
         ? await api.trace(model, input.value)
-        : { output: await api.transform(model, input.value), trace: undefined, input: undefined };
+        : await api.transform(model, input.value);
+      const { output, trace, input: read } = traced
+        ? (value as TracedTransformation)
+        : { output: value, trace: undefined, input: undefined };
       setResult({
         kind: 'output',
         json: pretty(output),
-        ms: elapsed(),
+        ms: Math.round(timing.roundTripMs),
         trace: mode === 'off' ? undefined : trace,
         processed: read == null ? undefined : pretty(read),
       });
+      setSamples((kept) => [...kept, { key: runKey(current), traced, timing }].slice(-KEPT_RUNS));
+      setRunCount((count) => count + 1);
+      return true;
     } catch (error) {
       setResult(
         error instanceof ApiError
           ? { kind: 'error', title: error.title, detail: error.detail, ms: elapsed() }
           : { kind: 'error', title: 'Request failed', detail: String(error), ms: elapsed() },
       );
+      return false;
     } finally {
       setRanWith(current);
       setRunning(false);
     }
   }, [spec, input, current, mode]);
+
+  /** Runs the same spec and input several times in a row, for steadier statistics. */
+  const runRepeatedly = async () => {
+    setBenchmark({ done: 0, total: BENCHMARK_RUNS });
+    try {
+      for (let done = 1; done <= BENCHMARK_RUNS; done++) {
+        if (!(await run())) break;
+        setBenchmark({ done, total: BENCHMARK_RUNS });
+      }
+    } finally {
+      setBenchmark(null);
+    }
+  };
 
   // Auto-run once the typing stops, whenever both sides parse.
   const runRef = useRef(run);
@@ -216,13 +249,24 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           </DropdownMenuContent>
         </DropdownMenu>
         <HighlightModeToggle mode={mode} onChange={setMode} />
+        <Toggle
+          variant="outline"
+          size="sm"
+          pressed={showPerformance}
+          onPressedChange={setShowPerformance}
+          aria-label="Show how long the runs take"
+          className="px-2.5 text-xs"
+        >
+          <Gauge />
+          Performance
+        </Toggle>
         <div className="flex items-center gap-2 px-1">
           <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
           <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">
             Auto-run
           </Label>
         </div>
-        <Button size="sm" onClick={run} disabled={!ready || running}>
+        <Button size="sm" onClick={() => run()} disabled={!ready || running}>
           {running ? <Loader2 className="animate-spin" /> : <Play />}
           Run
           <kbd className="ml-1 rounded bg-primary-foreground/15 px-1.5 font-sans text-[11px]">
@@ -231,12 +275,12 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
         </Button>
       </PageHeader>
 
-      <div className="min-h-0 flex-1 p-3 pt-0">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 pt-0">
         <ResizablePanelGroup
           key={wide ? 'row' : 'column'}
           orientation={wide ? 'horizontal' : 'vertical'}
           {...layout}
-          className="overflow-hidden rounded-xl border bg-card shadow-sm"
+          className="min-h-0 flex-1 overflow-hidden rounded-xl border bg-card shadow-sm"
         >
           <ResizablePanel defaultSize="30%" id="input" minSize="15%">
             <JsonPane
@@ -279,6 +323,16 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
             />
           </ResizablePanel>
         </ResizablePanelGroup>
+        {showPerformance && (
+          <PerformancePanel
+            samples={samples}
+            total={runCount}
+            benchmark={benchmark}
+            canBenchmark={ready && !running}
+            onBenchmark={runRepeatedly}
+            onClear={() => setSamples([])}
+          />
+        )}
       </div>
     </div>
   );

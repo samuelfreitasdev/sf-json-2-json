@@ -44,10 +44,15 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
   saving it, on Run, Cmd/Ctrl+Enter or auto-run), `WikiPage` (spec reference).
   `MappingHighlight` holds the Debugger's highlight mode: while it is on, runs use the trace, and
   the mapping under the mouse (or clicked) highlights what it read and wrote.
+  `PerformancePanel` (with `RunsChart`, a plain SVG chart: no chart library) shows how long the
+  runs take, from the `Timing` that `api.transform`/`api.trace` measure: round trip and body
+  sizes on the client, the engine's time from the `Server-Timing` header.
 - `components/json/highlight.ts` – maps normalized JsonPaths (`$['a'][0]`, the trace's notation)
   to text ranges through the CodeMirror JSON syntax tree, and marks them; `JsonEditor` takes
   `highlights` and reports the path under the mouse with `onPointerPath`.
 - `src/components/` – `Layout` (sidebar, theme switch), `PageHeader`, `json/` (editor and pane).
 - `src/components/ui/` – shadcn/ui primitives; prefer reusing them over writing new ones.
 - `src/lib/` – `types.ts` (mirrors the API and the spec model), `api.ts` (the only API client),
-  `json.ts`, `hooks.ts`, `time.ts` (small helpers).
+  `json.ts`, `hooks.ts`, `time.ts`, `format.ts` (small helpers).
+- Chart colors: `--chart-emphasis` (the series that matters) and `--chart-context` (gray) in
+  `index.css`, a pair checked for contrast and color-blind separation in both themes.

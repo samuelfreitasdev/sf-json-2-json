@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The Debugger shows how long its runs take: the engine's time, the round trip and what is left
+  for the network and JSON, as median, p95 and minimum over the runs of the current spec and
+  input, the response size, a chart of the last 40 runs, and **Run 20×** for steadier figures.
+  `/api/transform` and `/api/transform/trace` tell the engine's time in a `Server-Timing` header
+  ([#74](https://github.com/samuelfreitasdev/sf-json-2-json/pull/74))
+
 ### Changed
 
 - **Breaking:** the spec uses standard names. `pathMappings` is `mappings`, and a mapping's

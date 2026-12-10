@@ -1,6 +1,7 @@
 package br.com.sf.json2json.controller
 
 import br.com.sf.json2json.support.ApiTest
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 
@@ -15,6 +16,24 @@ class TransformationControllerTest : ApiTest() {
             .isOk
             .expectBody()
             .json("""{ "b": 1 }""", true)
+    }
+
+    @Test
+    fun `tells how long the engine took in the Server-Timing header of a draft run`() {
+        val body = """{ "specification": $renameSpec, "input": { "a": 1 } }"""
+
+        listOf("/api/transform", "/api/transform/trace").forEach { uri ->
+            client
+                .post()
+                .uri(uri)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(body)
+                .exchange()
+                .expectStatus()
+                .isOk
+                .expectHeader()
+                .value("Server-Timing") { assertTrue(ENGINE_TIME.matches(it), "$uri: $it") }
+        }
     }
 
     @Test
@@ -178,6 +197,10 @@ class TransformationControllerTest : ApiTest() {
                 }""",
                 true,
             )
+    }
+
+    private companion object {
+        val ENGINE_TIME = Regex("""transform;dur=\d+\.\d{3}""")
     }
 
     private fun transform(body: String) =
