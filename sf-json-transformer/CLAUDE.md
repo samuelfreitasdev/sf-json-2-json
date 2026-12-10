@@ -62,7 +62,11 @@ To add one, follow the `create-operation` skill (`.claude/skills/create-operatio
 - `deeplySet` only takes definite paths and throws `TARGET_NOT_DEFINITE` otherwise. Don't use
   `assert` for such checks: Gradle runs tests with assertions on and production runs without
   them, so the tests would not see what production does.
-- `deeplySet` fills array gaps with `null` in a list of values and with `{}` in a list of objects.
+- `deeplySet` walks the output's maps and lists itself, never through JsonPath reads: going
+  through JsonPath per level was the main cost of a run and contended on JsonPath's shared path
+  cache across threads. It fills array gaps with `null` in a list of values and with empty
+  containers (`{}`, or `[]` before another index) otherwise, and replaces a `null` parent with
+  the container the next segment needs.
 
 ## JsonPath gotchas
 
