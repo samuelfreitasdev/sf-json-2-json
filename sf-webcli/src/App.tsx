@@ -42,7 +42,16 @@ export default function App() {
   };
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+      // next-themes renders a script meant for server rendering, which never runs in this
+      // client-only app: as a data block, React does not warn about it. index.html sets the
+      // theme before the first paint instead.
+      scriptProps={{ type: 'application/json' }}
+    >
       <Layout currentPage={currentPage} onNavigate={handleNavigate}>
         <Suspense fallback={<PageLoading />}>
           {currentPage === 'list' && (
