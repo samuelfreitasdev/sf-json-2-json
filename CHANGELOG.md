@@ -51,6 +51,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`$.out[1]`, then `$.out[0].name`) is written instead of silently dropped, and a target with
   consecutive indexes (`$.grid[1][2].v`) creates the inner lists instead of failing
   ([#70](https://github.com/samuelfreitasdev/sf-json-2-json/pull/70))
+- The app runs transformations on a worker thread instead of the web server's event loop, so a
+  large input no longer holds up the other requests while it is transformed
+  ([#71](https://github.com/samuelfreitasdev/sf-json-2-json/pull/71))
 
 ## [2.0.0] - 2026-12-09
 

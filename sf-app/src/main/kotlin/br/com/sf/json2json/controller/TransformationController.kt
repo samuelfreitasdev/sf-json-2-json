@@ -24,7 +24,7 @@ class TransformationController(private val transformationService: Transformation
 
     /** Runs a specification sent with its input, without saving it: used to try a draft. */
     @PostMapping("/api/transform", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun transform(@RequestBody request: TransformRequest): Map<String, Any?> =
+    suspend fun transform(@RequestBody request: TransformRequest): Map<String, Any?> =
         transformationService.transform(request.specification, request.input)
 
     /**
@@ -32,7 +32,7 @@ class TransformationController(private val transformationService: Transformation
      * input paths it read and the output paths it wrote: used to highlight them in a debugger.
      */
     @PostMapping("/api/transform/trace", produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun trace(@RequestBody request: TransformRequest): TracedTransformation =
+    suspend fun trace(@RequestBody request: TransformRequest): TracedTransformation =
         transformationService.trace(request.specification, request.input)
 
     data class TransformRequest(val specification: MappingSpec, val input: Any)
