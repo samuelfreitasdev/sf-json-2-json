@@ -34,10 +34,11 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
     constructor() : this(Builder())
 
     private val configuration: Configuration = builder.configuration
-    private val operators = OperatorRegistry.builtIn + builder.operators
-    private val processors =
+    private val operatorRegistry = OperatorRegistry.builtIn + builder.operators
+    private val processorRegistry =
         ProcessorRegistry(builtInProcessors(configuration) + builder.processors)
-    private val rules: List<SpecRule> = builtInRules(operators, processors) + builder.rules
+    private val rules: List<SpecRule> =
+        builtInRules(operatorRegistry, processorRegistry) + builder.rules
     private val runner =
         SpecRunner(
             configuration,
@@ -46,9 +47,23 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
                 LookupService(),
                 PathManipulationService(),
                 builder.nullValuePolicy,
-                operators = operators,
+                operators = operatorRegistry,
             ),
         )
+
+    /**
+     * The operators a spec can name in `operation.operator`: the library's, then the ones added
+     * with [Builder.operator]. A spec editor can offer them, with the type each one works on.
+     */
+    val operators: List<Operator>
+        get() = operatorRegistry.all
+
+    /**
+     * The processors a spec can name in `preProcessors` and `postProcessors`: the library's, then
+     * the ones added with [Builder.processor].
+     */
+    val processors: List<Processor>
+        get() = processorRegistry.all
 
     /**
      * Validates [spec] and returns it ready to run.
@@ -58,7 +73,7 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
     fun compile(spec: MappingSpec): CompiledSpec {
         val errors = rules.flatMap { it.validate(spec) }
         if (errors.isNotEmpty()) throw SpecValidationException(errors)
-        return CompiledSpec(spec, runner, configuration, processors)
+        return CompiledSpec(spec, runner, configuration, processorRegistry)
     }
 
     /** Parses [spec], a spec as JSON text, and compiles it like the [MappingSpec] one. */

@@ -16,6 +16,10 @@ internal class ProcessorRegistry(processors: List<Processor>) {
     /** The processor called [name], or `null` when there is none. */
     operator fun get(name: String): Processor? = byName[name]
 
+    /** Every processor, in the order they were given. */
+    val all: List<Processor>
+        get() = byName.values.toList()
+
     /**
      * The steps of [calls] as a chain; every name must be known, as the spec validation checked.
      * [objectOnly] for the post-processors, whose result is the output of the transformation.
