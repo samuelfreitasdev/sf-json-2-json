@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer
 
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 
 /**
  * A check on a whole spec. `compile` runs the library's rules and then the ones added with
@@ -9,12 +9,12 @@ import br.com.sf.json2json.core.transformer.model.TransformationModel
  *
  * ```kotlin
  * val noLookups = SpecRule { spec ->
- *     if (spec.lookupTables.isEmpty()) emptyList()
- *     else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookup tables are not allowed"))
+ *     if (spec.lookups.isEmpty()) emptyList()
+ *     else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookups are not allowed"))
  * }
  * ```
  */
 fun interface SpecRule {
     /** The problems found in [spec]; empty when it passes. */
-    fun validate(spec: TransformationModel): List<ValidationError>
+    fun validate(spec: MappingSpec): List<ValidationError>
 }

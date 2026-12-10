@@ -40,7 +40,7 @@ a draft.
 
 - **Start from a saved spec** with the selector, or from one of the **Examples**: one or two
   ready-made input and spec pairs per topic (getting started, paths, arrays and wildcards, deep
-  nesting, constants, lookup tables, missing values and `null`, text, numbers, boolean, dates,
+  nesting, constants, lookups, missing values and `null`, text, numbers, boolean, dates,
   pre- and post-processing, and errors), on realistic documents, each a working case of what the
   [spec reference](spec-reference.md) and [operations](operations.md) describe. The deep nesting
   ones go four levels of lists down.
@@ -70,7 +70,7 @@ it read and wrote, and changing a quantity in the input updates its total as you
 
 ![Documentation](images/documentation.png)
 
-A reference of the spec format inside the app, in sections that open and close: path mappings,
+A reference of the spec format inside the app, in sections that open and close: mappings,
 arrays, lookups and constants, missing values, operations, and debugging and errors. Each section
 lists its examples (the Debugger's, by topic), and Operations has one example per operator, grouped
 by type. An example opens to show its input, spec and output side by side, and **Open in

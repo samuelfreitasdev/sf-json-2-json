@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.deep.integration
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
@@ -17,9 +17,8 @@ class EntityTransformerFacadeTest : DeepTransformationTest() {
     fun `runs a 5-wildcard mapping end to end through JsonTransformer`() {
         val input: Map<String, Any?> = mapper.readValue(deepBank)
         val model =
-            TransformationModel(
-                pathMappings =
-                    listOf(PathMapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].b[*].a[*].id")),
+            MappingSpec(
+                mappings = listOf(Mapping("$ACCOUNTS.id", "$.r[*].c[*].ci[*].b[*].a[*].id")),
             )
 
         val output = JsonTransformer().transform(input, model)

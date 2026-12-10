@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.operations
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.TransformationException
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
@@ -34,12 +34,12 @@ class ArithmeticOperationTest : DeepTransformationTest() {
         val b = balancePath
         val result =
             transform(
-                PathMapping(b, "$.add[*]", operation = op("ADD", 10)),
-                PathMapping(b, "$.mul[*]", operation = op("MULTIPLY", 2)),
-                PathMapping(b, "$.rhsSub[*]", operation = op("SUBTRACT", 100)),
-                PathMapping(b, "$.lhsSub[*]", operation = op("SUBTRACT_FROM", 100)),
-                PathMapping(b, "$.rhsDiv[*]", operation = op("DIVIDE", 10)),
-                PathMapping(b, "$.lhsDiv[*]", operation = op("DIVIDE_INTO", 3000.0)),
+                Mapping(b, "$.add[*]", operation = op("ADD", 10)),
+                Mapping(b, "$.mul[*]", operation = op("MULTIPLY", 2)),
+                Mapping(b, "$.rhsSub[*]", operation = op("SUBTRACT", 100)),
+                Mapping(b, "$.lhsSub[*]", operation = op("SUBTRACT_FROM", 100)),
+                Mapping(b, "$.rhsDiv[*]", operation = op("DIVIDE", 10)),
+                Mapping(b, "$.lhsDiv[*]", operation = op("DIVIDE_INTO", 3000.0)),
             )
 
         assertAll(
@@ -61,7 +61,7 @@ class ArithmeticOperationTest : DeepTransformationTest() {
 
         val result =
             transform(
-                PathMapping(
+                Mapping(
                     balancePath,
                     "$.withFee[*]",
                     operation = op("ADD", operandPath = feePath),
@@ -75,7 +75,7 @@ class ArithmeticOperationTest : DeepTransformationTest() {
     fun `multiplies every balance by the fee rate of its own region`() {
         val result =
             transform(
-                PathMapping(
+                Mapping(
                     balancePath,
                     "$.r[*].c[*].ci[*].b[*].a[*].v",
                     operation = op("MULTIPLY", operandPath = "$.bank.regions[*].feeRate"),
@@ -94,14 +94,14 @@ class ArithmeticOperationTest : DeepTransformationTest() {
     @Test
     fun `rejects an arithmetic operation on a text value`() {
         assertThrows<TransformationException> {
-            transform(PathMapping("$ACCOUNTS.id", "$.x[*]", operation = op("ADD", 1)))
+            transform(Mapping("$ACCOUNTS.id", "$.x[*]", operation = op("ADD", 1)))
         }
     }
 
     @Test
     fun `raises TransformationException on division by zero`() {
         assertThrows<TransformationException> {
-            transform(PathMapping(balancePath, "$.x[*]", operation = op("DIVIDE", 0)))
+            transform(Mapping(balancePath, "$.x[*]", operation = op("DIVIDE", 0)))
         }
     }
 }

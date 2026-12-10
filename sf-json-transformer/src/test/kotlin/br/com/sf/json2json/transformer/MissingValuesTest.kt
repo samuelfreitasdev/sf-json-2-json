@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -13,11 +13,11 @@ class MissingValuesTest {
 
     private val transformer = JsonTransformer()
 
-    private fun transform(input: Map<String, Any?>, vararg mappings: PathMapping) =
-        transformer.transform(input, TransformationModel(pathMappings = mappings.toList()))
+    private fun transform(input: Map<String, Any?>, vararg mappings: Mapping) =
+        transformer.transform(input, MappingSpec(mappings = mappings.toList()))
 
     private fun times(source: String, target: String, operand: String) =
-        PathMapping(
+        Mapping(
             source,
             target,
             operation = Operation(operator = "MULTIPLY", operandPath = operand),
@@ -52,8 +52,8 @@ class MissingValuesTest {
         val output =
             transform(
                 mapOf("tags" to emptyList<Any>(), "o" to emptyMap<String, Any>()),
-                PathMapping("$.tags", "$.t"),
-                PathMapping("$.o", "$.p"),
+                Mapping("$.tags", "$.t"),
+                Mapping("$.o", "$.p"),
             )
 
         assertEquals(mapOf("t" to emptyList<Any>(), "p" to emptyMap<String, Any>()), output)
@@ -65,8 +65,8 @@ class MissingValuesTest {
         val output =
             transform(
                 input,
-                PathMapping("$..missing", "$.a"),
-                PathMapping("$.items[?(@.n > 5)].n", "$.b[*]"),
+                Mapping("$..missing", "$.a"),
+                Mapping("$.items[?(@.n > 5)].n", "$.b[*]"),
             )
 
         assertEquals(emptyMap<String, Any?>(), output)

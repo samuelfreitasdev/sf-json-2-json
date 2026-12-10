@@ -1,5 +1,5 @@
 {
-  "pathMappings": [
+  "mappings": [
     {
       "source": "$[*].agency.key",
       "target": "$.agency[*].key"

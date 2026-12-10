@@ -62,7 +62,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    A["spec: TransformationModel<br/>(or JSON text, parsed into one)"] --> V{"compile: every rule<br/>paths · operators · lookup tables · added rules"}
+    A["spec: MappingSpec<br/>(or JSON text, parsed into one)"] --> V{"compile: every rule<br/>paths · operators · lookups · added rules"}
     V -- "errors" --> X1["SpecValidationException<br/>(every error at once)"]
     V -- "valid" --> S["CompiledSpec<br/>each mapping's kind decided once,<br/>list fills moved last"]
     I["input: Map, List or JSON text<br/>(copied or parsed)"] --> P["preProcessors, in order"]
@@ -104,14 +104,14 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["path mapping"] --> B{"source?"}
+    A["mapping"] --> B{"source?"}
     B -- "none, constant only" --> C["value = constant"]
     B -- "path" --> D["SourceValueExtractor.read(source)"]
     D -- "nothing matched" --> SKIP["skip: target not written"]
     D -- "explicit null" --> N{"NullValuePolicy"}
     N -- "WRITE" --> NW["write null"]
     N -- "OMIT" --> SKIP
-    D -- "value" --> LK["LookupService<br/>translate through lookupTable"]
+    D -- "value" --> LK["LookupService<br/>translate through lookup"]
     LK --> OP{"operator?"}
     OP -- "no" --> T
     OP -- "yes" --> OPD["read the operand:<br/>operand or operandPath"]
@@ -209,8 +209,8 @@ Numbers go through `Arithmetic`, which keeps results exact and widens them when 
 
 ```mermaid
 flowchart LR
-    SPEC["TransformationModel"] --> R1["MappingRule.of(<br/>PathMappingValidator,<br/>OperationValidator)<br/>each mapping in turn"]
-    SPEC --> R2["LookupTableValidator"]
+    SPEC["MappingSpec"] --> R1["MappingRule.of(<br/>MappingValidator,<br/>OperationValidator)<br/>each mapping in turn"]
+    SPEC --> R2["LookupValidator"]
     SPEC --> R3["rules added with<br/>builder().rule(...)"]
     R1 & R2 & R3 --> ERRS["List of ValidationError<br/>(ErrorCode + description)"]
     ERRS -- "not empty" --> X["SpecValidationException"]

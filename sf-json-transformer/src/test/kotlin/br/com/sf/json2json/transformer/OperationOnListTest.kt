@@ -1,9 +1,8 @@
 package br.com.sf.json2json.transformer
 
-import br.com.sf.json2json.core.transformer.model.LookupTable
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -25,16 +24,19 @@ class OperationOnListTest {
         )
 
     private fun plusOne(source: String, target: String) =
-        PathMapping(
+        Mapping(
             source,
             target,
             operation = Operation(operator = "ADD", operand = 1),
         )
 
-    private fun transform(vararg mappings: PathMapping, tables: List<LookupTable> = emptyList()) =
+    private fun transform(
+        vararg mappings: Mapping,
+        tables: Map<String, Map<String, Any?>?> = emptyMap(),
+    ) =
         transformer.transform(
             input,
-            TransformationModel(pathMappings = mappings.toList(), lookupTables = tables),
+            MappingSpec(mappings = mappings.toList(), lookups = tables),
         )
 
     @Test
@@ -54,7 +56,7 @@ class OperationOnListTest {
     @Test
     fun `applies an operation to every element of a list read at a definite path`() {
         val mapping =
-            PathMapping(
+            Mapping(
                 "$.tags",
                 "$.r",
                 operation = Operation(operator = "CONCAT", operand = "!"),
@@ -65,15 +67,15 @@ class OperationOnListTest {
 
     @Test
     fun `translates and then operates on each element of a deep scan`() {
-        val table = LookupTable("codes", mapOf("a" to 10))
+        val table = mapOf("codes" to mapOf("a" to 10))
         val mapping =
-            PathMapping(
+            Mapping(
                 "$..code",
                 "$.r[*]",
-                lookupTable = "codes",
+                lookup = "codes",
                 operation = Operation(operator = "ADD", operand = 1),
             )
 
-        assertEquals(mapOf("r" to listOf(11)), transform(mapping, tables = listOf(table)))
+        assertEquals(mapOf("r" to listOf(11)), transform(mapping, tables = table))
     }
 }

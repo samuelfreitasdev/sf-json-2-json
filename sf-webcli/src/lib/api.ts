@@ -1,4 +1,4 @@
-import { Page, Spec, SpecSummary, TracedTransformation, TransformationModel } from './types';
+import { Page, Spec, SpecSummary, TracedTransformation, MappingSpec } from './types';
 
 const BASE = '/api';
 
@@ -50,11 +50,11 @@ export const api = {
   remove: (name: string) => request<void>(spec(name), { method: 'DELETE' }),
 
   /** Runs a spec that does not need to be saved: used to debug a draft. */
-  transform: (specification: TransformationModel, input: unknown) =>
+  transform: (specification: MappingSpec, input: unknown) =>
     request<unknown>('/transform', { method: 'POST', body: json({ specification, input }) }),
 
   /** Like `transform`, plus the input paths each mapping read and the output paths it wrote. */
-  trace: (specification: TransformationModel, input: unknown) =>
+  trace: (specification: MappingSpec, input: unknown) =>
     request<TracedTransformation>('/transform/trace', {
       method: 'POST',
       body: json({ specification, input }),

@@ -20,6 +20,9 @@ spring:
     user: '@flyway.user@'
     password: '@flyway.password@'
   jackson:
+    read:
+      # A spec that defines a lookup twice is rejected instead of keeping the last one.
+      strict-duplicate-detection: true
     serialization:
       indent_output: true
   jmx:

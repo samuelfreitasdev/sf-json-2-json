@@ -1,11 +1,10 @@
 package br.com.sf.json2json.transformer
 
-import br.com.sf.json2json.core.transformer.model.LookupTable
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.MappingTrace
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.core.transformer.model.TracedWrite
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -31,12 +30,14 @@ class TransformationTraceTest {
                 ),
         )
 
-    private fun trace(vararg mappings: PathMapping, lookups: List<LookupTable> = emptyList()) =
-        transformer.trace(order, TransformationModel(lookups, mappings.toList()))
+    private fun trace(
+        vararg mappings: Mapping,
+        lookups: Map<String, Map<String, Any?>?> = emptyMap(),
+    ) = transformer.trace(order, MappingSpec(lookups, mappings.toList()))
 
     @Test
     fun `pairs a definite source with its target, both normalized`() {
-        val traced = trace(PathMapping("$.order.id", "$.invoice.number"))
+        val traced = trace(Mapping("$.order.id", "$.invoice.number"))
 
         assertEquals(
             listOf(
@@ -51,7 +52,7 @@ class TransformationTraceTest {
 
     @Test
     fun `pairs every element of a wildcard mapping at its own index, skipping the gaps`() {
-        val traced = trace(PathMapping("$.order.items[*].sku", "$.lines[*].code"))
+        val traced = trace(Mapping("$.order.items[*].sku", "$.lines[*].code"))
 
         assertEquals(
             listOf(
@@ -64,7 +65,7 @@ class TransformationTraceTest {
 
     @Test
     fun `pairs each value of a deep scan with the list element it was written to`() {
-        val traced = trace(PathMapping("$..sku", "$.skus[*]"))
+        val traced = trace(Mapping("$..sku", "$.skus[*]"))
 
         assertEquals(
             listOf(
@@ -77,7 +78,7 @@ class TransformationTraceTest {
 
     @Test
     fun `traces a constant as a write with no source`() {
-        val traced = trace(PathMapping(null, "$.currency", constant = "BRL"))
+        val traced = trace(Mapping(null, "$.currency", constant = "BRL"))
 
         assertEquals(
             listOf(TracedWrite(emptyList(), "$['currency']")),
@@ -89,8 +90,8 @@ class TransformationTraceTest {
     fun `traces a constant filling a list once per element, at the constant's own index`() {
         val traced =
             trace(
-                PathMapping(null, "$.lines[*].currency", constant = "BRL"),
-                PathMapping("$.order.items[*].price", "$.lines[*].price"),
+                Mapping(null, "$.lines[*].currency", constant = "BRL"),
+                Mapping("$.order.items[*].price", "$.lines[*].price"),
             )
 
         assertEquals(listOf(0, 1), traced.trace.map { it.index })
@@ -103,7 +104,7 @@ class TransformationTraceTest {
     @Test
     fun `traces the other operand of an operation`() {
         val timesQty = Operation(operator = "MULTIPLY", operandPath = "$.order.items[*].qty")
-        val traced = trace(PathMapping("$.order.items[*].price", "$.totals[*]", null, timesQty))
+        val traced = trace(Mapping("$.order.items[*].price", "$.totals[*]", null, timesQty))
 
         assertEquals(
             TracedWrite(
@@ -117,7 +118,7 @@ class TransformationTraceTest {
 
     @Test
     fun `traces every value a function reads`() {
-        val traced = trace(PathMapping("$.sum($.order.items[*].price)", "$.total"))
+        val traced = trace(Mapping("$.sum($.order.items[*].price)", "$.total"))
 
         assertEquals(
             listOf(
@@ -136,12 +137,12 @@ class TransformationTraceTest {
 
     @Test
     fun `traces a lookup and an explicit null like any other value`() {
-        val statuses = LookupTable(tableName = "statuses", tableData = mapOf("P" to "PAID"))
+        val statuses = mapOf("statuses" to mapOf("P" to "PAID"))
         val traced =
             trace(
-                PathMapping("$.order.status", "$.status", "statuses"),
-                PathMapping("$.order.email", "$.email"),
-                lookups = listOf(statuses),
+                Mapping("$.order.status", "$.status", "statuses"),
+                Mapping("$.order.email", "$.email"),
+                lookups = statuses,
             )
 
         assertEquals(
@@ -156,8 +157,7 @@ class TransformationTraceTest {
 
     @Test
     fun `keeps a mapping that matched nothing, with no writes, at its index`() {
-        val traced =
-            trace(PathMapping("$.order.missing", "$.gone"), PathMapping("$.order.id", "$.id"))
+        val traced = trace(Mapping("$.order.missing", "$.gone"), Mapping("$.order.id", "$.id"))
 
         assertEquals(listOf(0, 1), traced.trace.map { it.index })
         assertEquals(emptyList<TracedWrite>(), traced.trace[0].writes)

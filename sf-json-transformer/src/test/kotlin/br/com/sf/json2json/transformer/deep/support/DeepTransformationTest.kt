@@ -1,9 +1,8 @@
 package br.com.sf.json2json.transformer.deep.support
 
-import br.com.sf.json2json.core.transformer.model.LookupTable
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
 import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.SpecValidationException
@@ -28,13 +27,12 @@ abstract class DeepTransformationTest {
     protected val source: DocumentContext = DeepBankFixture.source
 
     protected fun transform(
-        vararg mappings: PathMapping,
-        lookupTables: List<LookupTable> = emptyList(),
+        vararg mappings: Mapping,
+        lookups: Map<String, Map<String, Any?>?> = emptyMap(),
         input: String = deepBank,
         transformer: JsonTransformer = this.transformer,
     ): DocumentContext {
-        val specJson =
-            mapper.writeValueAsString(TransformationModel(lookupTables, mappings.toList()))
+        val specJson = mapper.writeValueAsString(MappingSpec(lookups, mappings.toList()))
         return JsonPath.parse(transformer.compile(specJson).transform(input), configuration)
     }
 

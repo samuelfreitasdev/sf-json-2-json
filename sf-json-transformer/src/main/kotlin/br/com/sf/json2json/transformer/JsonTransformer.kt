@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
 import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.TracedTransformation
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
 import br.com.sf.json2json.transformer.internal.path.PathManipulationService
 import br.com.sf.json2json.transformer.internal.processor.ProcessorRegistry
@@ -13,6 +13,7 @@ import br.com.sf.json2json.transformer.internal.run.SpecRunner
 import br.com.sf.json2json.transformer.internal.run.TransformationExecutor
 import br.com.sf.json2json.transformer.internal.validation.builtInRules
 import com.jayway.jsonpath.Configuration
+import tools.jackson.core.StreamReadFeature
 
 /**
  * The library's entry point: validates a spec into a [CompiledSpec], and transforms JSON with it.
@@ -53,37 +54,31 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
      *
      * @throws SpecValidationException when the spec is invalid; its `errors` lists every problem.
      */
-    fun compile(spec: TransformationModel): CompiledSpec {
+    fun compile(spec: MappingSpec): CompiledSpec {
         val errors = rules.flatMap { it.validate(spec) }
         if (errors.isNotEmpty()) throw SpecValidationException(errors)
         return CompiledSpec(spec, runner, configuration, processors)
     }
 
-    /** Parses [spec], a spec as JSON text, and compiles it like the [TransformationModel] one. */
+    /** Parses [spec], a spec as JSON text, and compiles it like the [MappingSpec] one. */
     fun compile(spec: String): CompiledSpec = compile(parse(spec))
 
     /** Compiles [spec] and transforms [input] (a `Map`, a `List` or JSON text) with it. */
-    override fun transform(input: Any, spec: TransformationModel): Map<String, Any?> =
+    override fun transform(input: Any, spec: MappingSpec): Map<String, Any?> =
         compile(spec).transform(input)
 
     /** Compiles [spec] and traces the transformation of [input] with it. */
-    override fun trace(input: Any, spec: TransformationModel): TracedTransformation =
+    override fun trace(input: Any, spec: MappingSpec): TracedTransformation =
         compile(spec).trace(input)
 
     /** Throws `SpecValidationException` when [spec] is invalid. */
-    override fun validate(spec: TransformationModel) {
+    override fun validate(spec: MappingSpec) {
         compile(spec)
     }
 
-    private fun parse(spec: String): TransformationModel =
+    private fun parse(spec: String): MappingSpec =
         try {
-            configuration
-                .mappingProvider()
-                .map(
-                    configuration.jsonProvider().parse(spec),
-                    TransformationModel::class.java,
-                    configuration,
-                )
+            specReader.readValue<MappingSpec>(spec)
         } catch (ex: Exception) {
             val error = ValidationError.of(ErrorCode.SPEC_NOT_READABLE, ex.message)
             throw SpecValidationException(listOf(error), ex)
@@ -99,7 +94,7 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
         internal val processors = mutableListOf<Processor>()
 
         /**
-         * The JsonPath configuration used to read inputs and specs; start from
+         * The JsonPath configuration used to read inputs; start from
          * [DefaultJsonPathConfiguration.configurationDefault].
          */
         fun configuration(configuration: Configuration) = apply {
@@ -135,3 +130,12 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
         @JvmStatic fun builder(): Builder = Builder()
     }
 }
+
+/**
+ * Reads spec text. A name given twice in the same object is an error, not "the last one wins", so a
+ * lookup defined twice is never dropped without a word.
+ */
+private val specReader =
+    DefaultJsonPathConfiguration.objectMapperDefault()
+        .readerFor(MappingSpec::class.java)
+        .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)

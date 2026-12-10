@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -82,7 +82,7 @@ class TransformationsTest {
     }
 
     @Test
-    fun `applies operations and lookup tables`() {
+    fun `applies operations and lookups`() {
         val source =
             """
             {
@@ -105,7 +105,7 @@ class TransformationsTest {
     @Test
     fun `spec without target is rejected`() {
         assertThrows<SpecValidationException> {
-            transformer.compile("""{ "pathMappings": [ { "source": "$.a" } ] }""")
+            transformer.compile("""{ "mappings": [ { "source": "$.a" } ] }""")
         }
     }
 
@@ -113,7 +113,7 @@ class TransformationsTest {
     fun `spec with unknown operator is rejected`() {
         val spec =
             """
-            { "pathMappings": [ {
+            { "mappings": [ {
                 "source": "$.a", "target": "$.b",
                 "operation": { "operator": "FOO", "operand": 1 }
             } ] }
@@ -123,7 +123,7 @@ class TransformationsTest {
 
     @Test
     fun `entity transformer facade transforms maps using a model`() {
-        val model = TransformationModel(pathMappings = listOf(PathMapping("$.a.b", "$.x.y")))
+        val model = MappingSpec(mappings = listOf(Mapping("$.a.b", "$.x.y")))
 
         val output = transformer.transform(mapOf("a" to mapOf("b" to 1)), model)
 

@@ -19,7 +19,7 @@ dump in `api/`).
   the input handling (text parsed, `Map`/`List` copied so the output never aliases the input).
   Rules about the spec belong in the validation, not in the per-element code that runs it.
 - `internal/run/` – running a compiled spec: `SpecRunner` (all mappings into one output
-  document), `CompiledMapping`, `TransformationExecutor` (applies one `PathMapping`),
+  document), `CompiledMapping`, `TransformationExecutor` (applies one `Mapping`),
   `SourceValueExtractor`, `LookupService`, `SourcePathTracer`.
 - `internal/path/` – path handling: `PathManipulationService` (wildcard expansion),
   `JsonPathUtils.deeplySet` (writes a value at a definite path, creating missing

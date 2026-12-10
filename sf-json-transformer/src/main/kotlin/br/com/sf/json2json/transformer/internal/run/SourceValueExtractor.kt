@@ -1,7 +1,7 @@
 package br.com.sf.json2json.transformer.internal.run
 
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
 import br.com.sf.json2json.transformer.ErrorCode
 import br.com.sf.json2json.transformer.TransformationException
 import br.com.sf.json2json.transformer.internal.validation.ScalarTypeValidator
@@ -15,12 +15,12 @@ import com.jayway.jsonpath.PathNotFoundException
 internal class SourceValueExtractor {
 
     fun extractSourceValue(
-        pathMapping: PathMapping,
+        mapping: Mapping,
         jsonContext: DocumentContext,
         configuration: Configuration,
     ): SourceValueResult {
         // The spec validation already checked that a mapping without a source has a constant.
-        val srcPath = pathMapping.source ?: return SourceValueResult(pathMapping.constant, true)
+        val srcPath = mapping.source ?: return SourceValueResult(mapping.constant, true)
         return extractFromJsonPath(srcPath, jsonContext, configuration)
     }
 

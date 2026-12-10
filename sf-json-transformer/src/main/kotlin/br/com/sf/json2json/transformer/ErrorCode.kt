@@ -36,12 +36,10 @@ enum class ErrorCode {
     AMBIGUOUS_OPERAND,
     /** A constant or an operand that is an object or a list. */
     CONSTANT_NOT_SCALAR,
-    MISSING_TABLE_NAME,
-    INVALID_TABLE_NAME,
-    TABLE_NAME_TOO_LONG,
-    DUPLICATE_TABLE_NAME,
-    /** A mapping names a lookup table the spec does not define. */
-    UNKNOWN_LOOKUP_TABLE,
+    INVALID_LOOKUP_NAME,
+    LOOKUP_NAME_TOO_LONG,
+    /** A mapping names a lookup the spec does not define. */
+    UNKNOWN_LOOKUP,
     /** A pre- or post-processor name no processor has. */
     UNKNOWN_PROCESSOR,
     /** A processor's check refused the args of a step. */

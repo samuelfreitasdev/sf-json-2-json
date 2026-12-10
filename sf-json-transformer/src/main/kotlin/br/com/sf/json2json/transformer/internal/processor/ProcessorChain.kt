@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.internal.processor
 
-import br.com.sf.json2json.core.transformer.model.ProcessorCall
+import br.com.sf.json2json.core.transformer.model.ProcessorStep
 import br.com.sf.json2json.transformer.Processor
 
 /** The processors a spec can name, found by their name. */
@@ -20,7 +20,7 @@ internal class ProcessorRegistry(processors: List<Processor>) {
      * The steps of [calls] as a chain; every name must be known, as the spec validation checked.
      * [objectOnly] for the post-processors, whose result is the output of the transformation.
      */
-    fun chain(calls: List<ProcessorCall>, objectOnly: Boolean) =
+    fun chain(calls: List<ProcessorStep>, objectOnly: Boolean) =
         ProcessorChain(calls.map { getValue(it.processor) to it.args }, objectOnly)
 
     private fun getValue(name: String) = checkNotNull(byName[name]) { "Unknown processor $name" }

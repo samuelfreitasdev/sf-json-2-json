@@ -30,9 +30,9 @@
     }
   },
   "spec": {
-    "lookupTables": [{ "tableName": "regions", "tableData": { "S": "South", "N": "North" } }],
-    "pathMappings": [
-      { "source": "$.bank.regions[*].code", "target": "$.report[*].region", "lookupTable": "regions" },
+    "lookups": { "regions": { "S": "South", "N": "North" } },
+    "mappings": [
+      { "source": "$.bank.regions[*].code", "target": "$.report[*].region", "lookup": "regions" },
       { "source": "$.bank.regions[*].branches[*].name", "target": "$.report[*].branches[*].name" },
       {
         "source": "$.bank.regions[*].branches[*].accounts[*].id",

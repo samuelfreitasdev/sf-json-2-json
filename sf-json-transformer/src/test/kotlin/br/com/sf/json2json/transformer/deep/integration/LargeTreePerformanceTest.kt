@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.integration
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import java.time.Duration
@@ -20,7 +20,7 @@ class LargeTreePerformanceTest : DeepTransformationTest() {
 
         val result =
             assertTimeoutPreemptively(Duration.ofSeconds(10)) {
-                transform(PathMapping("$ACCOUNTS.id", "$.a[*].id"), input = generated)
+                transform(Mapping("$ACCOUNTS.id", "$.a[*].id"), input = generated)
             }
 
         assertEquals(5 * 5 * 5 * 5 * 16, result.read<List<Any?>>("$.a").size)

@@ -14,7 +14,7 @@ at `/v3/api-docs` and the Swagger UI at `/swagger-ui.html` while the app runs.
 ```bash
 curl -s localhost:8080/api/transform -H 'Content-Type: application/json' -d '{
   "input": { "order": { "id": "ORD-1" } },
-  "specification": { "pathMappings": [{ "source": "$.order.id", "target": "$.invoice.number" }] }
+  "specification": { "mappings": [{ "source": "$.order.id", "target": "$.invoice.number" }] }
 }'
 # { "invoice" : { "number" : "ORD-1" } }
 ```
@@ -36,8 +36,8 @@ A spec to save:
   "name": "order-invoice",
   "description": "Builds an invoice from an order",
   "specification": {
-    "lookupTables": [],
-    "pathMappings": [{ "source": "$.order.id", "target": "$.invoice.number" }]
+    "lookups": [],
+    "mappings": [{ "source": "$.order.id", "target": "$.invoice.number" }]
   }
 }
 ```
@@ -52,6 +52,7 @@ Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problems:
 |--------|----------------------------------------------------------------------|
 | `400`  | `Invalid specification`: the spec failed [validation](spec-reference.md#validation) |
 | `400`  | `Transformation failed`: the spec cannot be applied to this input    |
+| `400`  | The body is not valid JSON, or gives the same name twice in one object |
 | `404`  | No spec with that name                                               |
 | `409`  | A spec with that name already exists                                 |
 

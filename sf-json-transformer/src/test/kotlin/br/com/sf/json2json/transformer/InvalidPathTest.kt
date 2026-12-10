@@ -1,8 +1,8 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.Operation
-import br.com.sf.json2json.core.transformer.model.PathMapping
-import br.com.sf.json2json.core.transformer.model.TransformationModel
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -14,12 +14,12 @@ class InvalidPathTest {
 
     private val transformer = JsonTransformer()
 
-    private fun rejects(vararg mappings: PathMapping): String {
+    private fun rejects(vararg mappings: Mapping): String {
         val error =
             assertThrows<SpecValidationException> {
                 transformer.transform(
                     mapOf("a" to 1),
-                    TransformationModel(pathMappings = mappings.toList()),
+                    MappingSpec(mappings = mappings.toList()),
                 )
             }
         return error.message.orEmpty()
@@ -27,21 +27,21 @@ class InvalidPathTest {
 
     @Test
     fun `rejects a source with an unclosed filter`() {
-        val message = rejects(PathMapping("$.a[?(@.x", "$.b"))
+        val message = rejects(Mapping("$.a[?(@.x", "$.b"))
 
         assertTrue("$.a[?(@.x" in message, message)
     }
 
     @Test
     fun `rejects an empty target`() {
-        val message = rejects(PathMapping("$.a", ""))
+        val message = rejects(Mapping("$.a", ""))
 
         assertTrue("INVALID_PATH" in message, message)
     }
 
     @Test
     fun `rejects an empty target of a constant`() {
-        val constant = PathMapping(null, "", constant = 1)
+        val constant = Mapping(null, "", constant = 1)
 
         assertTrue("INVALID_PATH" in rejects(constant))
     }
@@ -49,7 +49,7 @@ class InvalidPathTest {
     @Test
     fun `rejects an empty operand path`() {
         val mapping =
-            PathMapping(
+            Mapping(
                 "$.a",
                 "$.b",
                 operation = Operation(operator = "ADD", operandPath = ""),
@@ -62,9 +62,9 @@ class InvalidPathTest {
     fun `reports every invalid path of the spec, not only the first`() {
         val message =
             rejects(
-                PathMapping("$.a[?(@.x", "$.b"),
-                PathMapping("$.a", "$.c[?(@.y"),
-                PathMapping("$.a", "$.d[*]"),
+                Mapping("$.a[?(@.x", "$.b"),
+                Mapping("$.a", "$.c[?(@.y"),
+                Mapping("$.a", "$.d[*]"),
             )
 
         assertTrue("$.a[?(@.x" in message, message)

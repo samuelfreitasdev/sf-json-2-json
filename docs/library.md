@@ -30,8 +30,8 @@ array) or JSON text. The input is never changed.
 val transformer = JsonTransformer()
 val spec =
     transformer.compile(
-        TransformationModel(
-            pathMappings = listOf(PathMapping(source = "$.order.id", target = "$.invoice.number"))
+        MappingSpec(
+            mappings = listOf(Mapping(source = "$.order.id", target = "$.invoice.number"))
         )
     ) // throws SpecValidationException when invalid; compile(specJson) reads a spec as text
 
@@ -54,11 +54,11 @@ JsonTransformer custom =
                 .nullValuePolicy(NullValuePolicy.OMIT)
                 .operator(Operator.unary("UPPER", ValueType.TEXT, v -> ((String) v).toUpperCase()))
                 .build();
-TransformationModel model =
-        new TransformationModel(List.of(), List.of(new PathMapping("$.order.id", "$.invoice.number")));
+MappingSpec model =
+        new MappingSpec(Map.of(), List.of(new Mapping("$.order.id", "$.invoice.number")));
 ```
 
-The model classes have constructors without their optional fields (`new PathMapping(source,
+The model classes have constructors without their optional fields (`new Mapping(source,
 target)`, `new Operation("NOT")`), and Kotlin properties read as getters
 (`error.getErrors()`, `error.getCode()`).
 
@@ -83,7 +83,7 @@ cannot read the spec model's data classes.
 
 ## Tracing
 
-`trace` returns the output plus, for each mapping by its index in `pathMappings`, the input paths
+`trace` returns the output plus, for each mapping by its index in `mappings`, the input paths
 it read and the output paths it wrote:
 
 ```kotlin
@@ -111,8 +111,8 @@ val transformer =
         .operator(Operator.binary("MAX", ValueType.NUMBER) { a, b -> maxOf((a as Number).toDouble(), (b as Number).toDouble()) })
         .processor(Processor.of("UNWRAP_ITEMS") { document, _ -> (document as Map<*, *>)["items"] })
         .rule { spec ->
-            if (spec.lookupTables.isEmpty()) emptyList()
-            else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookup tables are not allowed"))
+            if (spec.lookups.isEmpty()) emptyList()
+            else listOf(ValidationError(ErrorCode.RULE_FAILED, "Lookups are not allowed"))
         }
         .build()
 ```
@@ -133,7 +133,7 @@ val transformer =
   Reject a document with `require(...)`, which fails with `PROCESSOR_FAILED` and your message.
   Keep them free of network calls: fetch what an enricher needs before transforming, and give it
   to the processor. A name already taken makes `build()` throw `IllegalArgumentException`.
-- **Rules** (`SpecRule`) check the whole `TransformationModel` on each `compile` and return its
+- **Rules** (`SpecRule`) check the whole `MappingSpec` on each `compile` and return its
   problems, usually with the `RULE_FAILED` code and your own description. They run after the
   built-in rules, and all errors are reported together.
 

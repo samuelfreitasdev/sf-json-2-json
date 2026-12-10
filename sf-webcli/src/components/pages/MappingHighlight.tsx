@@ -8,7 +8,7 @@ import { Badge } from '../ui/badge';
 /** Off, on the mapping under the mouse, or on the mapping clicked last (Esc clears it). */
 export type HighlightMode = 'off' | 'hover' | 'click';
 
-const MAPPING = /^\$\['pathMappings'\]\[(\d+)\]/;
+const MAPPING = /^\$\['mappings'\]\[(\d+)\]/;
 
 export interface MappingHighlight {
   /** The mapping highlighted, or null. */
@@ -23,7 +23,7 @@ export interface MappingHighlight {
 const NONE: PathHighlight[] = [];
 
 /**
- * Which path mapping of the spec is highlighted, and the values it read from the input and wrote
+ * Which mapping of the spec is highlighted, and the values it read from the input and wrote
  * to the output according to the trace of the last run (null while there is no current trace).
  */
 export function useMappingHighlight(
@@ -53,7 +53,7 @@ export function useMappingHighlight(
     const sources = new Set(writes.flatMap((w) => w.sources));
     const operands = new Set(writes.flatMap((w) => w.operands).filter((p) => !sources.has(p)));
     return {
-      spec: [{ path: `$['pathMappings'][${index}]`, kind: 'mapping' as const }],
+      spec: [{ path: `$['mappings'][${index}]`, kind: 'mapping' as const }],
       input: [
         ...[...sources].map((path) => ({ path, kind: 'source' as const })),
         ...[...operands].map((path) => ({ path, kind: 'operand' as const })),

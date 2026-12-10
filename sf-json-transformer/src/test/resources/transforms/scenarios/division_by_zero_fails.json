@@ -2,7 +2,7 @@
   "description": "fails the whole spec when one of its operations divides by zero",
   "input": { "a": 10, "b": 0, "name": "x" },
   "spec": {
-    "pathMappings": [
+    "mappings": [
       { "source": "$.name", "target": "$.name" },
       {
         "source": "$.a",

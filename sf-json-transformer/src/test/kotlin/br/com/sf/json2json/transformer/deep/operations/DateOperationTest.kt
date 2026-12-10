@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.operations
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.list
@@ -16,7 +16,7 @@ class DateOperationTest : DeepTransformationTest() {
     fun `converts every openedAt date to epoch milliseconds`() {
         val result =
             transform(
-                PathMapping(
+                Mapping(
                     "$ACCOUNTS.openedAt",
                     "$.epochs[*]",
                     operation = op("TO_EPOCH_MILLIS"),
@@ -32,7 +32,7 @@ class DateOperationTest : DeepTransformationTest() {
     fun `converts every openedAt epoch back to the same ISO-8601 instant`() {
         val epochs =
             transform(
-                PathMapping(
+                Mapping(
                     "$ACCOUNTS.openedAt",
                     "$.epochs[*]",
                     operation = op("TO_EPOCH_MILLIS"),
@@ -40,7 +40,7 @@ class DateOperationTest : DeepTransformationTest() {
             )
         val result =
             transform(
-                PathMapping("$.epochs[*]", "$.dates[*]", operation = op("TO_ISO_8601")),
+                Mapping("$.epochs[*]", "$.dates[*]", operation = op("TO_ISO_8601")),
                 input = epochs.jsonString(),
             )
 

@@ -7,8 +7,8 @@ Guidance for Claude Code when working in this repository. Module details live ne
 ## What this project is
 
 **sf-json2json** is a Kotlin library that transforms one JSON document into another using
-declarative **JSONPath** specifications (`source` path → `target` path, plus constants, lookup
-tables and arithmetic/string/boolean/date operations). Around the library there is a Spring Boot
+declarative **JSONPath** specifications (`source` path → `target` path, plus constants, lookups
+and arithmetic/string/boolean/date operations). Around the library there is a Spring Boot
 (WebFlux + R2DBC) service that stores and versions specifications in PostgreSQL, and a React web
 client (`sf-webcli`) to edit and test specs.
 
@@ -19,7 +19,7 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 | Module                | Role                                                                                                  |
 |-----------------------|-------------------------------------------------------------------------------------------------------|
 | `buildSrc`            | Convention plugins: `app.base` (Kotlin JVM, Spotless/ktfmt, JUnit Platform) and `app.publish` (Maven Central). Modules declare coroutines, logging and reflection themselves, so the library's POM only lists what it uses.                |
-| `sf-core`             | Published with the library: the transformation model (`TransformationModel`, `PathMapping`, `Operation`, `LookupTable`, trace types) and the `EntityTransformerApi` port. |
+| `sf-core`             | Published with the library: the transformation model (`MappingSpec`, `Mapping`, `Operation`, `ProcessorStep`, trace types) and the `EntityTransformerApi` port. |
 | `sf-domain`           | The app's domain, not published: `Specification`, `SpecificationSummary`, the `SpecificationPort` port and its exceptions. |
 | `sf-json-transformer` | The JSONPath transformation engine (implements `EntityTransformerApi`). Uses Jackson 3 through JsonPath's `Jackson3JsonProvider`/`Jackson3MappingProvider`. |
 | `sf-repository`       | R2DBC adapter for `SpecificationPort` + Flyway migrations (`src/main/resources/db/migration`).        |

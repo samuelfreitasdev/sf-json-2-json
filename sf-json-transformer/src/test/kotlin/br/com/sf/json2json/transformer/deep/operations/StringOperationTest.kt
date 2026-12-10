@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.operations
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.deep.support.DeepBankFixture.ACCOUNTS
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
 import br.com.sf.json2json.transformer.deep.support.concretePaths
@@ -20,12 +20,12 @@ class StringOperationTest : DeepTransformationTest() {
         val ids = source.list("$ACCOUNTS.id")
         val result =
             transform(
-                PathMapping(
+                Mapping(
                     "$ACCOUNTS.id",
                     "$.rhs[*]",
                     operation = op("CONCAT", "-x"),
                 ),
-                PathMapping(
+                Mapping(
                     "$ACCOUNTS.id",
                     "$.lhs[*]",
                     operation = op("PREPEND", "BR:"),
@@ -42,7 +42,7 @@ class StringOperationTest : DeepTransformationTest() {
     fun `joins each account id with the currency of the same account`() {
         val result =
             transform(
-                PathMapping(
+                Mapping(
                     "$ACCOUNTS.id",
                     "$.r[*].c[*].ci[*].b[*].a[*].label",
                     operation = op("CONCAT", operandPath = "$ACCOUNTS.currency"),

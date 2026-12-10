@@ -11,7 +11,7 @@ relies on:
 - regions[0].countries[1].cities[0].branches[0].accounts: empty
 - regions[1].countries[0].cities[0].branches: empty
 - ~5% of the other accounts have no balance
-- currencies include JPY and CHF, which the test lookup table does not know
+- currencies include JPY and CHF, which the test lookup does not know
 
 Usage: python3 scripts/generate_deep_bank.py
 """

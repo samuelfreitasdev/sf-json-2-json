@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.deep.paths
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.JsonTransformer
 import br.com.sf.json2json.transformer.NullValuePolicy
 import br.com.sf.json2json.transformer.deep.support.DeepTransformationTest
@@ -18,14 +18,14 @@ class ObjectPathTest : DeepTransformationTest() {
 
     @Test
     fun `copies a value 5 levels deep into a new 5-level target object`() {
-        val result = transform(PathMapping(deepValue, "$.out.a.b.c.d.e"))
+        val result = transform(Mapping(deepValue, "$.out.a.b.c.d.e"))
 
         assertEquals("deep", result.find("$.out.a.b.c.d.e"))
     }
 
     @Test
     fun `creates and pads intermediate arrays when the target has fixed indexes`() {
-        val result = transform(PathMapping(deepValue, "$.out[0].a[1].b[0].c[2].d"))
+        val result = transform(Mapping(deepValue, "$.out[0].a[1].b[0].c[2].d"))
 
         assertEquals("deep", result.find("$.out[0].a[1].b[0].c[2].d"))
         assertEquals(2, result.read<List<Any?>>("$.out[0].a").size)
@@ -36,8 +36,8 @@ class ObjectPathTest : DeepTransformationTest() {
     fun `keeps sibling fields written by different rules under the same deep object`() {
         val result =
             transform(
-                PathMapping(deepValue, "$.out.a.b.c.d.x"),
-                PathMapping("$.bank.name", "$.out.a.b.c.d.y"),
+                Mapping(deepValue, "$.out.a.b.c.d.x"),
+                Mapping("$.bank.name", "$.out.a.b.c.d.y"),
             )
 
         assertEquals(mapOf("x" to "deep", "y" to "SF Bank"), result.find("$.out.a.b.c.d"))
@@ -46,7 +46,7 @@ class ObjectPathTest : DeepTransformationTest() {
     @Test
     fun `skips the mapping without error when the 5th-level source is missing`() {
         val output =
-            transform(PathMapping("$.bank.meta.l1.l2.l3.l4.l5.missing", "$.out.a.b.c.d.e"))
+            transform(Mapping("$.bank.meta.l1.l2.l3.l4.l5.missing", "$.out.a.b.c.d.e"))
                 .json<Map<String, Any?>>()
 
         assertFalse(output.containsKey("out"))
@@ -54,8 +54,7 @@ class ObjectPathTest : DeepTransformationTest() {
 
     @Test
     fun `writes null when the 5th-level source holds an explicit null`() {
-        val result =
-            transform(PathMapping("$.bank.meta.l1.l2.l3.l4.l5.nullValue", "$.out.a.b.c.d.e"))
+        val result = transform(Mapping("$.bank.meta.l1.l2.l3.l4.l5.nullValue", "$.out.a.b.c.d.e"))
 
         val d = result.find("$.out.a.b.c.d") as Map<*, *>?
         assertTrue(d != null && d.containsKey("e"), "expected key 'e' with null value: $d")
@@ -68,7 +67,7 @@ class ObjectPathTest : DeepTransformationTest() {
 
         val output =
             transform(
-                    PathMapping("$.bank.meta.l1.l2.l3.l4.l5.nullValue", "$.out.a.b.c.d.e"),
+                    Mapping("$.bank.meta.l1.l2.l3.l4.l5.nullValue", "$.out.a.b.c.d.e"),
                     transformer = omitting,
                 )
                 .json<Map<String, Any?>>()
@@ -80,7 +79,7 @@ class ObjectPathTest : DeepTransformationTest() {
     fun `writes a constant without source 5 levels deep`() {
         val result =
             transform(
-                PathMapping(
+                Mapping(
                     target = "$.out.a.b.c.d",
                     constant = "const",
                 ),

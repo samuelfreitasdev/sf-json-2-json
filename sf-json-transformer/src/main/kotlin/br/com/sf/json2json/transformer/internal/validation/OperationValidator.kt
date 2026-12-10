@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.internal.validation
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.ErrorCode
 import br.com.sf.json2json.transformer.ValidationError
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
@@ -12,7 +12,7 @@ import com.jayway.jsonpath.JsonPath
  */
 internal class OperationValidator(private val operators: OperatorRegistry) : MappingRule {
 
-    override fun validate(mapping: PathMapping): List<ValidationError> {
+    override fun validate(mapping: Mapping): List<ValidationError> {
         val operation = mapping.operation ?: return emptyList()
         val name = operation.operator
         val path = operation.operandPath

@@ -85,7 +85,7 @@ output on any machine.
 Each operator works on one type, and the source and the operand must both have it: `ADD` on a
 text value, or `PREPEND` on a number, fails with
 `Invalid operator 'ADD', expected 'numeric' but found 'string'.`. A number that should be
-concatenated needs a lookup table or a source that is already text.
+concatenated needs a lookup or a source that is already text.
 
 A source read as a list (a deep scan, a filter or a path whose value is a list) is operated on
 element by element, as a lookup translates it: `$..price` with `ADD` adds to every price found.

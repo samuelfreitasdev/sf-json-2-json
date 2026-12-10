@@ -1,6 +1,6 @@
 package br.com.sf.json2json.transformer.depth.support
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.arbitrary
 import io.kotest.property.arbitrary.boolean
@@ -84,10 +84,10 @@ object NestedLists {
             ".$leaf"
 
     /** Copies every id of a [depth]-level tree from `$.data` to the same place under `$.out`. */
-    fun copyIds(depth: Int): List<PathMapping> =
+    fun copyIds(depth: Int): List<Mapping> =
         (1..depth).map { level ->
             val all = List(level) { All }
-            PathMapping(path("$.data", all, "id"), path("$.out", all, "id"))
+            Mapping(path("$.data", all, "id"), path("$.out", all, "id"))
         }
 
     /**

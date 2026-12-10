@@ -6,6 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the spec uses standard names. `pathMappings` is `mappings`, and a mapping's
+  `lookupTable` is `lookup`, as in MapStruct's `@Mapping`. `lookupTables`, a list of
+  `{"tableName", "tableData"}`, is `lookups`: an object with each table under its name
+  (`"lookups": { "statuses": { "P": "PAID" } }`). Stored specs are rewritten by a database
+  migration ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- **Breaking:** in the library, `TransformationModel` is `MappingSpec`, `PathMapping` is
+  `Mapping`, `ProcessorCall` is `ProcessorStep`, and `LookupTable` is gone: `MappingSpec.lookups`
+  is a map from name to table. The error codes `UNKNOWN_LOOKUP_TABLE`, `INVALID_TABLE_NAME` and
+  `TABLE_NAME_TOO_LONG` are `UNKNOWN_LOOKUP`, `INVALID_LOOKUP_NAME` and `LOOKUP_NAME_TOO_LONG`;
+  `MISSING_TABLE_NAME` and `DUPLICATE_TABLE_NAME` are gone ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+- A spec read from text that gives the same name twice in one object (a lookup defined twice, for
+  one) is rejected as unreadable instead of keeping the last one; the app answers any request whose
+  JSON does so with `400 Bad Request`
+  ([#67](https://github.com/samuelfreitasdev/sf-json-2-json/pull/67))
+
 ## [2.0.0] - 2026-12-09
 
 ### Added

@@ -17,14 +17,14 @@
     }
   },
   "spec": {
-    "lookupTables": [
-      { "tableName": "statuses", "tableData": { "P": "PAID", "C": "CANCELLED" } },
-      { "tableName": "categories", "tableData": { "BK": "Books", "EL": "Electronics" } }
-    ],
-    "pathMappings": [
+    "lookups": {
+      "statuses": { "P": "PAID", "C": "CANCELLED" },
+      "categories": { "BK": "Books", "EL": "Electronics" }
+    },
+    "mappings": [
       { "source": "$.order.id", "target": "$.invoice.number" },
       { "target": "$.invoice.currency", "constant": "BRL" },
-      { "source": "$.order.status", "target": "$.invoice.status", "lookupTable": "statuses" },
+      { "source": "$.order.status", "target": "$.invoice.status", "lookup": "statuses" },
       {
         "source": "$.order.createdAt",
         "target": "$.invoice.issuedAt",
@@ -96,7 +96,7 @@
       {
         "source": "$.order.items[*].category",
         "target": "$.invoice.lines[*].category",
-        "lookupTable": "categories"
+        "lookup": "categories"
       },
       { "source": "$.order.items[*].note", "target": "$.invoice.lines[*].note" }
     ]

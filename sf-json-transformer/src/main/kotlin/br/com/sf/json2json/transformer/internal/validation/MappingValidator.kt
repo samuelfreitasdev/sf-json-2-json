@@ -1,15 +1,15 @@
 package br.com.sf.json2json.transformer.internal.validation
 
-import br.com.sf.json2json.core.transformer.model.PathMapping
+import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.ErrorCode
 import br.com.sf.json2json.transformer.ValidationError
 import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil
 import com.jayway.jsonpath.JsonPath
 
 /** Checks a mapping's source and target paths: valid JsonPath, writable target, wildcard counts. */
-internal class PathMappingValidator : MappingRule {
+internal class MappingValidator : MappingRule {
 
-    override fun validate(mapping: PathMapping): List<ValidationError> {
+    override fun validate(mapping: Mapping): List<ValidationError> {
         // A mapping without a source (a constant) still writes to its target.
         val source = mapping.source?.takeUnless { it.isEmpty() }
         val syntaxErrors = listOfNotNull(source, mapping.target).flatMap(::invalidPath)
@@ -68,7 +68,7 @@ internal class PathMappingValidator : MappingRule {
     }
 
     /** Without a source, the mapping writes its constant, which must be a scalar. */
-    private fun missingValue(input: PathMapping): List<ValidationError> =
+    private fun missingValue(input: Mapping): List<ValidationError> =
         when {
             input.constant == null ->
                 listOf(ValidationError.of(ErrorCode.MISSING_SOURCE, input.target))
