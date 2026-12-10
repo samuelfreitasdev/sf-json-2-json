@@ -10,6 +10,8 @@ interface RunsChartProps {
   slots: number;
   /** The spec and input of the latest run: runs of others are drawn faded. */
   currentKey: string;
+  /** The pinned baseline's median engine time, drawn as a dashed line. */
+  baselineMs?: number;
 }
 
 const HEIGHT = 132;
@@ -20,7 +22,7 @@ const GAP = 2; // surface gap between the stacked segments
  * One stacked column per run: the engine's time (the emphasis color) under the time spent on the
  * network and on reading and writing JSON (gray), together the round trip seen by the browser.
  */
-export function RunsChart({ samples, firstRun, slots, currentKey }: RunsChartProps) {
+export function RunsChart({ samples, firstRun, slots, currentKey, baselineMs }: RunsChartProps) {
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -30,7 +32,9 @@ export function RunsChart({ samples, firstRun, slots, currentKey }: RunsChartPro
   const baseline = MARGIN.top + plotHeight;
   const band = plotWidth / slots;
   const barWidth = Math.max(2, Math.min(24, band - GAP));
-  const ticks = niceTicks(Math.max(...samples.map((s) => s.timing.roundTripMs), 1));
+  const ticks = niceTicks(
+    Math.max(...samples.map((s) => s.timing.roundTripMs), baselineMs ?? 0, 1),
+  );
   const top = ticks[ticks.length - 1];
   const y = (ms: number) => baseline - (ms / top) * plotHeight;
   const slotX = (index: number) => MARGIN.left + index * band + (band - barWidth) / 2;
@@ -92,6 +96,17 @@ export function RunsChart({ samples, firstRun, slots, currentKey }: RunsChartPro
               </g>
             );
           })}
+          {baselineMs !== undefined && (
+            <line
+              x1={MARGIN.left}
+              x2={width - MARGIN.right}
+              y1={y(baselineMs)}
+              y2={y(baselineMs)}
+              className="stroke-foreground/70"
+              strokeWidth={1.5}
+              strokeDasharray="4 3"
+            />
+          )}
           {samples.length > 0 && (
             <>
               <RunLabel x={slotX(0) + barWidth / 2} run={firstRun} />

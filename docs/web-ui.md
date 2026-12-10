@@ -61,7 +61,9 @@ a draft.
   give the median, p95 and minimum over the runs of the current spec and input, and the response
   and request sizes; the chart stacks both parts for the last 40 runs, earlier specs or inputs
   faded, with each run's figures on hover. **Run 20×** runs the same spec and input 20 times in a
-  row for steadier figures. The first runs after the app starts are slower, while the JVM warms up.
+  row for steadier figures. **Pin as baseline** keeps the current medians: after changing the spec
+  or the input, each tile shows how its median compares (`−43%`, in green when it is more than
+  5% faster, red when slower), and the chart draws the baseline's engine time as a dashed line. The first runs after the app starts are slower, while the JVM warms up.
 
   ![Debugger with the Unwrap an API envelope example: the processed input, without the envelope, with the names a mapping read highlighted](images/debugger-preprocessing.png)
 

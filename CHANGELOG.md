@@ -13,6 +13,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   input, the response size, a chart of the last 40 runs, and **Run 20×** for steadier figures.
   `/api/transform` and `/api/transform/trace` tell the engine's time in a `Server-Timing` header
   ([#74](https://github.com/samuelfreitasdev/sf-json-2-json/pull/74))
+- The Debugger's performance panel pins a baseline and compares later runs with it, so a change to
+  the spec shows how much faster or slower it made the run
+  ([#79](https://github.com/samuelfreitasdev/sf-json-2-json/pull/79))
 
 ### Changed
 
