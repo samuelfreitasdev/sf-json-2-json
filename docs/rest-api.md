@@ -48,6 +48,9 @@ A spec to save:
 }
 ```
 
+A saved spec also has its `version`, `isActive` and `createdAt`, the time it was saved as a UTC
+instant (`"2026-12-10T18:18:28.270021Z"`).
+
 The specification is validated before it is saved. The name names the spec in the URLs: it must
 not be blank, start or end with a space, or be longer than 100 characters.
 
@@ -70,9 +73,13 @@ Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problems:
   "status": 400,
   "detail": "Invalid operator 'ADD', expected 'numeric' but found 'string'.",
   "code": "WRONG_VALUE_TYPE",
+  "mapping": 2,
   "instance": "/api/transform"
 }
 ```
+
+`mapping` is the index, in `mappings`, of the mapping that failed; it is left out when no mapping
+did, as when a processor rejects the input.
 
 An invalid spec also lists every problem, with a stable code:
 
@@ -82,7 +89,10 @@ An invalid spec also lists every problem, with a stable code:
   "status": 400,
   "detail": "UNKNOWN_OPERATOR: Operator 'FOO' is not a recognized operator.",
   "errors": [
-    { "code": "UNKNOWN_OPERATOR", "description": "Operator 'FOO' is not a recognized operator." }
+    { "code": "UNKNOWN_OPERATOR", "description": "Operator 'FOO' is not a recognized operator.", "mapping": 0 }
   ]
 }
 ```
+
+Each problem in a mapping has its index in `mapping`; a problem outside the mappings, such as a
+badly named lookup table, has none.

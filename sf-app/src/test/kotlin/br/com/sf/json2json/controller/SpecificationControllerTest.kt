@@ -1,6 +1,9 @@
 package br.com.sf.json2json.controller
 
 import br.com.sf.json2json.support.ApiTest
+import java.time.Duration
+import java.time.Instant
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
@@ -29,6 +32,23 @@ class SpecificationControllerTest : ApiTest() {
             .isEqualTo("first")
             .jsonPath("$.specifications[0].specification.mappings[0].target")
             .isEqualTo("$.b")
+    }
+
+    @Test
+    fun `sends the save time as a UTC instant, whatever the server's time zone`() {
+        create("demo", "first").expectStatus().isCreated
+
+        client
+            .get()
+            .uri("$API/demo")
+            .exchange()
+            .expectBody()
+            .jsonPath("$.specifications[0].createdAt")
+            .value(String::class.java) { createdAt ->
+                assertTrue(createdAt.endsWith("Z"), "createdAt has no zone: $createdAt")
+                val age = Duration.between(Instant.parse(createdAt), Instant.now())
+                assertTrue(age.abs() < Duration.ofMinutes(1), "createdAt is $age away from now")
+            }
     }
 
     @Test

@@ -15,7 +15,12 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 
 - **Search** filters by name.
 - **New spec** opens an empty spec in the Editor.
-- **Debug** opens the spec in the Debugger; **Edit** opens it in the Editor.
+- **Add examples** saves the Debugger's [examples](#debugger) as specs named after them
+  (`invoice-from-an-order`), with their descriptions. Names already taken are left alone, and the
+  example of an invalid spec is skipped, as the API refuses it. An empty list offers it too.
+- **Debug** opens the spec in the Debugger, with an input to run it on: the input last written
+  for that spec in this browser, or else the input of the example it was saved from.
+  **Edit** opens it in the Editor.
 - The **⋯** menu duplicates or deletes a spec (deleting removes every version and asks first).
 
 ## Editor
@@ -45,8 +50,15 @@ a draft.
   [spec reference](spec-reference.md) and [operations](operations.md) describe. The deep nesting
   ones go four levels of lists down.
 - **Run** (`⌘↵` / `Ctrl+Enter`), or turn on **Auto-run** to run as you type. The output header
-  shows the status and the time; a failure shows the error title and detail instead of the
-  output.
+  shows the status and the time; a failure shows the error instead of the output: each problem
+  of an invalid spec with its code and the mapping it is in (`Mapping #2`, counted from 0, as in
+  the trace), or the mapping that failed on the input. Those mappings are marked in red in the
+  spec until it changes.
+- **Expected** splits the output pane to compare the output with the one you expect: paste it,
+  or take the current output with **Use output**. The badge says whether they match or how many
+  values differ; differing values are marked with a dashed red border on both sides (changed,
+  missing from the output, or not expected). Key order does not count. An example fills in its
+  expected output.
 - **Highlight** shows what a mapping touched: in **Hover** mode, point at a mapping in the spec;
   in **Click** mode, click it to pin it. The values it read are marked in the input (operands with
   a dashed border), the values it wrote are marked in the output, and the badge in the spec header

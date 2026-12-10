@@ -49,12 +49,19 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
   `PerformancePanel` (with `RunsChart`, a plain SVG chart: no chart library) shows how long the
   runs take, from the `Timing` that `api.transform`/`api.trace` measure: round trip and body
   sizes on the client, the engine's time from the `Server-Timing` header.
+  `ExpectedPane` compares the output with an expected one through `lib/jsonDiff.ts`, which reports
+  differences as normalized JsonPaths so the editors mark them like the trace's.
 - `components/json/highlight.ts` – maps normalized JsonPaths (`$['a'][0]`, the trace's notation)
   to text ranges through the CodeMirror JSON syntax tree, and marks them; `JsonEditor` takes
   `highlights` and reports the path under the mouse with `onPointerPath`.
 - `src/components/` – `Layout` (sidebar, theme switch), `PageHeader`, `json/` (editor and pane).
+- `App.tsx` loads the Editor, Debugger and Documentation pages with `React.lazy`, so the first load
+  (the Specs list) carries neither CodeMirror nor the examples. Keep the Specs list free of static
+  imports of them; import them dynamically where it needs them.
 - `src/components/ui/` – shadcn/ui primitives; prefer reusing them over writing new ones.
 - `src/lib/` – `types.ts` (mirrors the API and the spec model), `api.ts` (the only API client),
-  `json.ts`, `hooks.ts`, `time.ts`, `format.ts` (small helpers).
+  `json.ts`, `hooks.ts`, `time.ts`, `format.ts` (small helpers), `specInputs.ts` (the input the
+  Debugger fills in for a saved spec: the last one written for it, kept in `localStorage`, or
+  the input of the example of the same name; examples are saved under `exampleSpecName`).
 - Chart colors: `--chart-emphasis` (the series that matters) and `--chart-context` (gray) in
   `index.css`, a pair checked for contrast and color-blind separation in both themes.
