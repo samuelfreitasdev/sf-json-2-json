@@ -169,8 +169,8 @@ val transformer =
 
 | Exception                               | When                                                                 |
 |-----------------------------------------|----------------------------------------------------------------------|
-| `SpecValidationException` | The spec is invalid (see [Validation](spec-reference.md#validation)). Thrown before anything runs; `errors` lists every problem as an `ErrorCode` and a description, and the message has one line per error. |
-| `TransformationException`               | The spec is valid but cannot be applied to this input, and `code` says why: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read, a target that would replace what an earlier mapping wrote (a key below a value, an index into an object). |
+| `SpecValidationException` | The spec is invalid (see [Validation](spec-reference.md#validation)). Thrown before anything runs; `errors` lists every problem as an `ErrorCode`, a description and, for a problem in a mapping, its index in `mappings` (`mapping`); the message has one line per error. |
+| `TransformationException`               | The spec is valid but cannot be applied to this input, and `code` says why: an operation on a value of the wrong type, a division by zero, a path JsonPath cannot read, a target that would replace what an earlier mapping wrote (a key below a value, an index into an object). `mapping` is the index of the mapping that failed, null when a processor did. |
 
 Both extend `Json2JsonException` and are unchecked; their codes are the `ErrorCode` enum. Messages
 come from `jsonpath_transformer_resource_bundle.properties`.

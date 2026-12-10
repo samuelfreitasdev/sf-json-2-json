@@ -11,9 +11,10 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { MappingTrace, Spec, MappingSpec, TracedTransformation } from '../../lib/types';
-import { api, ApiError } from '../../lib/api';
+import { api, ApiError, SpecProblem } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
 import { useMediaQuery, useSessionState } from '../../lib/hooks';
+import { inputFor, rememberInput } from '../../lib/specInputs';
 import { jsonDiff } from '../../lib/jsonDiff';
 import { ExpectedPane, marks } from './ExpectedPane';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
@@ -60,7 +61,15 @@ interface SpecTesterPageProps {
 
 type Result =
   | { kind: 'output'; json: string; ms: number; trace?: MappingTrace[]; processed?: string }
-  | { kind: 'error'; title: string; detail: string; ms: number };
+  | {
+      kind: 'error';
+      title: string;
+      detail: string;
+      ms: number;
+      /** The problems of an invalid spec, and the mappings at fault. */
+      problems: SpecProblem[];
+      mappings: number[];
+    };
 
 const DRAFT = '__draft__';
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
@@ -97,6 +106,11 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const stale = !!result && ranWith !== current;
   const trace = result?.kind === 'output' && !stale ? (result.trace ?? null) : null;
   const highlight = useMappingHighlight(mode, trace);
+  // The mappings a failed run blames are marked in the spec until it changes.
+  const blamed = result?.kind === 'error' && !stale ? result.mappings : [];
+  const specHighlights = blamed.length
+    ? blamed.map((index) => ({ path: `$['mappings'][${index}]`, kind: 'error' as const }))
+    : highlight.spec;
   // The input the pre-processors returned: what the mappings read and the highlights point into.
   const processed = result?.kind === 'output' && !stale ? result.processed : undefined;
   const showProcessed = inputView === 'processed' && processed !== undefined;
@@ -134,8 +148,16 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       .then((summary) => {
         const active = summary.specifications.find((s) => s.isActive);
         setSpecJson(pretty(active?.specification ?? { mappings: [] }));
+        // A saved spec comes with something to run it on, when there is one.
+        const saved = inputFor(name);
+        if (saved !== undefined) setInputJson(saved);
       })
       .catch((error) => toast.error(error.message));
+  };
+
+  const editInput = (text: string) => {
+    setInputJson(text);
+    if (selected) rememberInput(selected, text);
   };
 
   const loadExample = (example: DebuggerExample) => {
@@ -175,8 +197,22 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
     } catch (error) {
       setResult(
         error instanceof ApiError
-          ? { kind: 'error', title: error.title, detail: error.detail, ms: elapsed() }
-          : { kind: 'error', title: 'Request failed', detail: String(error), ms: elapsed() },
+          ? {
+              kind: 'error',
+              title: error.title,
+              detail: error.detail,
+              ms: elapsed(),
+              problems: error.errors,
+              mappings: error.mappings,
+            }
+          : {
+              kind: 'error',
+              title: 'Request failed',
+              detail: String(error),
+              ms: elapsed(),
+              problems: [],
+              mappings: [],
+            },
       );
       return false;
     } finally {
@@ -324,7 +360,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
               // The view toggle takes the hint's place when there is a processed input.
               hint={processed === undefined ? 'object or array' : undefined}
               value={showProcessed ? processed : inputJson}
-              onChange={showProcessed ? undefined : setInputJson}
+              onChange={showProcessed ? undefined : editInput}
               placeholder='{ "a": 1 }'
               actions={
                 processed !== undefined && <InputViewToggle view={inputView} onChange={setInputView} />
@@ -343,7 +379,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
               onChange={setSpecJson}
               placeholder='{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }'
               actions={<HighlightSummary highlight={highlight} traced={!!trace} />}
-              highlights={highlight.spec}
+              highlights={specHighlights}
               onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
             />
           </ResizablePanel>
@@ -480,7 +516,7 @@ function OutputPane({ result, running, stale, ready, highlights }: OutputPanePro
       {!result ? (
         <EmptyOutput ready={ready} />
       ) : result.kind === 'error' ? (
-        <ErrorOutput title={result.title} detail={result.detail} />
+        <ErrorOutput result={result} />
       ) : undefined}
     </JsonPane>
   );
@@ -504,7 +540,8 @@ function EmptyOutput({ ready }: { ready: boolean }) {
   );
 }
 
-function ErrorOutput({ title, detail }: { title: string; detail: string }) {
+function ErrorOutput({ result }: { result: Extract<Result, { kind: 'error' }> }) {
+  const { title, detail, problems, mappings } = result;
   return (
     <div className="h-full overflow-auto p-4">
       <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4">
@@ -512,12 +549,43 @@ function ErrorOutput({ title, detail }: { title: string; detail: string }) {
           <CircleAlert className="size-4" />
           {title}
         </div>
-        {detail && (
-          <pre className="mt-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground/90">
-            {detail}
-          </pre>
+        {problems.length > 0 ? (
+          <ul className="mt-3 space-y-2 text-xs">
+            {problems.map((problem, i) => (
+              <li key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <MappingChip index={problem.mapping} />
+                <code className="font-mono text-[11px] text-muted-foreground">{problem.code}</code>
+                <span className="basis-full leading-relaxed text-foreground/90">
+                  {problem.description}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          detail && (
+            <div className="mt-3 space-y-2">
+              {mappings.length > 0 && <MappingChip index={mappings[0]} />}
+              <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground/90">
+                {detail}
+              </pre>
+            </div>
+          )
+        )}
+        {mappings.length > 0 && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            Marked in red in the spec.
+          </p>
         )}
       </div>
     </div>
+  );
+}
+
+/** "Mapping #2", or "Spec" for a problem that is not in one mapping. */
+function MappingChip({ index }: { index?: number }) {
+  return (
+    <Badge variant="outline" className="border-destructive/40 font-normal text-destructive">
+      {index === undefined ? 'Spec' : `Mapping #${index}`}
+    </Badge>
   );
 }

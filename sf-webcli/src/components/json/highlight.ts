@@ -10,7 +10,7 @@ import { ensureSyntaxTree, foldedRanges, unfoldEffect } from '@codemirror/langua
 import type { SyntaxNode } from '@lezer/common';
 
 /** How a highlighted value took part in a mapping. */
-export type HighlightKind = 'mapping' | 'source' | 'operand' | 'target' | 'diff';
+export type HighlightKind = 'mapping' | 'source' | 'operand' | 'target' | 'error' | 'diff';
 
 /** A value to highlight, named by its normalized JsonPath (`$['a'][0]['b']`), as the trace gives it. */
 export interface PathHighlight {
@@ -93,6 +93,7 @@ const marks: Record<HighlightKind, Decoration> = {
   source: Decoration.mark({ class: 'cm-hl cm-hl-source' }),
   operand: Decoration.mark({ class: 'cm-hl cm-hl-operand' }),
   target: Decoration.mark({ class: 'cm-hl cm-hl-target' }),
+  error: Decoration.mark({ class: 'cm-hl cm-hl-error' }),
   diff: Decoration.mark({ class: 'cm-hl cm-hl-diff' }),
 };
 
@@ -133,6 +134,10 @@ export const highlightExtension = [
     '.cm-hl-target': {
       backgroundColor: 'color-mix(in oklch, var(--highlight-target) 30%, transparent)',
       outline: '1px solid color-mix(in oklch, var(--highlight-target) 60%, transparent)',
+    },
+    '.cm-hl-error': {
+      backgroundColor: 'color-mix(in oklch, var(--destructive) 12%, transparent)',
+      outline: '1px solid color-mix(in oklch, var(--destructive) 45%, transparent)',
     },
     '.cm-hl-diff': {
       backgroundColor: 'color-mix(in oklch, var(--destructive) 12%, transparent)',
