@@ -84,7 +84,7 @@ export function SpecBuilder({ spec, onChange }: SpecBuilderProps) {
           <Plus />
           Add mapping
         </Button>
-        {(lookups.length > 0 || spec.preProcessors?.length || spec.postProcessors?.length) && (
+        {(lookups.length > 0 || !!spec.preProcessors?.length || !!spec.postProcessors?.length) && (
           <span className="text-xs text-muted-foreground">
             Lookup tables and processors are edited in the JSON view for now.
           </span>
