@@ -7,7 +7,7 @@ the errors) is in package `br.com.sf.json2json.transformer`; everything under
 
 ## Installation
 
-The artifacts are ready for Maven Central; 3.2.0 is released on GitHub but not published there
+The artifacts are ready for Maven Central; 3.2.1 is released on GitHub but not published there
 yet. Until it is, install them in your local Maven repository from the sources (JDK 21+); the
 default branch, `develop`, builds the next snapshot:
 
@@ -17,7 +17,7 @@ default branch, `develop`, builds the next snapshot:
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.2.0") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.2.1") }
 ```
 
 ## Usage

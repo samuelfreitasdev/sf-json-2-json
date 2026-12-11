@@ -27,6 +27,11 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 
 ![Editor showing the invoice spec in the form: one row per mapping, with its path or value, target, operation and lookup](images/editor.png)
 
+In motion: the invoice spec opened from the list. A new mapping gets a source, a target and a
+`PREPEND` operation with its operand, and the JSON view shows it with only the fields it uses.
+
+![Editor in motion: searching the specs, opening the invoice spec, adding a mapping with an operation in the form, then the same spec in the JSON view](images/spec-editor.gif)
+
 - **Form | JSON** switches how the spec is edited; both edit the same spec, and the choice is
   kept for the session.
   - The **form** shows one row per mapping: where the value comes from (**Path** or a fixed
@@ -98,11 +103,21 @@ Mappings and Performance) have a close button instead, and their toggle opens th
 
   ![Debugger with the Unwrap an API envelope example: the processed input, without the envelope, with the names a mapping read highlighted](images/debugger-preprocessing.png)
 
-In motion: the **Invoice from an order** example, with **Hover** on. Each mapping lights up what
-it read and wrote, and changing a quantity in the input updates its total as you type. Then the
-**Unwrap an API envelope** example, with the input shown as the pre-processors left it.
+In motion, tracing: the saved **invoice-from-an-order** spec opens with its input. With **Hover**
+on, each mapping lights up what it read and wrote; the **Mappings** list counts both. With
+**Click**, a value in the output pins the mapping that wrote it, and changing a quantity in the
+input updates its total as you type. Then the **Unwrap an API envelope** example, with the input
+shown as the pre-processors left it.
 
-![Debugger in motion: hovering each mapping of the invoice example, the pre-processing example, then collapsing and expanding the input pane](images/debugger-demo.gif)
+![Debugger tracing: hovering mappings, the mappings list, clicking output values to pin the mapping that wrote them, editing a quantity, then the pre-processing example](images/debugger-trace.gif)
+
+In motion, checking: the **Invoice from an order** example with **Expected** on matches, a
+changed quantity shows the difference, and **Use output** accepts it. A wrong operator fails
+with the mapping it is in marked. **Run 20×** fills the Performance chart, **Pin as baseline**
+keeps those medians, and the next run shows its change against them. Last, Expected closes from
+its header and the input pane collapses and expands.
+
+![Debugger checking: the expected output matching then differing, an error blamed on its mapping, twenty runs pinned as a baseline and compared, then closing and collapsing panes](images/debugger-check.gif)
 
 ![Debugger, dark theme](images/debugger-dark.png)
 

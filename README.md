@@ -18,7 +18,10 @@ optionally through a lookup or an operation. Each new format needs only a JSON s
 Around the library, a Spring Boot service stores versioned specs in PostgreSQL, and a web UI lets
 you write them, in a form or as JSON, and watch them run:
 
-![The Debugger running the invoice example: pointing at each mapping highlights what it read in the input and wrote in the output, and changing a quantity updates the total; then an example whose pre-processor unwraps an API envelope, and the input pane collapsed to a strip and expanded again](docs/images/debugger-demo.gif)
+![The Debugger tracing a saved spec: pointing at each mapping highlights what it read in the input and wrote in the output, the mappings list counts them, clicking an output value pins the mapping that wrote it, a changed quantity updates the total; then an example whose pre-processor unwraps an API envelope](docs/images/debugger-trace.gif)
+
+More in motion in the [web UI guide](docs/web-ui.md): editing a spec in the form, and checking
+one against an expected output, its errors and its performance.
 
 ## Example
 
@@ -83,7 +86,7 @@ Output:
 
 ### The library
 
-Version 3.2.0 is released here on GitHub, but not on Maven Central yet. Until it is, install it
+Version 3.2.1 is released here on GitHub, but not on Maven Central yet. Until it is, install it
 in your local Maven repository from the sources (JDK 21+); the default branch, `develop`, builds
 the next snapshot:
 
@@ -95,7 +98,7 @@ cd sf-json-2-json
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.2.0") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.2.1") }
 ```
 
 ```kotlin
