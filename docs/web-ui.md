@@ -25,7 +25,7 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 
 ## Editor
 
-![Editor](images/editor.png)
+![Editor showing the invoice spec in the form: one row per mapping, with its path or value, target, operation and lookup](images/editor.png)
 
 - **Form | JSON** switches how the spec is edited; both edit the same spec, and the choice is
   kept for the session.
@@ -52,6 +52,10 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 
 Input, spec and output side by side, in resizable panes. Nothing is saved: it is a place to try
 a draft.
+
+The button at the right of each pane header collapses the pane to a strip; click the strip to
+expand it again. The sizes and the collapsed panes are kept. The optional panes (Expected,
+Mappings and Performance) have a close button instead, and their toggle opens them again.
 
 - **Start from a saved spec** with the selector, or from one of the **Examples**: one or two
   ready-made input and spec pairs per topic (getting started, paths, arrays and wildcards, deep
@@ -98,7 +102,7 @@ In motion: the **Invoice from an order** example, with **Hover** on. Each mappin
 it read and wrote, and changing a quantity in the input updates its total as you type. Then the
 **Unwrap an API envelope** example, with the input shown as the pre-processors left it.
 
-![Debugger in motion: hovering each mapping of the invoice example](images/debugger-demo.gif)
+![Debugger in motion: hovering each mapping of the invoice example, the pre-processing example, then collapsing and expanding the input pane](images/debugger-demo.gif)
 
 ![Debugger, dark theme](images/debugger-dark.png)
 

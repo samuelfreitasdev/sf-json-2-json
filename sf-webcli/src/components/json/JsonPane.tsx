@@ -18,6 +18,8 @@ interface JsonPaneProps {
   placeholder?: string;
   /** Extra header actions, before Format and Copy. */
   actions?: ReactNode;
+  /** Header actions after Format and Copy, such as collapsing or closing the pane. */
+  trailing?: ReactNode;
   /** Replaces the editor, e.g. an empty or error state. */
   children?: ReactNode;
   /** Replaces the status line. */
@@ -36,6 +38,7 @@ export function JsonPane({
   onChange,
   placeholder,
   actions,
+  trailing,
   children,
   status,
   className,
@@ -58,8 +61,9 @@ export function JsonPane({
         {badge}
         <h2 className="shrink-0 text-sm font-semibold tracking-tight">{title}</h2>
         {hint && <span className="truncate text-xs text-muted-foreground">{hint}</span>}
-        <div className="ml-auto flex min-w-0 items-center gap-0.5">
-          {actions}
+        <div className="ml-auto flex min-w-0 items-center gap-0.5 overflow-hidden">{actions}</div>
+        {/* The pane's own buttons never shrink, so they stay in reach in a narrow pane. */}
+        <div className="flex shrink-0 items-center gap-0.5">
           {editable && (
             <IconAction label="Format" onClick={format} disabled={!parsed?.ok}>
               <WandSparkles />
@@ -70,6 +74,7 @@ export function JsonPane({
               <Copy />
             </IconAction>
           )}
+          {trailing}
         </div>
       </header>
 

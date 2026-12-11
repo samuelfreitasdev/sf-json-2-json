@@ -49,6 +49,8 @@ Add dependencies with the downloaded npm (`.gradle/nodejs/*/bin`) or a local one
   `PerformancePanel` (with `RunsChart`, a plain SVG chart: no chart library) shows how long the
   runs take, from the `Timing` that `api.transform`/`api.trace` measure: round trip and body
   sizes on the client, the engine's time from the `Server-Timing` header.
+  `CollapsiblePane` holds the pane controls: the input, spec and output panes collapse to a strip
+  (collapsible `Panel`s, kept in the saved layout), and the optional panes close from their header.
   `ExpectedPane` compares the output with an expected one through `lib/jsonDiff.ts`, which reports
   differences as normalized JsonPaths so the editors mark them like the trace's.
 - `components/json/highlight.ts` – maps normalized JsonPaths (`$['a'][0]`, the trace's notation)
