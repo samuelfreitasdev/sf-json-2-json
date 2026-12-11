@@ -16,9 +16,9 @@ optionally through a lookup or an operation. Each new format needs only a JSON s
 - A trace of what each mapping read and wrote, for debugging
 
 Around the library, a Spring Boot service stores versioned specs in PostgreSQL, and a web UI lets
-you write them and watch them run:
+you write them, in a form or as JSON, and watch them run:
 
-![The Debugger running the invoice example: pointing at each mapping highlights what it read in the input and wrote in the output, and changing a quantity updates the total; then an example whose pre-processor unwraps an API envelope](docs/images/debugger-demo.gif)
+![The Debugger running the invoice example: pointing at each mapping highlights what it read in the input and wrote in the output, and changing a quantity updates the total; then an example whose pre-processor unwraps an API envelope, and the input pane collapsed to a strip and expanded again](docs/images/debugger-demo.gif)
 
 ## Example
 

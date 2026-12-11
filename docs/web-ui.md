@@ -25,7 +25,7 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 
 ## Editor
 
-![Editor](images/editor.png)
+![Editor showing the invoice spec in the form: one row per mapping, with its path or value, target, operation and lookup](images/editor.png)
 
 - **Form | JSON** switches how the spec is edited; both edit the same spec, and the choice is
   kept for the session.
@@ -102,7 +102,7 @@ In motion: the **Invoice from an order** example, with **Hover** on. Each mappin
 it read and wrote, and changing a quantity in the input updates its total as you type. Then the
 **Unwrap an API envelope** example, with the input shown as the pre-processors left it.
 
-![Debugger in motion: hovering each mapping of the invoice example](images/debugger-demo.gif)
+![Debugger in motion: hovering each mapping of the invoice example, the pre-processing example, then collapsing and expanding the input pane](images/debugger-demo.gif)
 
 ![Debugger, dark theme](images/debugger-dark.png)
 
