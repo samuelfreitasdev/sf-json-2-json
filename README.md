@@ -86,7 +86,7 @@ Output:
 
 ### The library
 
-Version 3.2.0 is released here on GitHub, but not on Maven Central yet. Until it is, install it
+Version 3.2.1 is released here on GitHub, but not on Maven Central yet. Until it is, install it
 in your local Maven repository from the sources (JDK 21+); the default branch, `develop`, builds
 the next snapshot:
 
@@ -98,7 +98,7 @@ cd sf-json-2-json
 
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.3.0-SNAPSHOT") }
+dependencies { implementation("br.com.samuelfreitas.json2json:sf-json-transformer:3.2.1") }
 ```
 
 ```kotlin
