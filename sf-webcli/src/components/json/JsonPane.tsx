@@ -60,7 +60,8 @@ export function JsonPane({
       <header className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
         {badge}
         <h2 className="shrink-0 text-sm font-semibold tracking-tight">{title}</h2>
-        {hint && <span className="truncate text-xs text-muted-foreground">{hint}</span>}
+        {/* The hint gives way first, so the actions stay whole. */}
+        {hint && <span className="shrink-[100] truncate text-xs text-muted-foreground">{hint}</span>}
         <div className="ml-auto flex min-w-0 items-center gap-0.5 overflow-hidden">{actions}</div>
         {/* The pane's own buttons never shrink, so they stay in reach in a narrow pane. */}
         <div className="flex shrink-0 items-center gap-0.5">
