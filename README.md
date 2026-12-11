@@ -5,23 +5,40 @@
 ![JDK](https://img.shields.io/badge/JDK-21%2B-orange)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.3-7f52ff)
 
-A Kotlin library that turns one JSON document into another from a declarative specification:
-each mapping reads a **JSONPath** from the source and writes it to a JSONPath in the target,
-optionally through a lookup or an operation. Each new format needs only a JSON spec, not new code.
+**Turn one JSON document into another with a spec, not code.** sf-json2json is a Kotlin library
+that maps JSON declaratively: each mapping reads a **JSONPath** from the source and writes it to a
+JSONPath in the target, optionally through a lookup or an operation. A new format is a new JSON
+spec, not new code.
 
-- Paths at any depth, including nested wildcards that keep or flatten array indexes
-- Constants, lookups, filters (`[?(@.x > 1)]`), deep scan (`..`) and functions (`$.sum(...)`)
-- [Operations](docs/operations.md): text concatenation, arithmetic, boolean logic and date conversion
-- Validation of the whole spec before anything runs, with every problem reported at once
-- A trace of what each mapping read and wrote, for debugging
+It comes with a **Spec Studio** to write, version and debug specs in the browser:
 
-Around the library, a Spring Boot service stores versioned specs in PostgreSQL, and a web UI lets
-you write them, in a form or as JSON, and watch them run:
+![A tour of the Spec Studio: the saved specs, a spec in the Editor's form, then the Debugger highlighting what each mapping read and wrote, an expected output showing a difference after the input changes, and twenty runs timed in the Performance panel](docs/images/json2json-tour.gif)
 
-![The Debugger tracing a saved spec: pointing at each mapping highlights what it read in the input and wrote in the output, the mappings list counts them, clicking an output value pins the mapping that wrote it, a changed quantity updates the total; then an example whose pre-processor unwraps an API envelope](docs/images/debugger-trace.gif)
+## Why sf-json2json
 
-More in motion in the [web UI guide](docs/web-ui.md): editing a spec in the form, and checking
-one against an expected output, its errors and its performance.
+- **Declarative.** Paths at any depth, nested wildcards that keep or flatten array indexes,
+  constants, lookups, filters (`[?(@.x > 1)]`), deep scan (`..`) and functions (`$.sum(...)`).
+- **[Operations](docs/operations.md) built in.** Text, arithmetic, boolean logic and dates, plus
+  pre- and post-processors that reshape the whole document.
+- **Safe before it runs.** A spec is validated as a whole, and every problem is reported at once,
+  with the mapping it is in.
+- **Traceable.** A trace tells what each mapping read and wrote, so a wrong output points to the
+  mapping behind it.
+- **Fast and thread-safe.** Compile a spec once and transform any number of inputs with it, in
+  parallel from Kotlin coroutines or Java streams.
+- **Extensible.** Add your own operators, processors and validation rules through the builder.
+- **A studio around it.** A Spring Boot service stores versioned specs in PostgreSQL, and a web UI
+  edits, runs and measures them. It all starts with `make up`.
+
+## The Spec Studio
+
+| | |
+|---|---|
+| **Editor.** Write a spec in a form, one row per mapping, or as JSON: both views edit the same spec, and every save is a new version. | ![Editing a spec in the form: adding a mapping with an operation, then the same spec as JSON](docs/images/spec-editor.gif) |
+| **Debugger: tracing.** Point at a mapping to see what it read in the input and wrote in the output, or click an output value to find the mapping that wrote it. | ![Tracing a spec: hovering mappings, the mappings list, clicking output values, editing the input](docs/images/debugger-trace.gif) |
+| **Debugger: checking.** Compare with an expected output, see errors on the mapping that caused them, and time the runs against a pinned baseline. | ![Checking a spec: expected output and differences, an error on its mapping, twenty runs and a baseline](docs/images/debugger-check.gif) |
+
+The [web UI guide](docs/web-ui.md) shows every screen.
 
 ## Example
 
