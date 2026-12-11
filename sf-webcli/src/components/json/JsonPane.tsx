@@ -18,6 +18,8 @@ interface JsonPaneProps {
   placeholder?: string;
   /** Extra header actions, before Format and Copy. */
   actions?: ReactNode;
+  /** Header actions after Format and Copy, such as collapsing or closing the pane. */
+  trailing?: ReactNode;
   /** Replaces the editor, e.g. an empty or error state. */
   children?: ReactNode;
   /** Replaces the status line. */
@@ -36,6 +38,7 @@ export function JsonPane({
   onChange,
   placeholder,
   actions,
+  trailing,
   children,
   status,
   className,
@@ -70,6 +73,7 @@ export function JsonPane({
               <Copy />
             </IconAction>
           )}
+          {trailing}
         </div>
       </header>
 

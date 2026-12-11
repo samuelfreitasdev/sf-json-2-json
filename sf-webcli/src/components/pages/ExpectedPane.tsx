@@ -3,6 +3,7 @@ import type { Difference } from '../../lib/jsonDiff';
 import { JsonPane } from '../json/JsonPane';
 import type { PathHighlight } from '../json/highlight';
 import { Badge } from '../ui/badge';
+import { CloseButton } from './CollapsiblePane';
 import { Button } from '../ui/button';
 
 interface ExpectedPaneProps {
@@ -12,10 +13,17 @@ interface ExpectedPaneProps {
   differences: Difference[] | null;
   /** Copies the current output here, when there is one. */
   onUseOutput?: () => void;
+  onClose: () => void;
 }
 
 /** The output the spec should give, compared with the one it gave. */
-export function ExpectedPane({ value, onChange, differences, onUseOutput }: ExpectedPaneProps) {
+export function ExpectedPane({
+  value,
+  onChange,
+  differences,
+  onUseOutput,
+  onClose,
+}: ExpectedPaneProps) {
   const badge =
     differences === null ? null : differences.length === 0 ? (
       <Badge className="border-transparent bg-success/15 text-success">Matches</Badge>
@@ -35,6 +43,7 @@ export function ExpectedPane({ value, onChange, differences, onUseOutput }: Expe
       value={value}
       onChange={onChange}
       placeholder="Paste the output you expect, or use the current one"
+      trailing={<CloseButton title="Expected" onClick={onClose} />}
       actions={
         <>
           {badge}
