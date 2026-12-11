@@ -61,8 +61,9 @@ export function JsonPane({
         {badge}
         <h2 className="shrink-0 text-sm font-semibold tracking-tight">{title}</h2>
         {hint && <span className="truncate text-xs text-muted-foreground">{hint}</span>}
-        <div className="ml-auto flex min-w-0 items-center gap-0.5">
-          {actions}
+        <div className="ml-auto flex min-w-0 items-center gap-0.5 overflow-hidden">{actions}</div>
+        {/* The pane's own buttons never shrink, so they stay in reach in a narrow pane. */}
+        <div className="flex shrink-0 items-center gap-0.5">
           {editable && (
             <IconAction label="Format" onClick={format} disabled={!parsed?.ok}>
               <WandSparkles />
