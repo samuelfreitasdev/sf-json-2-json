@@ -27,6 +27,12 @@ import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { useDefaultLayout } from 'react-resizable-panels';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '../ui/resizable';
+import {
+  COLLAPSED_SIZE,
+  CollapseButton,
+  CollapsedPane,
+  useCollapsiblePanel,
+} from './CollapsiblePane';
 import { JsonPane } from '../json/JsonPane';
 import { PageHeader } from '../PageHeader';
 import {
@@ -101,6 +107,15 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const wide = useMediaQuery('(min-width: 1024px)');
   // Pane sizes are kept per orientation, across visits.
   const layout = useDefaultLayout({ id: wide ? 'debugger.row' : 'debugger.column' });
+  const inputPanel = useCollapsiblePanel();
+  const specPanel = useCollapsiblePanel();
+  const outputPanel = useCollapsiblePanel();
+  const collapsible = (panel: ReturnType<typeof useCollapsiblePanel>) => ({
+    collapsible: true,
+    collapsedSize: COLLAPSED_SIZE,
+    panelRef: panel.panelRef,
+    onResize: panel.onResize,
+  });
 
   const spec = specJson.trim() ? parseJson(specJson) : null;
   const input = inputJson.trim() ? parseJson(inputJson) : null;
@@ -358,69 +373,97 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           {...layout}
           className="min-h-0 flex-1 overflow-hidden rounded-xl border bg-card shadow-sm"
         >
-          <ResizablePanel defaultSize="30%" id="input" minSize="15%">
-            <JsonPane
-              badge={<Step n={1} />}
-              title="Input"
-              // The view toggle takes the hint's place when there is a processed input.
-              hint={processed === undefined ? 'object or array' : undefined}
-              value={showProcessed ? processed : inputJson}
-              onChange={showProcessed ? undefined : editInput}
-              placeholder='{ "a": 1 }'
-              actions={
-                processed !== undefined && <InputViewToggle view={inputView} onChange={setInputView} />
-              }
-              // With pre-processors, the mappings read the processed input, so only it is marked.
-              highlights={processed === undefined || showProcessed ? highlight.input : []}
-            />
+          <ResizablePanel defaultSize="30%" id="input" minSize="15%" {...collapsible(inputPanel)}>
+            {inputPanel.collapsed ? (
+              <CollapsedPane
+                title="Input"
+                badge={<Step n={1} />}
+                across={wide}
+                onExpand={inputPanel.expand}
+              />
+            ) : (
+              <JsonPane
+                badge={<Step n={1} />}
+                title="Input"
+                // The view toggle takes the hint's place when there is a processed input.
+                hint={processed === undefined ? 'object or array' : undefined}
+                value={showProcessed ? processed : inputJson}
+                onChange={showProcessed ? undefined : editInput}
+                placeholder='{ "a": 1 }'
+                actions={
+                  processed !== undefined && <InputViewToggle view={inputView} onChange={setInputView} />
+                }
+                // With pre-processors, the mappings read the processed input, so only it is marked.
+                highlights={processed === undefined || showProcessed ? highlight.input : []}
+                trailing={<CollapseButton title="Input" onClick={inputPanel.collapse} />}
+              />
+            )}
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize="36%" id="spec" minSize="15%">
-            <ResizablePanelGroup orientation="vertical">
-              <ResizablePanel id="spec-editor" minSize="25%">
-                <JsonPane
-                  badge={<Step n={2} />}
-                  title="Spec"
-                  hint={selected ? `draft of ${selected}` : 'draft'}
-                  value={specJson}
-                  onChange={setSpecJson}
-                  placeholder='{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }'
-                  actions={
-                    <>
-                      <HighlightSummary highlight={highlight} traced={!!trace} />
-                      <Toggle
-                        size="sm"
-                        pressed={showMappings}
-                        onPressedChange={setShowMappings}
-                        aria-label="List the mappings with what each read and wrote"
-                        title="Mappings"
-                        className="h-7 min-w-7 px-1.5"
-                      >
-                        <ListTree />
-                      </Toggle>
-                    </>
-                  }
-                  highlights={specHighlights}
-                  onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
-                />
-              </ResizablePanel>
-              {showMappings && (
-                <>
-                  <ResizableHandle withHandle />
-                  <ResizablePanel defaultSize="40%" id="spec-mappings" minSize="15%">
-                    <MappingsList
-                      mappings={spec?.ok ? ((spec.value as MappingSpec).mappings ?? []) : []}
-                      trace={trace}
-                      highlight={highlight}
-                    />
-                  </ResizablePanel>
-                </>
-              )}
-            </ResizablePanelGroup>
+          <ResizablePanel defaultSize="36%" id="spec" minSize="15%" {...collapsible(specPanel)}>
+            {specPanel.collapsed ? (
+              <CollapsedPane
+                title="Spec"
+                badge={<Step n={2} />}
+                across={wide}
+                onExpand={specPanel.expand}
+              />
+            ) : (
+              <ResizablePanelGroup orientation="vertical">
+                <ResizablePanel id="spec-editor" minSize="25%">
+                  <JsonPane
+                    badge={<Step n={2} />}
+                    title="Spec"
+                    hint={selected ? `draft of ${selected}` : 'draft'}
+                    value={specJson}
+                    onChange={setSpecJson}
+                    placeholder='{ "mappings": [ { "source": "$.a", "target": "$.b" } ] }'
+                    actions={
+                      <>
+                        <HighlightSummary highlight={highlight} traced={!!trace} />
+                        <Toggle
+                          size="sm"
+                          pressed={showMappings}
+                          onPressedChange={setShowMappings}
+                          aria-label="List the mappings with what each read and wrote"
+                          title="Mappings"
+                          className="h-7 min-w-7 px-1.5"
+                        >
+                          <ListTree />
+                        </Toggle>
+                      </>
+                    }
+                    highlights={specHighlights}
+                    onPointerPath={mode === 'off' ? undefined : highlight.onSpecPointer}
+                    trailing={<CollapseButton title="Spec" onClick={specPanel.collapse} />}
+                  />
+                </ResizablePanel>
+                {showMappings && (
+                  <>
+                    <ResizableHandle withHandle />
+                    <ResizablePanel defaultSize="40%" id="spec-mappings" minSize="15%">
+                      <MappingsList
+                        mappings={spec?.ok ? ((spec.value as MappingSpec).mappings ?? []) : []}
+                        trace={trace}
+                        highlight={highlight}
+                        onClose={() => setShowMappings(false)}
+                      />
+                    </ResizablePanel>
+                  </>
+                )}
+              </ResizablePanelGroup>
+            )}
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize="34%" id="output" minSize="15%">
-            {showExpected ? (
+          <ResizablePanel defaultSize="34%" id="output" minSize="15%" {...collapsible(outputPanel)}>
+            {outputPanel.collapsed ? (
+              <CollapsedPane
+                title="Output"
+                badge={<Step n={3} />}
+                across={wide}
+                onExpand={outputPanel.expand}
+              />
+            ) : showExpected ? (
               <ResizablePanelGroup orientation="vertical">
                 <ResizablePanel defaultSize="55%" id="output-actual" minSize="20%">
                   <OutputPane
@@ -430,6 +473,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
                     ready={ready}
                     highlights={[...highlight.output, ...marks(differences, 'missing')]}
                     onPointerPath={mode === 'off' ? undefined : highlight.onOutputPointer}
+                    onCollapse={outputPanel.collapse}
                   />
                 </ResizablePanel>
                 <ResizableHandle withHandle />
@@ -439,6 +483,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
                     onChange={setExpectedJson}
                     differences={differences}
                     onUseOutput={output === null ? undefined : () => setExpectedJson(output)}
+                    onClose={() => setShowExpected(false)}
                   />
                 </ResizablePanel>
               </ResizablePanelGroup>
@@ -450,6 +495,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
                 ready={ready}
                 highlights={highlight.output}
                 onPointerPath={mode === 'off' ? undefined : highlight.onOutputPointer}
+                    onCollapse={outputPanel.collapse}
               />
             )}
           </ResizablePanel>
@@ -462,6 +508,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
             canBenchmark={ready && !running}
             onBenchmark={runRepeatedly}
             onClear={() => setSamples([])}
+            onClose={() => setShowPerformance(false)}
           />
         )}
       </div>
@@ -514,9 +561,18 @@ interface OutputPaneProps {
   highlights: PathHighlight[];
   /** Picks the mapping that wrote the value under the mouse. */
   onPointerPath?: (path: string | null, action: 'hover' | 'click') => void;
+  onCollapse: () => void;
 }
 
-function OutputPane({ result, running, stale, ready, highlights, onPointerPath }: OutputPaneProps) {
+function OutputPane({
+  result,
+  running,
+  stale,
+  ready,
+  highlights,
+  onPointerPath,
+  onCollapse,
+}: OutputPaneProps) {
   const badge = running ? (
     <Badge variant="secondary" className="gap-1">
       <Loader2 className="size-3 animate-spin" />
@@ -548,6 +604,7 @@ function OutputPane({ result, running, stale, ready, highlights, onPointerPath }
       hint="what the library produced"
       value={result?.kind === 'output' ? result.json : ''}
       actions={badge}
+      trailing={<CollapseButton title="Output" onClick={onCollapse} />}
       status={status}
       highlights={highlights}
       onPointerPath={onPointerPath}

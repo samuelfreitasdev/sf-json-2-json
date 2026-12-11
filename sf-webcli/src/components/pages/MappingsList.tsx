@@ -2,19 +2,21 @@ import { TriangleAlert } from 'lucide-react';
 import type { Mapping, MappingTrace } from '../../lib/types';
 import { cn } from '../ui/utils';
 import type { MappingHighlight } from './MappingHighlight';
+import { CloseButton } from './CollapsiblePane';
 
 interface MappingsListProps {
   mappings: Mapping[];
   /** The trace of the last run, or null before one. */
   trace: MappingTrace[] | null;
   highlight: MappingHighlight;
+  onClose: () => void;
 }
 
 /**
  * The spec's mappings, one row each, with what each read and wrote in the last run. A mapping that
  * wrote nothing is flagged: its source matched nothing in this input.
  */
-export function MappingsList({ mappings, trace, highlight }: MappingsListProps) {
+export function MappingsList({ mappings, trace, highlight, onClose }: MappingsListProps) {
   const silent = trace?.filter((t) => t.writes.length === 0).length ?? 0;
   return (
     <section aria-label="Mappings" className="flex h-full min-h-0 flex-col bg-card">
@@ -27,6 +29,9 @@ export function MappingsList({ mappings, trace, highlight }: MappingsListProps) 
               ? `${silent} wrote nothing`
               : 'what each one read → wrote'}
         </span>
+        <div className="ml-auto">
+          <CloseButton title="Mappings" onClick={onClose} />
+        </div>
       </header>
       <ol
         className="min-h-0 flex-1 overflow-auto py-1 font-mono text-xs"

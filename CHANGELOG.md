@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The web UI's Debugger can collapse its input, spec and output panes, and close the Expected,
+  Mappings and Performance panes from their own headers
+  ([#91](https://github.com/samuelfreitasdev/sf-json-2-json/pull/91))
+
 ## [3.1.0] - 2026-12-10
 
 ### Added

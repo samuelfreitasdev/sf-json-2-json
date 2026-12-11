@@ -53,6 +53,10 @@ Saved specs, newest version of each, with their mapping and lookup counts.
 Input, spec and output side by side, in resizable panes. Nothing is saved: it is a place to try
 a draft.
 
+The button at the right of each pane header collapses the pane to a strip; click the strip to
+expand it again. The sizes and the collapsed panes are kept. The optional panes (Expected,
+Mappings and Performance) have a close button instead, and their toggle opens them again.
+
 - **Start from a saved spec** with the selector, or from one of the **Examples**: one or two
   ready-made input and spec pairs per topic (getting started, paths, arrays and wildcards, deep
   nesting, constants, lookups, missing values and `null`, text, numbers, boolean, dates,

@@ -4,6 +4,7 @@ import { formatBytes, formatMs, percentile } from '../../lib/format';
 import { useSessionState } from '../../lib/hooks';
 import { Button } from '../ui/button';
 import { RunsChart } from './RunsChart';
+import { CloseButton } from './CollapsiblePane';
 
 /** One successful run of the Debugger, and what it cost. */
 export interface RunSample {
@@ -45,6 +46,7 @@ interface PerformancePanelProps {
   canBenchmark: boolean;
   onBenchmark: () => void;
   onClear: () => void;
+  onClose: () => void;
 }
 
 /**
@@ -58,6 +60,7 @@ export function PerformancePanel({
   canBenchmark,
   onBenchmark,
   onClear,
+  onClose,
 }: PerformancePanelProps) {
   const latest = samples[samples.length - 1];
   const same = latest ? samples.filter((s) => s.key === latest.key) : [];
@@ -129,6 +132,7 @@ export function PerformancePanel({
             <Trash2 />
             Clear
           </Button>
+          <CloseButton title="Performance" onClick={onClose} />
         </div>
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-4 p-3 lg:flex-row">
