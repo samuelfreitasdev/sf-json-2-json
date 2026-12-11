@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-11
+
+### Fixed
+
+- The web UI's Editor form no longer shows a stray "0" under its mappings when a spec has empty
+  processor lists ([#101](https://github.com/samuelfreitasdev/sf-json-2-json/pull/101))
+
 ## [3.2.1] - 2026-12-10
 
 ### Fixed
@@ -265,7 +272,8 @@ The first release.
 - Apache License 2.0, contributing guide, code of conduct, security policy, issue and pull
   request templates; git flow with **CI** (`./gradlew build` on JDK 21 and 25) and **PR rules** checks.
 
-[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.2.1...HEAD
+[Unreleased]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.2.2...HEAD
+[3.2.2]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.2.1...v3.2.2
 [3.2.1]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/samuelfreitasdev/sf-json-2-json/compare/v3.0.0...v3.1.0
