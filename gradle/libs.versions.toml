@@ -2,21 +2,21 @@
 kotlin = "2.5.0"
 kotlin-coroutines = "1.11.0"
 kotlin-logging = "8.0.7"
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 spring-dependency = "1.1.7"
 junit = "6.1.3"
-kotest = "6.2.7"
+kotest = "6.3.0"
 testcontainers = "2.0.5"
 spotless = "8.12.0"
-springdoc = "3.2.1"
+springdoc = "3.3.0"
 jsonpath = "3.0.0"
 
-jackson = "3.3.0"
+jackson = "3.3.1"
 # The Flyway Gradle plugin and its PostgreSQL module, kept at the Flyway that Spring Boot manages.
 flyway = "12.11.0"
 postgres = "42.7.15"
 gradle-node = "7.1.0"
-gradle-git = "4.0.1"
+gradle-git = "4.0.2"
 gradle-maven-publish = "0.37.0"
 dokka = "2.3.1"
 gradle-properties = "1.6.0"
@@ -76,7 +76,7 @@ jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations
 jsonpath = { module = "com.jayway.jsonpath:json-path", version.ref = "jsonpath" }
 
 pg-jdbc = { module = "org.postgresql:postgresql", version.ref = "postgres" }
-pg-r2dbc = { module = "org.postgresql:r2dbc-postgresql", version = "1.1.3.RELEASE" }
+pg-r2dbc = { module = "org.postgresql:r2dbc-postgresql", version = "1.1.4.RELEASE" }
 
 [bundles]
 kotlin-coroutines = ["kotlin-coroutines-core", "kotlin-coroutines-reactive", "kotlin-coroutines-reactor"]
