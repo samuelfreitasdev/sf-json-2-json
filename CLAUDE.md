@@ -35,8 +35,8 @@ User documentation lives in [`docs/`](docs/); the README is the overview that li
 
 ## Build & run
 
-Requires JDK 21+ on the PATH (no Gradle toolchain is pinned; `.sdkmanrc` lists the GraalVM used
-locally). Whatever JDK runs the build, `app.base` compiles for Java 21 (bytecode and JDK API,
+Requires JDK 21+ on the PATH (no Gradle toolchain is pinned; `.sdkmanrc` pins the Temurin 21 JDK used
+locally, read by SDKMAN or mise). Whatever JDK runs the build, `app.base` compiles for Java 21 (bytecode and JDK API,
 `-Xjdk-release=21`), so the published library runs on 21; don't raise it without a release note.
 CI builds on 21 and 25, and the Docker image runs on 25. Always use the wrapper.
 
