@@ -169,6 +169,8 @@ add its own processors, as it can add operators.
 | [Running and debugging](docs/running.md)      | Running the app, configuration, debugging, tests          |
 | [How it works](docs/how-it-works.md)          | The engine's pipeline, with diagrams                      |
 | [Measurements](docs/measurements.md)          | Speed and number figures, and how to reproduce them       |
+| [Improvement ideas](docs/improvements.md)     | What could be faster or better, with measured costs       |
+| [References](docs/references.md)              | Standards, papers and tools behind the design             |
 
 ## Project layout
 

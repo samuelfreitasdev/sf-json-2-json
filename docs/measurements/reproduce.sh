@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproduces the figures of docs/measurements.md.
-# Usage: docs/measurements/reproduce.sh tests|claims|bench|tools
+# Usage: docs/measurements/reproduce.sh tests|claims|bench|tools|candidates
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -41,6 +41,9 @@ bench)
         done
     done
     ;;
+candidates)
+    java -cp "$(engine_classpath "$root")" "$here/Candidates.java"
+    ;;
 tools)
     # Downloads JOLT, JSLT and their dependencies from Maven Central into a temporary folder.
     for artifact in com/bazaarvoice/jolt/jolt-core:0.1.8 com/bazaarvoice/jolt/json-utils:0.1.8 \
@@ -56,7 +59,7 @@ tools)
     java -cp "$work/*" "$here/OtherTools.java"
     ;;
 *)
-    echo "Usage: $0 tests|claims|bench|tools" >&2
+    echo "Usage: $0 tests|claims|bench|tools|candidates" >&2
     exit 2
     ;;
 esac
