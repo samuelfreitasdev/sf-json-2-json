@@ -168,6 +168,7 @@ add its own processors, as it can add operators.
 | [REST API](docs/rest-api.md)                  | Transform and spec endpoints, errors                      |
 | [Running and debugging](docs/running.md)      | Running the app, configuration, debugging, tests          |
 | [How it works](docs/how-it-works.md)          | The engine's pipeline, with diagrams                      |
+| [Measurements](docs/measurements.md)          | Speed and number figures, and how to reproduce them       |
 
 ## Project layout
 

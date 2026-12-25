@@ -1,0 +1,10 @@
+# Runs a throwaway copy of the app next to a development database, with its own names and port.
+services:
+  db:
+    container_name: json2json-check-db
+    restart: "no"
+    ports: !override []
+  app:
+    image: json2json-check-app:local
+    ports: !override
+      - '127.0.0.1:18080:8080'
