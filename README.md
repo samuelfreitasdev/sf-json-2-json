@@ -10,6 +10,9 @@ that maps JSON declaratively: each mapping reads a **JSONPath** from the source 
 JSONPath in the target, optionally through a lookup or an operation. A new format is a new JSON
 spec, not new code.
 
+The story behind it, and what arrays taught along the way:
+[Turning One JSON into Another with a Spec, Not Code](https://medium.com/@fresamuel/turning-one-json-into-another-with-a-spec-not-code-72b517d2eafc) (article on Medium).
+
 It comes with a **Spec Studio** to write, version and debug specs in the browser:
 
 ![A tour of the Spec Studio: the saved specs, a spec in the Editor's form, then the Debugger highlighting what each mapping read and wrote, an expected output showing a difference after the input changes, and twenty runs timed in the Performance panel](docs/images/json2json-tour.gif)
