@@ -15,6 +15,7 @@ docs/measurements/reproduce.sh tests    # the tests of the library
 docs/measurements/reproduce.sh claims   # lists, constants, numbers, null, errors
 docs/measurements/reproduce.sh bench    # the speed-ups, before and after
 docs/measurements/reproduce.sh tools    # the JOLT and JSLT snippets (downloads from Maven Central)
+docs/measurements/reproduce.sh candidates  # the costs behind improvements.md
 ```
 
 ## Tests
