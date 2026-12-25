@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Guidance for Codex when working in this repository. Module details live next to the code:
-[`sf-json-transformer/AGENTS.md`](sf-json-transformer/AGENTS.md) and
-[`sf-webcli/AGENTS.md`](sf-webcli/AGENTS.md).
+[`sf-json-transformer/CLAUDE.md`](sf-json-transformer/CLAUDE.md) and
+[`sf-webcli/CLAUDE.md`](sf-webcli/CLAUDE.md).
 
 ## What this project is
 
@@ -64,7 +64,7 @@ DB settings live in `gradle.properties` (`db.*`, `flyway.*`) and are injected in
 Flyway needs its own JDBC URL (`spring.flyway.url`) because the app connects through R2DBC.
 `sf-app` tests start PostgreSQL with Testcontainers, so `./gradlew build` needs Docker.
 
-A project hook (`.Codex/settings.json`) runs `spotlessApply` when a turn ends with changed
+A project hook (`.claude/settings.json`) runs `spotlessApply` when a turn ends with changed
 Kotlin files, so formatting is not something to remember by hand.
 
 ## Conventions
@@ -99,7 +99,7 @@ Say in the PR when one of these is knowingly bent.
   needs a reason in the PR.
 - **Extend through the existing seams (SOLID).**
   - New operation → a new `Operator` in `OperatorRegistry` (follow the `create-operation` skill
-    in `.Codex/skills/`). Don't grow a `when` in an executor.
+    in `.agents/skills/`). Don't grow a `when` in an executor.
   - New spec rule → a new `SpecRule` (or `MappingRule`) in `builtInRules`.
   - New whole-document step → a new `Processor` in `builtInProcessors`.
   - Parsing, validation, extraction and writing stay in their own services.
