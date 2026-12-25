@@ -1,0 +1,11 @@
+// Prints the runtime classpath of the engine, for the single-file programs in this folder.
+allprojects {
+    tasks.register("printCp") {
+        if (project.name == "sf-json-transformer") {
+            dependsOn("jar", configurations.named("runtimeClasspath"))
+            doLast {
+                println("CP=" + (project.configurations.runtimeClasspath.files + project.tasks.jar.outputs.files.files).join(":"))
+            }
+        }
+    }
+}
