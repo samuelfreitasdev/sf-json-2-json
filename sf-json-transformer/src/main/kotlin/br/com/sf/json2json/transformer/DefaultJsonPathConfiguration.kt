@@ -1,5 +1,6 @@
 package br.com.sf.json2json.transformer
 
+import br.com.sf.json2json.transformer.internal.json.ExactNumberDeserializer
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.Option
@@ -9,6 +10,7 @@ import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.cfg.EnumFeature
 import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.module.SimpleModule
 import tools.jackson.databind.util.StdDateFormat
 import tools.jackson.module.kotlin.KotlinFeature
 import tools.jackson.module.kotlin.KotlinModule
@@ -33,7 +35,8 @@ object DefaultJsonPathConfiguration {
     /**
      * A Jackson 3 [ObjectMapper] with the Kotlin module, ISO-8601 dates (Java time types are built
      * into Jackson 3), `null` properties left out of the output and unknown properties ignored on
-     * input.
+     * input. A decimal read as an untyped value is a `Double` when that holds every digit of it,
+     * and a `BigDecimal` otherwise.
      */
     fun objectMapperDefault(): ObjectMapper =
         JsonMapper.builder()
@@ -43,6 +46,9 @@ object DefaultJsonPathConfiguration {
                     .enable(KotlinFeature.NullToEmptyMap)
                     .enable(KotlinFeature.NullToEmptyCollection)
                     .build(),
+            )
+            .addModule(
+                SimpleModule().addDeserializer(Number::class.java, ExactNumberDeserializer()),
             )
             .defaultDateFormat(StdDateFormat())
             .changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) }
