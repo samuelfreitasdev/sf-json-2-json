@@ -6,7 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `DefaultJsonPathConfiguration.exactNumberModule()`, a Jackson module that makes your own mapper
+  read numbers without losing digits
+
 ### Fixed
+
+- The REST service keeps every digit of the decimals in request bodies and saved specifications
 
 - Decimals in JSON text passed to the library keep every digit: one that a `Double` cannot hold, such as
   `12345678901234567.89` or `1e400`, is now read as a `BigDecimal` instead of being rounded or

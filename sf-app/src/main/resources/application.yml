@@ -28,6 +28,8 @@ spring:
     deserialization:
       # A misspelled field, or one from an older spec format, is an error instead of being ignored.
       fail-on-unknown-properties: true
+      # WebFlux buffers the tokens of a body: without this, decimals are rounded to a Double there.
+      use-big-decimal-for-floats: true
   webflux:
     # Every error, the framework's included, is an RFC 9457 problem.
     problemdetails:
