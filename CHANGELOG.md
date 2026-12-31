@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Decimals in JSON text passed to the library keep every digit: one that a `Double` cannot hold, such as
+  `12345678901234567.89` or `1e400`, is now read as a `BigDecimal` instead of being rounded or
+  becoming `Infinity`
+  ([#129](https://github.com/samuelfreitasdev/sf-json-2-json/pull/129))
+
 ## [3.2.2] - 2026-12-11
 
 ### Fixed
