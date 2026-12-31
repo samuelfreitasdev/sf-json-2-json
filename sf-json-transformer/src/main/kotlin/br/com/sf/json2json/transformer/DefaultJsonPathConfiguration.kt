@@ -7,6 +7,7 @@ import com.jayway.jsonpath.Option
 import com.jayway.jsonpath.spi.json.Jackson3JsonProvider
 import com.jayway.jsonpath.spi.mapper.Jackson3MappingProvider
 import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.JacksonModule
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.cfg.EnumFeature
 import tools.jackson.databind.json.JsonMapper
@@ -47,12 +48,20 @@ object DefaultJsonPathConfiguration {
                     .enable(KotlinFeature.NullToEmptyCollection)
                     .build(),
             )
-            .addModule(
-                SimpleModule().addDeserializer(Number::class.java, ExactNumberDeserializer()),
-            )
+            .addModule(exactNumberModule())
             .defaultDateFormat(StdDateFormat())
             .changeDefaultPropertyInclusion { it.withValueInclusion(JsonInclude.Include.NON_NULL) }
             .enable(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build()
+
+    /**
+     * Makes a mapper read an untyped decimal as a `Double` when that holds every digit of it, and
+     * as a `BigDecimal` otherwise: for the mapper that reads an input before the library gets it,
+     * as [objectMapperDefault] does. A mapper that buffers the tokens before reading them, as
+     * Spring's HTTP decoder does, also needs `DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS`,
+     * or the digits are lost before this module sees them.
+     */
+    fun exactNumberModule(): JacksonModule =
+        SimpleModule().addDeserializer(Number::class.java, ExactNumberDeserializer())
 }
