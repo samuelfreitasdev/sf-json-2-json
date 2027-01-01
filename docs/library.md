@@ -7,9 +7,8 @@ the errors) is in package `br.com.sf.json2json.transformer`; everything under
 
 ## Installation
 
-The artifacts are ready for Maven Central; 3.2.2 is released on GitHub but not published there
-yet. Until it is, install them in your local Maven repository from the sources (JDK 21+); the
-default branch, `develop`, builds the next snapshot:
+The artifacts are not on Maven Central: install them in your local Maven repository from the
+sources (JDK 21+); the default branch, `develop`, builds the next snapshot:
 
 ```bash
 ./gradlew :sf-json-transformer:publishToMavenLocal
