@@ -27,7 +27,10 @@ internal class PathSegment private constructor(val key: String?, val index: Int?
 
         fun key(key: String) = PathSegment(key, null)
 
-        fun index(index: Int) = PathSegment(null, index)
+        fun index(index: Int): PathSegment = SMALL.getOrNull(index) ?: PathSegment(null, index)
+
+        /** The first indexes, shared: most lists are short, and a segment never changes. */
+        private val SMALL = Array(1024) { PathSegment(null, it) }
 
         /** [segments] as a path in JsonPath syntax: `$['a'][0]`. */
         fun text(segments: List<PathSegment>): String = segments.joinToString("", prefix = "$")
