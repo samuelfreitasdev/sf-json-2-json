@@ -361,22 +361,19 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           <Gauge />
           Performance
         </Toggle>
-<<<<<<< HEAD
-        <div className="flex items-center gap-2 px-1">
+        <div
+          className="flex items-center gap-2 px-1"
+          title="Prototype: on, the engine walks the input for simple wildcard paths instead of asking JsonPath for them. Same output, less memory and time"
+        >
           <Switch id="direct-paths" checked={directPaths} onCheckedChange={setDirectPaths} />
           <Label htmlFor="direct-paths" className="text-sm font-normal text-muted-foreground">
             Direct paths
           </Label>
         </div>
-        <div className="flex items-center gap-2 px-1">
-||||||| parent of 1ce94f5 (feat: describe the Debugger's controls on hover)
-        <div className="flex items-center gap-2 px-1">
-=======
         <div
           className="flex items-center gap-2 px-1"
           title="Run again by itself shortly after you stop editing the input or the spec"
         >
->>>>>>> 1ce94f5 (feat: describe the Debugger's controls on hover)
           <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
           <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">
             Auto-run
