@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproduces the figures of docs/measurements.md.
-# Usage: docs/measurements/reproduce.sh tests|claims|bench|tools|candidates
+# Usage: docs/measurements/reproduce.sh tests|claims|bench|memory|tools|candidates
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -41,6 +41,24 @@ bench)
         done
     done
     ;;
+memory)
+    classpath="$(engine_classpath "$root")"
+    javac -d "$work" -cp "$classpath" "$here/Memory.java"
+    # For each input size, the smallest -Xmx that finishes, to within 10%.
+    for size in 1 10 50 100 200; do
+        low=16
+        high=6144
+        while ((high - low > low / 10 + 4)); do
+            middle=$(((low + high) / 2))
+            if java "-Xmx${middle}m" -XX:+ExitOnOutOfMemoryError -cp "$work:$classpath" Memory "$size" >/dev/null 2>&1; then
+                high=$middle
+            else
+                low=$middle
+            fi
+        done
+        echo "$size MB: -Xmx${high}m"
+    done
+    ;;
 candidates)
     java -cp "$(engine_classpath "$root")" "$here/Candidates.java"
     ;;
@@ -59,7 +77,7 @@ tools)
     java -cp "$work/*" "$here/OtherTools.java"
     ;;
 *)
-    echo "Usage: $0 tests|claims|bench|tools|candidates" >&2
+    echo "Usage: $0 tests|claims|bench|memory|tools|candidates" >&2
     exit 2
     ;;
 esac
