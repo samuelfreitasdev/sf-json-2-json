@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Wildcard paths over lists inside lists allocate less and run faster: the segments of the first
+  1,024 indexes are shared
 - The service sends its JSON responses without indentation, so large ones are smaller; the
   Debugger's **Compact response** switch, or `compact=false` on `/api/transform` and
   `/api/transform/trace`, brings the indented form back
