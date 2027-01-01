@@ -69,13 +69,16 @@ environment variables:
 
 ### Request size
 
-The service refuses a request body over 256 KB with `413 Content Too Large`. The
-`MAX_BODY_SIZE` environment variable changes the limit:
+Inputs are expected to be **up to 4 MB** of JSON. The service refuses a request body over 256 KB
+with `413 Content Too Large`, so raise the limit with the `MAX_BODY_SIZE` environment variable to
+accept inputs that large:
 
 ```bash
-MAX_BODY_SIZE=10MB make up     # in Docker
-MAX_BODY_SIZE=10MB make run    # from the sources
+MAX_BODY_SIZE=4MB make up     # in Docker
+MAX_BODY_SIZE=4MB make run    # from the sources
 ```
+
+The limit counts the whole body: with `/api/transform`, that is the specification too.
 
 The whole body is held in memory, and a transformation can need about 15 times the size of its
 input, so raise the JVM's heap along with the limit.
