@@ -51,6 +51,26 @@ class MissingValuesTest {
     }
 
     @Test
+    fun `writes only the nulls that are there when a parent is null, missing or not an object`() {
+        val parents =
+            listOf(
+                mapOf("b" to mapOf("n" to null)),
+                mapOf("b" to null),
+                emptyMap<String, Any>(),
+                mapOf("b" to 7),
+                mapOf("b" to listOf(1)),
+                null,
+                5,
+                mapOf("b" to mapOf("n" to 1)),
+            )
+
+        val output = transform(mapOf("a" to parents), Mapping("$.a[*].b.n", "$.o[*].v"))
+
+        val gaps = List(6) { emptyMap<String, Any?>() }
+        assertEquals(mapOf("o" to listOf(mapOf("v" to null)) + gaps + mapOf("v" to 1)), output)
+    }
+
+    @Test
     fun `leaves out a missing field of a list element when JsonPath reads missing leaves as null`() {
         val leafToNull =
             JsonTransformer.builder()

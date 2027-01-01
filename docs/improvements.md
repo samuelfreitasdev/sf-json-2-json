@@ -1,24 +1,13 @@
 # Improvement ideas
 
-Candidates found by reading the code at commit `f6e3443`. None is implemented or promised; each one has an issue. A
-measured cost says what is spent today, not how much a change would gain.
-
-The figures come from [`Candidates.java`](measurements/Candidates.java), on the machine described in
-[measurements](measurements.md), in two runs of:
-
-```bash
-docs/measurements/reproduce.sh candidates
-```
+Candidates found by reading the code at commit `f6e3443`. None is implemented or promised; each one has an issue.
 
 ## Speed
 
-| Idea | What happens today | Measured |
-|------|--------------------|----------|
-| Read explicit `null`s under wildcards without a second, strict read ([#113](https://github.com/samuelfreitasdev/sf-json-2-json/issues/113)) | Each `null` element is read again to tell it from a missing one | 1000 elements: about 1.3 ms with `null`, 0.5 ms with a value |
-
-The times are for the engine alone: in the service, the database and HTTP take their own.
-A benchmark module with JMH would give steadier figures than the timing loops used here, and
-would catch a slowdown before it is merged ([#115](https://github.com/samuelfreitasdev/sf-json-2-json/issues/115)).
+A benchmark module with JMH would give steadier figures than the timing loops of
+[`Candidates.java`](measurements/Candidates.java), run with
+`docs/measurements/reproduce.sh candidates`, and would catch a slowdown before it is merged
+([#115](https://github.com/samuelfreitasdev/sf-json-2-json/issues/115)).
 
 ## Behaviour and features
 
