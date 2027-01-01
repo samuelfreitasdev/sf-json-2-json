@@ -106,9 +106,8 @@ Output:
 
 ### The library
 
-Version 3.2.2 is released here on GitHub, but not on Maven Central yet. Until it is, install it
-in your local Maven repository from the sources (JDK 21+); the default branch, `develop`, builds
-the next snapshot:
+The library is not on Maven Central: install it in your local Maven repository from the sources
+(JDK 21+); the default branch, `develop`, builds the next snapshot:
 
 ```bash
 git clone https://github.com/samuelfreitasdev/sf-json-2-json.git
