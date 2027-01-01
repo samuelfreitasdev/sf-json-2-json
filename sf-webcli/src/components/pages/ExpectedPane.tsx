@@ -1,4 +1,5 @@
 import { ClipboardCheck } from 'lucide-react';
+import { Hinted } from '../Hinted';
 import type { Difference } from '../../lib/jsonDiff';
 import { JsonPane } from '../json/JsonPane';
 import type { PathHighlight } from '../json/highlight';
@@ -48,16 +49,17 @@ export function ExpectedPane({
         <>
           {badge}
           {onUseOutput && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-xs"
-              onClick={onUseOutput}
-              title="Use the current output as the expected one"
-            >
-              <ClipboardCheck />
-              Use output
-            </Button>
+            <Hinted hint="Use the current output as the expected one">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={onUseOutput}
+              >
+                <ClipboardCheck />
+                Use output
+              </Button>
+            </Hinted>
           )}
         </>
       }
