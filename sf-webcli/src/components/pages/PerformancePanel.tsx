@@ -119,6 +119,7 @@ export function PerformancePanel({
             size="sm"
             onClick={onBenchmark}
             disabled={!canBenchmark || !!benchmark}
+            title={`Run the spec ${BENCHMARK_RUNS} times in a row, for steadier medians`}
           >
             {benchmark ? <Loader2 className="animate-spin" /> : <Repeat />}
             {benchmark ? `Running ${benchmark.done}/${benchmark.total}` : `Run ${BENCHMARK_RUNS}×`}
@@ -128,6 +129,7 @@ export function PerformancePanel({
             size="sm"
             onClick={onClear}
             disabled={samples.length === 0 || !!benchmark}
+            title="Forget the runs measured so far"
           >
             <Trash2 />
             Clear

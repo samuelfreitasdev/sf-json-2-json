@@ -288,7 +288,9 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
         description="Run a draft spec on an input with the real engine. Nothing is saved."
       >
         <Select value={selected || DRAFT} onValueChange={loadSpec}>
-          <SelectTrigger className="h-8 w-56" aria-label="Start from a saved spec">
+          <SelectTrigger className="h-8 w-56" aria-label="Start from a saved spec"
+            title="Start from a saved spec, or keep your unsaved draft"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -302,7 +304,11 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
         </Select>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
+            <Button
+              variant="outline"
+              size="sm"
+              title="Load an example spec with an input to run it on"
+            >
               <Sparkles />
               Examples
               <ChevronDown className="opacity-60" />
@@ -335,6 +341,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           pressed={showExpected}
           onPressedChange={setShowExpected}
           aria-label="Compare the output with the expected one"
+          title="Compare the output with an expected one and mark the differences"
           className="px-2.5 text-xs"
         >
           <ListChecks />
@@ -346,18 +353,27 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           pressed={showPerformance}
           onPressedChange={setShowPerformance}
           aria-label="Show how long the runs take"
+          title="Show how long the runs take, and compare them with a pinned baseline"
           className="px-2.5 text-xs"
         >
           <Gauge />
           Performance
         </Toggle>
-        <div className="flex items-center gap-2 px-1">
+        <div
+          className="flex items-center gap-2 px-1"
+          title="Run again by itself shortly after you stop editing the input or the spec"
+        >
           <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
           <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">
             Auto-run
           </Label>
         </div>
-        <Button size="sm" onClick={() => run()} disabled={!ready || running}>
+        <Button
+          size="sm"
+          onClick={() => run()}
+          disabled={!ready || running}
+          title="Run the spec on the input; nothing is saved"
+        >
           {running ? <Loader2 className="animate-spin" /> : <Play />}
           Run
           <kbd className="ml-1 rounded bg-primary-foreground/15 px-1.5 font-sans text-[11px]">
