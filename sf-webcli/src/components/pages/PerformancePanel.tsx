@@ -165,7 +165,7 @@ export function PerformancePanel({
           />
           <Stat
             label="Allocated"
-            value={allocated.length ? formatBytes(percentile(allocated, 50)!) : undefined}
+            value={median(allocated, formatBytes)}
             spread="memory the engine allocated"
             empty={latest ? 'not sent by the server' : undefined}
             change={change(allocated, baseline?.allocated)}
@@ -278,9 +278,9 @@ function RunsTable({ samples, firstRun }: { samples: RunSample[]; firstRun: numb
   );
 }
 
-const median = (values: number[]) => {
+const median = (values: number[], format = formatMs) => {
   const value = percentile(values, 50);
-  return value === undefined ? undefined : formatMs(value);
+  return value === undefined ? undefined : format(value);
 };
 
 /** "p95 6.10 ms · min 5.20 ms", or nothing for a single run. */

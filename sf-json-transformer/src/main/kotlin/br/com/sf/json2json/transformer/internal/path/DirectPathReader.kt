@@ -1,7 +1,15 @@
 package br.com.sf.json2json.transformer.internal.path
 
-/** A value of the input and the segments of the definite path it is at. */
-internal class DirectMatch(val path: List<PathSegment>, val value: Any?)
+/** A [value] of the input and the [segments] of the definite path it is at. */
+internal class Match(
+    val segments: List<PathSegment>,
+    val value: Any?,
+    private val printed: String? = null,
+) {
+    /** The path as text: the one JsonPath [printed], or else written from the segments. */
+    val path: String
+        get() = printed ?: PathSegment.text(segments)
+}
 
 /**
  * Reads a simple wildcard path by walking the parsed input, instead of asking JsonPath for the
@@ -19,9 +27,9 @@ internal object DirectPathReader {
      * What the [compiled] form of [path] matches in [root], in order; null when the path is not
      * simple, or a `[*]` meets an object, which JsonPath reads field by field.
      */
-    fun read(path: String, compiled: List<PathSegment>, root: Any?): List<DirectMatch>? {
+    fun read(path: String, compiled: List<PathSegment>, root: Any?): List<Match>? {
         if (!SIMPLE.matches(path) || (root !is Map<*, *> && root !is List<*>)) return null
-        val found = ArrayList<DirectMatch>()
+        val found = ArrayList<Match>()
         val current = ArrayList<PathSegment>(compiled.size)
         return found.takeIf { walk(root, compiled, current, found) }
     }
@@ -30,10 +38,10 @@ internal object DirectPathReader {
         node: Any?,
         pattern: List<PathSegment>,
         current: MutableList<PathSegment>,
-        found: MutableList<DirectMatch>,
+        found: MutableList<Match>,
     ): Boolean {
         if (current.size == pattern.size) {
-            found += DirectMatch(ArrayList(current), node)
+            found += Match(ArrayList(current), node)
             return true
         }
         val segment = pattern[current.size]

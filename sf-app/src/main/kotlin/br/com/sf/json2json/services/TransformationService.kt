@@ -48,7 +48,7 @@ class TransformationService(
         input: Any,
         direct: Boolean = false,
         allocated: (Long) -> Unit = {},
-    ): Map<String, Any?> = run(allocated) { engine(direct).transform(input, spec) }
+    ): Map<String, Any?> = measured(allocated) { engine(direct).transform(input, spec) }
 
     /** Like [transform], plus the input paths each mapping read and the output paths it wrote. */
     suspend fun trace(
@@ -56,12 +56,12 @@ class TransformationService(
         input: Any,
         direct: Boolean = false,
         allocated: (Long) -> Unit = {},
-    ): TracedTransformation = run(allocated) { engine(direct).trace(input, spec) }
+    ): TracedTransformation = measured(allocated) { engine(direct).trace(input, spec) }
 
     private fun engine(direct: Boolean) = if (direct) directPaths.transformer else transformer
 
     /** Runs [work] off the event loop, and tells what its thread allocated meanwhile. */
-    private suspend fun <T> run(allocated: (Long) -> Unit, work: () -> T): T =
+    private suspend fun <T> measured(allocated: (Long) -> Unit, work: () -> T): T =
         withContext(Dispatchers.Default) {
             val threads = ManagementFactory.getThreadMXBean() as? ThreadMXBean
             val before = threads?.currentThreadAllocatedBytes

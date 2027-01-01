@@ -63,26 +63,13 @@ internal class PathManipulationService(private val directReading: Boolean = fals
 
         // Only with this option does a missing leaf match, with the same null as one in the input.
         val nullsAreExplicit = Option.DEFAULT_PATH_LEAF_TO_NULL !in source.configuration().options
-        val direct =
-            if (directReading && nullsAreExplicit) readDirectly(srcPathTrimmed, source) else null
-        val found: List<Match>
-        val concretes: List<List<PathSegment>>
-        if (direct != null) {
-            found = direct.map { Match(PathSegment.text(it.path), it.value) }
-            concretes = direct.map { it.path }
-        } else {
-            found = matches(srcPathTrimmed, source)
-            concretes = found.map { match ->
-                PathSegment.parse(match.path)?.takeIf { it.size == pattern.size }
-                    ?: return unchanged
-            }
-        }
+        val found = matches(srcPathTrimmed, pattern.size, source) ?: return unchanged
         val target = targetTemplate(dstPathTrimmed, dstWildcards)
         val operands = operands(mapping.operation?.operandPath, source)
 
         val counters = mutableMapOf<List<Int>, Int>()
         return found.mapIndexed { position, match ->
-            val concrete = concretes[position]
+            val concrete = match.segments
             val indexes = wildcardPositions.map { concrete[it].index ?: return unchanged }
             val targetIndexes =
                 if (dstWildcards == srcWildcards) {
@@ -136,23 +123,10 @@ internal class PathManipulationService(private val directReading: Boolean = fals
         source: DocumentContext,
         size: Int,
         positions: List<Int>,
-    ): Map<List<Int>, Any?>? {
-        fun indexes(concrete: List<PathSegment>) = positions.map { concrete[it].index }
-        val direct = if (directReading) readDirectly(path, source) else null
-        val read =
-            direct?.map { indexes(it.path) to it.value }
-                ?: matches(path, source).map { match ->
-                    val concrete =
-                        PathSegment.parse(match.path)?.takeIf { it.size == size } ?: return null
-                    indexes(concrete) to match.value
-                }
-        return read.associate { (at, value) -> at.map { it ?: return null } to value }
-    }
-
-    private fun readDirectly(path: String, source: DocumentContext): List<DirectMatch>? {
-        val compiled = PathSegment.parse(JsonPath.compile(path).path) ?: return null
-        return DirectPathReader.read(path, compiled, source.json<Any?>())
-    }
+    ): Map<List<Int>, Any?>? =
+        matches(path, size, source)?.associate { match ->
+            positions.map { match.segments[it].index ?: return null } to match.value
+        }
 
     /**
      * The segments of [target], with its [wildcards] `[*]` left to resolve; null when it would not
@@ -203,27 +177,38 @@ internal class PathManipulationService(private val directReading: Boolean = fals
         return target.replace(WILDCARD, "[$index]")
     }
 
-    /** A definite [path] that a path matched, and the [value] it has. */
-    private class Match(val path: String, val value: Any?)
-
     /**
      * What [path] matches in [source], in order: the same paths as [concretePaths], with their
-     * values, from one read.
+     * values, from one read. Null when one of them does not have [size] segments.
      */
-    private fun matches(path: String, source: DocumentContext): List<Match> {
+    private fun matches(path: String, size: Int, source: DocumentContext): List<Match>? {
+        if (directReading)
+            readDirectly(path, source)?.let {
+                return it
+            }
         val found = mutableListOf<Match>()
+        var aligned = true
         val configuration =
             source
                 .configuration()
                 .addOptions(Option.SUPPRESS_EXCEPTIONS)
                 .addEvaluationListeners(
                     {
-                        found += Match(it.path(), it.result())
+                        val segments = PathSegment.parse(it.path())?.takeIf { s -> s.size == size }
+                        if (segments == null) aligned = false
+                        else found += Match(segments, it.result(), it.path())
                         EvaluationListener.EvaluationContinuation.CONTINUE
                     },
                 )
         JsonPath.using(configuration).parse(source.json<Any?>()).read<Any?>(path)
-        return found
+        return found.takeIf { aligned }
+    }
+
+    private fun readDirectly(path: String, source: DocumentContext): List<Match>? {
+        // With this option a missing leaf matches too, which only JsonPath does.
+        if (Option.DEFAULT_PATH_LEAF_TO_NULL in source.configuration().options) return null
+        val compiled = PathSegment.parse(JsonPath.compile(path).path) ?: return null
+        return DirectPathReader.read(path, compiled, source.json<Any?>())
     }
 
     /** Returns the normalized definite paths (e.g. `$[0]['a'][1]`) matched by [path]. */
