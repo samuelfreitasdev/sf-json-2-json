@@ -4,6 +4,7 @@ import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
 import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
+import br.com.sf.json2json.transformer.internal.path.DirectPathManipulationService
 import br.com.sf.json2json.transformer.internal.path.PathManipulationService
 import br.com.sf.json2json.transformer.internal.processor.ProcessorRegistry
 import br.com.sf.json2json.transformer.internal.processor.builtInProcessors
@@ -49,7 +50,8 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
                 builder.nullValuePolicy,
                 operators = operatorRegistry,
             ),
-            PathManipulationService(builder.directPathReading),
+            if (builder.directPathReading) DirectPathManipulationService()
+            else PathManipulationService(),
         )
 
     /**

@@ -10,7 +10,7 @@ import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
 
 /** Handles path manipulation operations like wildcard expansion. */
-internal class PathManipulationService(private val directReading: Boolean = false) {
+internal open class PathManipulationService {
 
     /**
      * Expands a wildcard mapping into definite mappings, one per element matched in [source].
@@ -181,11 +181,7 @@ internal class PathManipulationService(private val directReading: Boolean = fals
      * What [path] matches in [source], in order: the same paths as [concretePaths], with their
      * values, from one read. Null when one of them does not have [size] segments.
      */
-    private fun matches(path: String, size: Int, source: DocumentContext): List<Match>? {
-        if (directReading)
-            readDirectly(path, source)?.let {
-                return it
-            }
+    protected open fun matches(path: String, size: Int, source: DocumentContext): List<Match>? {
         val found = mutableListOf<Match>()
         var aligned = true
         val configuration =
@@ -202,13 +198,6 @@ internal class PathManipulationService(private val directReading: Boolean = fals
                 )
         JsonPath.using(configuration).parse(source.json<Any?>()).read<Any?>(path)
         return found.takeIf { aligned }
-    }
-
-    private fun readDirectly(path: String, source: DocumentContext): List<Match>? {
-        // With this option a missing leaf matches too, which only JsonPath does.
-        if (Option.DEFAULT_PATH_LEAF_TO_NULL in source.configuration().options) return null
-        val compiled = PathSegment.parse(JsonPath.compile(path).path) ?: return null
-        return DirectPathReader.read(path, compiled, source.json<Any?>())
     }
 
     /** Returns the normalized definite paths (e.g. `$[0]['a'][1]`) matched by [path]. */
