@@ -35,6 +35,8 @@ tasks {
 
     withType<Test> {
         useJUnitPlatform()
+        // A test that hangs fails with its name instead of holding the build until CI gives up.
+        systemProperty("junit.jupiter.execution.timeout.default", "2 m")
     }
 }
 

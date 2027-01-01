@@ -25,7 +25,7 @@ jobs:
         java: ["21", "25"]
     name: ${{ matrix.java == '21' && 'Build and test' || format('Build and test (JDK {0})', matrix.java) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:

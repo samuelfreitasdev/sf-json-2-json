@@ -7,11 +7,10 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.ComponentScan
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import org.testcontainers.postgresql.PostgreSQLContainer
 
 /**
  * Boots only the R2DBC adapter (auto-configured connection, Flyway and the repositories of the
- * adapters package) against a PostgreSQL container started once for the whole run.
+ * adapters package) against the [SharedPostgres] container.
  */
 @SpringBootTest(classes = [RepositoryTest.Config::class])
 abstract class RepositoryTest {
@@ -23,7 +22,7 @@ abstract class RepositoryTest {
     class Config
 
     companion object {
-        private val postgres = PostgreSQLContainer("postgres:alpine").apply { start() }
+        private val postgres = SharedPostgres.container
 
         @DynamicPropertySource
         @JvmStatic
