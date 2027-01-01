@@ -33,10 +33,12 @@ internal class TransformationExecutor(
         writes: MutableList<TracedWrite>? = null,
     ) {
         val mapping = prepared.mapping
-        val trace = writes?.let { WriteTrace(it, mapping, jsonContext) }
+        val trace = writes?.let {
+            WriteTrace(it, prepared.sourcePath, prepared.operation?.operandPath, jsonContext)
+        }
         val sourceResult =
             prepared.value?.let {
-                sourceValueExtractor.element(it, mapping.source!!, configuration)
+                sourceValueExtractor.element(it, prepared.sourcePath!!, configuration)
             }
                 ?: if (prepared.explicitNull) SourceValueExtractor.EXPLICIT_NULL
                 else
@@ -45,6 +47,7 @@ internal class TransformationExecutor(
                         jsonContext,
                         configuration,
                         prepared.source,
+                        prepared.sourcePath,
                     )
         var srcValue = sourceResult.value
 
@@ -53,7 +56,7 @@ internal class TransformationExecutor(
         if (srcValue == null && sourceResult.isExplicitNull) {
             if (nullValuePolicy == NullValuePolicy.WRITE) {
                 write(prepared, null, inputObject)
-                trace?.wrote(mapping.target)
+                trace?.wrote(prepared.targetPath)
             }
             return
         }
@@ -75,10 +78,9 @@ internal class TransformationExecutor(
         srcValue =
             applyOperation(
                 srcValue,
-                mapping,
+                prepared,
                 jsonContext,
                 sourceResult.isConstant,
-                prepared.operand,
             )
 
         // A binary operation without its operand is skipped, like a mapping without its source
@@ -97,7 +99,9 @@ internal class TransformationExecutor(
         output: DocumentContext,
         writes: MutableList<TracedWrite>? = null,
     ) {
-        val trace = writes?.let { WriteTrace(it, mapping, output) }
+        val trace = writes?.let {
+            WriteTrace(it, mapping.source, mapping.operation?.operandPath, output)
+        }
         val value = mapping.constant
         for (target in pathManipulationService.elementPaths(mapping.target, output)) {
             deeplySet(output, JsonPath.compile(target), value)
@@ -107,19 +111,18 @@ internal class TransformationExecutor(
 
     private fun applyOperation(
         srcValue: Any?,
-        mapping: Mapping,
+        prepared: PreparedMapping,
         jsonContext: DocumentContext,
         srcValueIsConstant: Boolean,
-        prepared: Lazy<Any?>?,
     ): Any? {
-        val operation = mapping.operation
+        val operation = prepared.mapping.operation
         if (srcValueIsConstant || operation == null) return srcValue
 
         // The spec validation already rejected unknown operators.
         val operator = operators[operation.operator] ?: return srcValue
         val operand =
-            if (prepared != null) prepared.value
-            else sourceValueExtractor.extractOperand(operation, jsonContext)
+            if (prepared.operand != null) prepared.operand.value
+            else sourceValueExtractor.extractOperand(prepared.operation!!, jsonContext)
         if (operand == null && !operator.unary) return MISSING_OPERAND
 
         // A list (from a deep scan, a filter or a list value) is operated on element by element,
@@ -135,25 +138,23 @@ internal class TransformationExecutor(
         configuration: Configuration,
         trace: WriteTrace?,
     ) {
-        val target = prepared.mapping.target
-
         // A target already split has no wildcard left.
         if (
             prepared.target == null &&
                 configuration.jsonProvider().isArray(srcValue) &&
-                isArrayWildCard(target)
+                isArrayWildCard(prepared.targetPath)
         ) {
-            setArrayValues(srcValue, target, inputObject, configuration, trace)
+            setArrayValues(srcValue, prepared.targetPath, inputObject, configuration, trace)
         } else {
             write(prepared, srcValue, inputObject)
-            trace?.wrote(target)
+            trace?.wrote(prepared.targetPath)
         }
     }
 
     /** Writes [value] at the target of [prepared], split already or compiled now. */
     private fun write(prepared: PreparedMapping, value: Any?, output: DocumentContext) {
         if (prepared.target != null) deeplySet(output, prepared.target, value)
-        else deeplySet(output, JsonPath.compile(prepared.mapping.target), value)
+        else deeplySet(output, JsonPath.compile(prepared.targetPath), value)
     }
 
     private fun setArrayValues(
@@ -180,11 +181,12 @@ internal class TransformationExecutor(
     /** Records each value written for one mapping, with the input paths it came from. */
     private inner class WriteTrace(
         private val writes: MutableList<TracedWrite>,
-        mapping: Mapping,
+        sourcePath: String?,
+        operandPath: String?,
         jsonContext: DocumentContext,
     ) {
-        private val sources = sourcePathTracer.paths(mapping.source, jsonContext)
-        private val operands = sourcePathTracer.paths(mapping.operation?.operandPath, jsonContext)
+        private val sources = sourcePathTracer.paths(sourcePath, jsonContext)
+        private val operands = sourcePathTracer.paths(operandPath, jsonContext)
 
         fun wrote(target: String) {
             writes += TracedWrite(sources, sourcePathTracer.normalize(target), operands)

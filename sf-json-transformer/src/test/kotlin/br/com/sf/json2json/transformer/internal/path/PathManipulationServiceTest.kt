@@ -51,7 +51,7 @@ class PathManipulationServiceTest {
 
         assertEquals(listOf("a", "b", "c", "d"), expanded.map { it.value })
         assertEquals(
-            expanded.map { JsonPath.compile(it.mapping.target).path },
+            expanded.map { JsonPath.compile(it.targetPath).path },
             expanded.map { PathSegment.text(it.target!!) },
         )
     }

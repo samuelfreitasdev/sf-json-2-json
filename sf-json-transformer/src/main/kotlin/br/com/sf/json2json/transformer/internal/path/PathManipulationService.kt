@@ -1,7 +1,6 @@
 package br.com.sf.json2json.transformer.internal.path
 
 import br.com.sf.json2json.core.transformer.model.Mapping
-import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.transformer.internal.run.SourceValueExtractor
 import br.com.sf.json2json.transformer.internal.run.TransformationExecutor
 import com.jayway.jsonpath.DocumentContext
@@ -32,7 +31,7 @@ internal open class PathManipulationService {
         dstPath: String,
         source: DocumentContext,
     ): List<Mapping> =
-        expand(Mapping(source = srcPath, target = dstPath), source).map { it.mapping }
+        expand(Mapping(source = srcPath, target = dstPath), source).map { it.toMapping() }
 
     /**
      * Expands [mapping] like [expandArrayPaths] and carries its lookup and operation to every
@@ -48,8 +47,8 @@ internal open class PathManipulationService {
         val dstPath = mapping.target
         val srcPathTrimmed = JsonPathWildcardUtil.tidy(srcPath)
         val dstPathTrimmed = JsonPathWildcardUtil.tidy(dstPath)
-        val unchanged =
-            listOf(PreparedMapping(mapping.copy(source = srcPathTrimmed, target = dstPathTrimmed)))
+        val tidied = mapping.copy(source = srcPathTrimmed, target = dstPathTrimmed)
+        val unchanged = listOf(PreparedMapping(tidied))
 
         val srcWildcards = countWildcards(srcPathTrimmed)
         val dstWildcards = countWildcards(dstPathTrimmed)
@@ -80,18 +79,17 @@ internal open class PathManipulationService {
                     prefix + counter
                 }
             PreparedMapping(
-                mapping.copy(
-                    // JsonPath prints keys unescaped: escape the rare ones it could not read back.
-                    source =
-                        if (concrete.any { it.needsEscaping }) PathSegment.text(concrete)
-                        else match.path,
-                    target = replaceWildcards(dstPathTrimmed, targetIndexes),
-                    operation = mapping.operation?.withOperandAt(indexes),
-                ),
+                tidied,
                 match.value,
                 target?.let { resolve(it, targetIndexes) },
                 operands?.invoke(indexes),
                 explicitNull = nullsAreExplicit && match.value == null,
+                // JsonPath prints keys unescaped: escape the rare ones it could not read back.
+                sourcePath =
+                    if (concrete.any { it.needsEscaping }) PathSegment.text(concrete)
+                    else match.path,
+                sourceIndexes = indexes,
+                targetIndexes = targetIndexes,
             )
         }
     }
@@ -134,7 +132,7 @@ internal open class PathManipulationService {
      * target as before and gets the same error.
      */
     private fun targetTemplate(target: String, wildcards: Int): List<PathSegment>? {
-        if (!JsonPath.compile(replaceWildcards(target, List(wildcards) { 0 })).isDefinite) {
+        if (!JsonPath.compile(target.replace(WILDCARD, "[0]")).isDefinite) {
             return null
         }
         val segments = PathSegment.parse(JsonPath.compile(target).path) ?: return null
@@ -149,13 +147,6 @@ internal open class PathManipulationService {
         return template.map {
             if (it === PathSegment.WILDCARD) PathSegment.index(indexes[next++]) else it
         }
-    }
-
-    private fun Operation.withOperandAt(indexes: List<Int>): Operation {
-        val operand = operandPath ?: return this
-        val wildcards = countWildcards(operand)
-        if (wildcards == 0 || wildcards > indexes.size) return this
-        return copy(operandPath = replaceWildcards(operand, indexes.take(wildcards)))
     }
 
     /**
@@ -209,27 +200,11 @@ internal open class PathManipulationService {
             ?: emptyList()
     }
 
-    /** Replaces each `[*]` of [path], left to right, with the corresponding entry of [indexes]. */
-    private fun replaceWildcards(path: String, indexes: List<Int>): String {
-        val result = StringBuilder()
-        var from = 0
-        for (index in indexes) {
-            val at = path.indexOf(WILDCARD, from)
-            result.append(path, from, at).append('[').append(index).append(']')
-            from = at + WILDCARD.length
-        }
-        return result.append(path, from, path.length).toString()
-    }
-
-    private fun countWildcards(path: String): Int =
-        path.windowed(WILDCARD.length).count { it == WILDCARD }
-
     /** Splits a normalized JsonPath (`$[*]['a']['b'][0]`) into its bracket segments. */
     private fun segments(normalizedPath: String): List<String> =
         SEGMENT.findAll(normalizedPath).map { it.value }.toList()
 
     private companion object {
-        const val WILDCARD = "[*]"
         val INDEX = Regex("""\[\d+]""")
         val SEGMENT = Regex("""\['(?:[^'\\]|\\.)*'\]|\[[^\]]*\]""")
     }
