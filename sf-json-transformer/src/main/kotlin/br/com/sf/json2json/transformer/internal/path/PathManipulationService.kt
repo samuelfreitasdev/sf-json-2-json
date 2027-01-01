@@ -34,10 +34,10 @@ internal open class PathManipulationService {
         expand(Mapping(source = srcPath, target = dstPath), source).map { it.toMapping() }
 
     /**
-     * Expands [mapping] like [expandArrayPaths] and carries its lookup and operation to every
-     * expanded mapping. The `[*]` of an operand path (`operation.operandPath`) take the leading
-     * source indexes, so `$[*].items[*].price` times `$[*].items[*].qty` multiplies the fields of
-     * the same item, and `$[*].rate` reads the rate of the item's parent.
+     * Expands [mapping] like [expandArrayPaths] and carries its lookup and operations to every
+     * expanded mapping. The `[*]` of an operand path (`operandPath`) take the leading source
+     * indexes, so `$[*].items[*].price` times `$[*].items[*].qty` multiplies the fields of the same
+     * item, and `$[*].rate` reads the rate of the item's parent.
      *
      * Each element comes with its source value, read with all the others in one pass, and its
      * target split into segments, so neither path is compiled again for each element.
@@ -64,7 +64,7 @@ internal open class PathManipulationService {
         val nullsAreExplicit = Option.DEFAULT_PATH_LEAF_TO_NULL !in source.configuration().options
         val found = matches(srcPathTrimmed, pattern.size, source) ?: return unchanged
         val target = targetTemplate(dstPathTrimmed, dstWildcards)
-        val operands = operands(mapping.operation?.operandPath, source)
+        val operands = mapping.steps.map { operands(it.operandPath, source) }
 
         val counters = mutableMapOf<List<Int>, Int>()
         return found.mapIndexed { position, match ->
@@ -82,7 +82,7 @@ internal open class PathManipulationService {
                 tidied,
                 match.value,
                 target?.let { resolve(it, targetIndexes) },
-                operands?.invoke(indexes),
+                operands.map { it?.invoke(indexes) },
                 explicitNull = nullsAreExplicit && match.value == null,
                 // JsonPath prints keys unescaped: escape the rare ones it could not read back.
                 sourcePath =

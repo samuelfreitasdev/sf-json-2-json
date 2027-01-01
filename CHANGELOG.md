@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A mapping can apply several operations in order with `operations`, in place of `operation`
+  ([#150](https://github.com/samuelfreitasdev/sf-json-2-json/pull/150))
+
 ### Changed
 
 - Wildcard paths over lists inside lists allocate less and run faster: the segments of the first

@@ -1,0 +1,18 @@
+{
+  "description": "A mapping with operations applies them in order, reading each operand path per element",
+  "input": { "items": [ { "price": 10, "qty": 3, "fee": 1 }, { "price": 4, "qty": 2, "fee": 2 } ] },
+  "spec": {
+    "mappings": [
+      {
+        "source": "$.items[*].price",
+        "target": "$.totals[*]",
+        "operations": [
+          { "operator": "MULTIPLY", "operandPath": "$.items[*].qty" },
+          { "operator": "ADD", "operandPath": "$.items[*].fee" },
+          { "operator": "SUBTRACT", "operand": 5 }
+        ]
+      }
+    ]
+  },
+  "expected": { "totals": [ 26, 5 ] }
+}

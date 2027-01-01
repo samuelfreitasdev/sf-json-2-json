@@ -2,6 +2,7 @@ package br.com.sf.json2json.transformer.internal.run
 
 import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.core.transformer.model.MappingSpec
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.core.transformer.model.TracedWrite
 import br.com.sf.json2json.transformer.NullValuePolicy
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
@@ -9,6 +10,7 @@ import br.com.sf.json2json.transformer.internal.path.JsonPathUtils.Companion.dee
 import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil.isArrayWildCard
 import br.com.sf.json2json.transformer.internal.path.PathManipulationService
 import br.com.sf.json2json.transformer.internal.path.PreparedMapping
+import br.com.sf.json2json.transformer.internal.path.steps
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.JsonPath
@@ -34,7 +36,7 @@ internal class TransformationExecutor(
     ) {
         val mapping = prepared.mapping
         val trace = writes?.let {
-            WriteTrace(it, prepared.sourcePath, prepared.operation?.operandPath, jsonContext)
+            WriteTrace(it, prepared.sourcePath, prepared.steps, jsonContext)
         }
         val sourceResult =
             prepared.value?.let {
@@ -75,13 +77,9 @@ internal class TransformationExecutor(
                 configuration,
             )
 
-        srcValue =
-            applyOperation(
-                srcValue,
-                prepared,
-                jsonContext,
-                sourceResult.isConstant,
-            )
+        if (!sourceResult.isConstant) {
+            srcValue = applyOperations(srcValue, prepared, jsonContext)
+        }
 
         // A binary operation without its operand is skipped, like a mapping without its source
         if (srcValue === MISSING_OPERAND) return
@@ -100,7 +98,7 @@ internal class TransformationExecutor(
         writes: MutableList<TracedWrite>? = null,
     ) {
         val trace = writes?.let {
-            WriteTrace(it, mapping.source, mapping.operation?.operandPath, output)
+            WriteTrace(it, mapping.source, mapping.steps, output)
         }
         val value = mapping.constant
         for (target in pathManipulationService.elementPaths(mapping.target, output)) {
@@ -109,26 +107,31 @@ internal class TransformationExecutor(
         }
     }
 
-    private fun applyOperation(
+    /**
+     * [srcValue] after every operation, or [MISSING_OPERAND] when one of them lacks its operand.
+     */
+    private fun applyOperations(
         srcValue: Any?,
         prepared: PreparedMapping,
         jsonContext: DocumentContext,
-        srcValueIsConstant: Boolean,
     ): Any? {
-        val operation = prepared.mapping.operation
-        if (srcValueIsConstant || operation == null) return srcValue
+        var value = srcValue
+        prepared.mapping.steps.forEachIndexed { step, operation ->
+            // The spec validation already rejected unknown operators.
+            val operator = operators[operation.operator] ?: return@forEachIndexed
+            val ready = prepared.operands.getOrNull(step)
+            val operand =
+                if (ready != null) ready.value
+                else sourceValueExtractor.extractOperand(prepared.resolve(operation), jsonContext)
+            if (operand == null && !operator.unary) return MISSING_OPERAND
 
-        // The spec validation already rejected unknown operators.
-        val operator = operators[operation.operator] ?: return srcValue
-        val operand =
-            if (prepared.operand != null) prepared.operand.value
-            else sourceValueExtractor.extractOperand(prepared.operation!!, jsonContext)
-        if (operand == null && !operator.unary) return MISSING_OPERAND
-
-        // A list (from a deep scan, a filter or a list value) is operated on element by element,
-        // as a lookup translates it.
-        fun apply(value: Any?) = operator.apply(value, operand)
-        return if (srcValue is List<*>) srcValue.map(::apply) else apply(srcValue)
+            // A list (from a deep scan, a filter or a list value) is operated on element by
+            // element, as a lookup translates it.
+            fun apply(element: Any?) = operator.apply(element, operand)
+            val current = value
+            value = if (current is List<*>) current.map(::apply) else apply(current)
+        }
+        return value
     }
 
     private fun setTargetValue(
@@ -174,7 +177,7 @@ internal class TransformationExecutor(
     }
 
     private companion object {
-        /** What [applyOperation] returns when the operand is missing. */
+        /** What [applyOperations] returns when an operand is missing. */
         val MISSING_OPERAND = Any()
     }
 
@@ -182,11 +185,12 @@ internal class TransformationExecutor(
     private inner class WriteTrace(
         private val writes: MutableList<TracedWrite>,
         sourcePath: String?,
-        operandPath: String?,
+        steps: List<Operation>,
         jsonContext: DocumentContext,
     ) {
         private val sources = sourcePathTracer.paths(sourcePath, jsonContext)
-        private val operands = sourcePathTracer.paths(operandPath, jsonContext)
+        private val operands =
+            steps.flatMap { sourcePathTracer.paths(it.operandPath, jsonContext) }.distinct()
 
         fun wrote(target: String) {
             writes += TracedWrite(sources, sourcePathTracer.normalize(target), operands)

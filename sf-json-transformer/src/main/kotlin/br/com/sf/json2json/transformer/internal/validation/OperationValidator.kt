@@ -1,6 +1,7 @@
 package br.com.sf.json2json.transformer.internal.validation
 
 import br.com.sf.json2json.core.transformer.model.Mapping
+import br.com.sf.json2json.core.transformer.model.Operation
 import br.com.sf.json2json.transformer.ErrorCode
 import br.com.sf.json2json.transformer.ValidationError
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
@@ -8,13 +9,21 @@ import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil
 import com.jayway.jsonpath.JsonPath
 
 /**
- * Checks a mapping's `operation`: a known operator on a source, the operand it needs (one, or none
- * for a unary operator), a valid operand path and a scalar operand. One error per problem.
+ * Checks a mapping's `operation` or `operations`, which are exclusive: a known operator on a
+ * source, the operand it needs (one, or none for a unary operator), a valid operand path and a
+ * scalar operand. One error per problem.
  */
 internal class OperationValidator(private val operators: OperatorRegistry) : MappingRule {
 
-    override fun validate(mapping: Mapping): List<ValidationError> {
-        val operation = mapping.operation ?: return emptyList()
+    override fun validate(mapping: Mapping): List<ValidationError> = buildList {
+        if (mapping.operation != null && mapping.operations != null)
+            add(ValidationError.of(ErrorCode.AMBIGUOUS_OPERATION))
+        listOfNotNull(mapping.operation).plus(mapping.operations.orEmpty()).forEach {
+            addAll(validate(it, mapping))
+        }
+    }
+
+    private fun validate(operation: Operation, mapping: Mapping): List<ValidationError> {
         val name = operation.operator
         val path = operation.operandPath
         val constant = operation.operand

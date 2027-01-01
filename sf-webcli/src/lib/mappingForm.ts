@@ -42,7 +42,7 @@ export function parseLiteral(text: string): unknown {
   return text;
 }
 
-/** [mapping] with only the fields it uses: source or constant, target, lookup, operation. */
+/** [mapping] with only the fields it uses: source or constant, target, lookup, operations. */
 export function clean(mapping: Mapping): Mapping {
   const fromPath = typeof mapping.source === 'string';
   const operation = mapping.operation?.operator ? cleanOperation(mapping.operation) : undefined;
@@ -52,6 +52,7 @@ export function clean(mapping: Mapping): Mapping {
     ...(fromPath ? {} : { constant: mapping.constant ?? '' }),
     ...(mapping.lookup ? { lookup: mapping.lookup } : {}),
     ...(operation ? { operation } : {}),
+    ...(mapping.operations ? { operations: mapping.operations } : {}),
   };
 }
 

@@ -1,0 +1,15 @@
+{
+  "description": "rejects a mapping with both operation and operations",
+  "input": { "a": 1 },
+  "spec": {
+    "mappings": [
+      {
+        "source": "$.a",
+        "target": "$.b",
+        "operation": { "operator": "ADD", "operand": 1 },
+        "operations": [ { "operator": "ADD", "operand": 2 } ]
+      }
+    ]
+  },
+  "expectedError": "SpecValidationException"
+}

@@ -80,7 +80,8 @@ export function MappingsList({ mappings, trace, highlight, onClose }: MappingsLi
 /** "$.order.id → $.invoice.number · DIVIDE", or "BRL → $.invoice.currency" for a constant. */
 function describe(mapping: Mapping) {
   const from = mapping.source ?? JSON.stringify(mapping.constant ?? null);
-  const extras = [mapping.operation?.operator, mapping.lookup && `lookup ${mapping.lookup}`]
+  const operators = mapping.operations?.map((o) => o.operator) ?? [mapping.operation?.operator];
+  const extras = [...operators, mapping.lookup && `lookup ${mapping.lookup}`]
     .filter(Boolean)
     .join(' · ');
   return `${from} → ${mapping.target}${extras ? ` · ${extras}` : ''}`;
