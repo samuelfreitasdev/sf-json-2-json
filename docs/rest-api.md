@@ -16,7 +16,7 @@ curl -s localhost:8080/api/transform -H 'Content-Type: application/json' -d '{
   "input": { "order": { "id": "ORD-1" } },
   "specification": { "mappings": [{ "source": "$.order.id", "target": "$.invoice.number" }] }
 }'
-# { "invoice" : { "number" : "ORD-1" } }
+# {"invoice":{"number":"ORD-1"}}
 ```
 
 The two draft endpoints, `/api/transform` and `/api/transform/trace`, tell how long the engine
@@ -24,6 +24,8 @@ took in a [`Server-Timing`](https://developer.mozilla.org/docs/Web/HTTP/Headers/
 header, in milliseconds: `Server-Timing: transform;dur=5.432`. It counts the transformation only,
 not the network or the reading and writing of the JSON bodies; browsers show it in their network
 tools.
+
+Their responses have no indentation; `?compact=false` indents them.
 
 ## Specs
 

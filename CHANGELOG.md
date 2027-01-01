@@ -8,6 +8,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The service sends its JSON responses without indentation, so large ones are smaller; the
+  Debugger's **Compact response** switch, or `compact=false` on `/api/transform` and
+  `/api/transform/trace`, brings the indented form back
+- The service reads simple wildcard paths directly by default; the Debugger's **Direct paths**
+  switch, or `directPaths=false`, reads them with JsonPath
 - A `Map` or `List` input is copied only where the mappings read it, so a spec that reads a small
   part of its input runs faster and allocates less; paths with deep scans, filters or functions,
   and specs with pre-processors, still copy all of it

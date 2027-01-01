@@ -1,7 +1,6 @@
 package br.com.sf.json2json.controller
 
 import br.com.sf.json2json.core.transformer.model.MappingSpec
-import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.services.TransformationService
 import java.util.Locale
 import kotlin.time.DurationUnit
@@ -13,9 +12,14 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.util.RawValue
 
 @RestController
-class TransformationController(private val transformationService: TransformationService) {
+class TransformationController(
+    private val transformationService: TransformationService,
+    private val mapper: ObjectMapper,
+) {
 
     /** Runs the active version of a saved specification over the request body. */
     @PostMapping(
@@ -29,22 +33,25 @@ class TransformationController(private val transformationService: Transformation
 
     /**
      * Runs a specification sent with its input, without saving it: used to try a draft. The
-     * `Server-Timing` header tells how long the engine took (see [timed]).
+     * `Server-Timing` header tells how long the engine took (see [timed]). The response is indented
+     * only with `compact=false`.
      */
     @PostMapping("/api/transform", produces = [MediaType.APPLICATION_JSON_VALUE])
     suspend fun transform(
         @RequestBody request: TransformRequest,
         response: ServerHttpResponse,
-        @RequestParam(defaultValue = "false") directPaths: Boolean,
-    ): Map<String, Any?> =
+        @RequestParam(defaultValue = "true") directPaths: Boolean,
+        @RequestParam(defaultValue = "true") compact: Boolean,
+    ): Any =
         timed(response) {
-            transformationService.transform(
-                request.specification,
-                request.input,
-                directPaths,
-                response::allocated,
-            )
-        }
+                transformationService.transform(
+                    request.specification,
+                    request.input,
+                    directPaths,
+                    response::allocated,
+                )
+            }
+            .body(compact)
 
     /**
      * Like `/api/transform`, and also tells, for each mapping (by its index in `mappings`), the
@@ -54,16 +61,18 @@ class TransformationController(private val transformationService: Transformation
     suspend fun trace(
         @RequestBody request: TransformRequest,
         response: ServerHttpResponse,
-        @RequestParam(defaultValue = "false") directPaths: Boolean,
-    ): TracedTransformation =
+        @RequestParam(defaultValue = "true") directPaths: Boolean,
+        @RequestParam(defaultValue = "true") compact: Boolean,
+    ): Any =
         timed(response) {
-            transformationService.trace(
-                request.specification,
-                request.input,
-                directPaths,
-                response::allocated,
-            )
-        }
+                transformationService.trace(
+                    request.specification,
+                    request.input,
+                    directPaths,
+                    response::allocated,
+                )
+            }
+            .body(compact)
 
     /**
      * Runs [transformation] and adds how long it took to the `Server-Timing` header, as
@@ -83,6 +92,11 @@ class TransformationController(private val transformationService: Transformation
         )
         return value
     }
+
+    /** The value for the codec to write, or, to indent it, its JSON written here. */
+    private fun Any.body(compact: Boolean): Any =
+        if (compact) this
+        else RawValue(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(this))
 
     data class TransformRequest(val specification: MappingSpec, val input: Any)
 }

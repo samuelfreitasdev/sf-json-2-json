@@ -94,8 +94,9 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [expectedJson, setExpectedJson] = useSessionState('debugger.expected', '');
   const [showExpected, setShowExpected] = useSessionState('debugger.showExpected', false);
   const [autoRun, setAutoRun] = useSessionState('debugger.autoRun', true);
-  // Prototype: run with the engine's direct path reading, to compare the two in Performance.
-  const [directPaths, setDirectPaths] = useSessionState('debugger.directPaths', false);
+  // Engine and response options, on by default: turn one off to compare in Performance.
+  const [directPaths, setDirectPaths] = useSessionState('debugger.directPaths', true);
+  const [compact, setCompact] = useSessionState('debugger.compact', true);
   const [mode, setMode] = useSessionState<HighlightMode>('debugger.highlight', 'off');
   const [inputView, setInputView] = useSessionState<InputView>('debugger.inputView', 'original');
   const [result, setResult] = useState<Result | null>(null);
@@ -122,7 +123,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const spec = specJson.trim() ? parseJson(specJson) : null;
   const input = inputJson.trim() ? parseJson(inputJson) : null;
   const ready = !!spec?.ok && !!input?.ok;
-  const current = specJson + '\u0000' + inputJson + '\u0000' + directPaths;
+  const current = specJson + '\u0000' + inputJson + '\u0000' + directPaths + compact;
   const stale = !!result && ranWith !== current;
   const trace = result?.kind === 'output' && !stale ? (result.trace ?? null) : null;
   const highlight = useMappingHighlight(mode, trace);
@@ -200,8 +201,8 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       const wantsTrace = mode !== 'off' || showMappings;
       const traced = wantsTrace || (model.preProcessors?.length ?? 0) > 0;
       const { value, timing } = traced
-        ? await api.trace(model, input.value, directPaths)
-        : await api.transform(model, input.value, directPaths);
+        ? await api.trace(model, input.value, directPaths, compact)
+        : await api.transform(model, input.value, directPaths, compact);
       const { output, trace, input: read } = traced
         ? (value as TracedTransformation)
         : { output: value, trace: undefined, input: undefined };
@@ -240,7 +241,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       setRanWith(current);
       setRunning(false);
     }
-  }, [spec, input, current, mode, showMappings, directPaths]);
+  }, [spec, input, current, mode, showMappings, directPaths, compact]);
 
   /** Runs the same spec and input several times in a row, for steadier statistics. */
   const runRepeatedly = async () => {
@@ -363,11 +364,20 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
         </Toggle>
         <div
           className="flex items-center gap-2 px-1"
-          title="Prototype: on, the engine walks the input for simple wildcard paths instead of asking JsonPath for them. Same output, less memory and time"
+          title="On, the engine walks the input for simple wildcard paths instead of asking JsonPath for them. Same output, less memory and time"
         >
           <Switch id="direct-paths" checked={directPaths} onCheckedChange={setDirectPaths} />
           <Label htmlFor="direct-paths" className="text-sm font-normal text-muted-foreground">
             Direct paths
+          </Label>
+        </div>
+        <div
+          className="flex items-center gap-2 px-1"
+          title="On, the response has no indentation, so it is smaller and quicker to send. The output pane looks the same either way"
+        >
+          <Switch id="compact" checked={compact} onCheckedChange={setCompact} />
+          <Label htmlFor="compact" className="text-sm font-normal text-muted-foreground">
+            Compact response
           </Label>
         </div>
         <div

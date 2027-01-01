@@ -124,15 +124,15 @@ export const api = {
   remove: (name: string) => request<void>(spec(name), { method: 'DELETE' }),
 
   /** Runs a spec that does not need to be saved: used to debug a draft. */
-  transform: (specification: MappingSpec, input: unknown, directPaths = false) =>
-    measured<unknown>(`/transform?directPaths=${directPaths}`, {
+  transform: (specification: MappingSpec, input: unknown, directPaths = true, compact = true) =>
+    measured<unknown>(`/transform?directPaths=${directPaths}&compact=${compact}`, {
       method: 'POST',
       body: json({ specification, input }),
     }),
 
   /** Like `transform`, plus the input paths each mapping read and the output paths it wrote. */
-  trace: (specification: MappingSpec, input: unknown, directPaths = false) =>
-    measured<TracedTransformation>(`/transform/trace?directPaths=${directPaths}`, {
+  trace: (specification: MappingSpec, input: unknown, directPaths = true, compact = true) =>
+    measured<TracedTransformation>(`/transform/trace?directPaths=${directPaths}&compact=${compact}`, {
       method: 'POST',
       body: json({ specification, input }),
     }),
