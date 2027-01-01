@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- A compiled spec compiles the paths of each mapping once, so mappings without wildcards run
+  faster
+  ([#132](https://github.com/samuelfreitasdev/sf-json-2-json/pull/132))
+
 ### Added
 
 - `DefaultJsonPathConfiguration.exactNumberModule()`, a Jackson module that makes your own mapper
