@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - A mapping can apply several operations in order with `operations`, in place of `operation`
-  (#119)
+  ([#150](https://github.com/samuelfreitasdev/sf-json-2-json/pull/150))
 
 ### Changed
 
