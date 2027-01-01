@@ -14,7 +14,6 @@ docs/measurements/reproduce.sh candidates
 
 | Idea | What happens today | Measured |
 |------|--------------------|----------|
-| Cache the `CompiledSpec` of a saved spec in the service ([#111](https://github.com/samuelfreitasdev/sf-json-2-json/issues/111)) | `TransformationService` calls `transform(input, spec)`, which compiles on every request | 20 mappings: 26 to 33 µs compiled once, 52 to 53 µs compiled per call |
 | Read explicit `null`s under wildcards without a second, strict read ([#113](https://github.com/samuelfreitasdev/sf-json-2-json/issues/113)) | Each `null` element is read again to tell it from a missing one | 1000 elements: about 1.3 ms with `null`, 0.5 ms with a value |
 | Compile an operand path once per wildcard mapping ([#114](https://github.com/samuelfreitasdev/sf-json-2-json/issues/114)) | It is compiled for each element | Not measured |
 
