@@ -121,13 +121,13 @@ export function HighlightModeToggle({
         onValueChange={(value) => value && onChange(value as HighlightMode)}
         aria-label="Highlight what a mapping reads and writes"
       >
-        <ToggleGroupItem value="off" className="px-2.5 text-xs">
+        <ToggleGroupItem value="off" title="No highlighting" className="px-2.5 text-xs">
           Off
         </ToggleGroupItem>
-        <ToggleGroupItem value="hover" className="px-2.5 text-xs">
+        <ToggleGroupItem value="hover" title="Highlight what the mapping under the mouse reads and writes" className="px-2.5 text-xs">
           Hover
         </ToggleGroupItem>
-        <ToggleGroupItem value="click" className="px-2.5 text-xs">
+        <ToggleGroupItem value="click" title="Highlight what the mapping you click reads and writes" className="px-2.5 text-xs">
           Click
         </ToggleGroupItem>
       </ToggleGroup>
