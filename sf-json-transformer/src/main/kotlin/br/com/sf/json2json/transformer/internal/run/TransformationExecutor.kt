@@ -54,7 +54,9 @@ internal class TransformationExecutor(
         val sourceResult =
             prepared.value?.let {
                 sourceValueExtractor.element(it, mapping.source!!, configuration)
-            } ?: sourceValueExtractor.extractSourceValue(mapping, jsonContext, configuration)
+            }
+                ?: if (prepared.explicitNull) SourceValueExtractor.EXPLICIT_NULL
+                else sourceValueExtractor.extractSourceValue(mapping, jsonContext, configuration)
         var srcValue = sourceResult.value
 
         // A source that exists with an explicit null is written as null (unless the policy

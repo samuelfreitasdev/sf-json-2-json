@@ -138,15 +138,18 @@ internal class SourceValueExtractor {
         val isExplicitNull: Boolean = false,
     )
 
-    private companion object {
+    companion object {
+        /** The source of an element already known to be an explicit `null`. */
+        val EXPLICIT_NULL = SourceValueResult(null, false, isExplicitNull = true)
+
         /** What [read] returns when the path gives no value at all (unlike an explicit `null`). */
-        val NOTHING = Any()
+        private val NOTHING = Any()
 
         /**
          * JsonPath's message when sum/avg/min/max/stddev find no number to work on, e.g. over an
          * empty list: treated as a source that matches nothing, so the mapping is skipped.
          */
-        const val EMPTY_AGGREGATION =
+        private const val EMPTY_AGGREGATION =
             "Aggregation function attempted to calculate value using empty array"
     }
 }

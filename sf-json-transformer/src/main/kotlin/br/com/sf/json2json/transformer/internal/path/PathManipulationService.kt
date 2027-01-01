@@ -68,6 +68,8 @@ internal class PathManipulationService {
             concretes += concrete
         }
         val target = targetTemplate(dstPathTrimmed, dstWildcards)
+        // Only with this option does a missing leaf match, with the same null as one in the input.
+        val nullsAreExplicit = Option.DEFAULT_PATH_LEAF_TO_NULL !in source.configuration().options
 
         val counters = mutableMapOf<List<Int>, Int>()
         return found.mapIndexed { position, match ->
@@ -92,6 +94,7 @@ internal class PathManipulationService {
                 ),
                 match.value,
                 target?.let { resolve(it, targetIndexes) },
+                explicitNull = nullsAreExplicit && match.value == null,
             )
         }
     }
