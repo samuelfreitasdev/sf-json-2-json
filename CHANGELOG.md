@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Wildcard mappings over inputs with many explicit `null`s run faster: each one is read once
+  ([#134](https://github.com/samuelfreitasdev/sf-json-2-json/pull/134))
+
 ### Added
 
 - `DefaultJsonPathConfiguration.exactNumberModule()`, a Jackson module that makes your own mapper
