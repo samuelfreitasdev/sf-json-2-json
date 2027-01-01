@@ -18,10 +18,16 @@ internal class SourceValueExtractor {
         mapping: Mapping,
         jsonContext: DocumentContext,
         configuration: Configuration,
+        compiled: JsonPath? = null,
     ): SourceValueResult {
         // The spec validation already checked that a mapping without a source has a constant.
         val srcPath = mapping.source ?: return SourceValueResult(mapping.constant, true)
-        return extractFromJsonPath(srcPath, jsonContext, configuration)
+        return extractFromJsonPath(
+            srcPath,
+            compiled ?: JsonPath.compile(srcPath),
+            jsonContext,
+            configuration,
+        )
     }
 
     /**
@@ -46,10 +52,10 @@ internal class SourceValueExtractor {
 
     private fun extractFromJsonPath(
         srcPath: String,
+        compiledSrcPath: JsonPath,
         jsonContext: DocumentContext,
         configuration: Configuration,
     ): SourceValueResult {
-        val compiledSrcPath = JsonPath.compile(srcPath)
         val srcValue = read(srcPath, compiledSrcPath, jsonContext)
         if (srcValue === NOTHING) return SourceValueResult(null, false)
         if (srcValue == null)
