@@ -2,6 +2,7 @@ package br.com.sf.json2json.transformer.internal.path
 
 import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.core.transformer.model.Operation
+import br.com.sf.json2json.transformer.internal.run.SourceValueExtractor
 import br.com.sf.json2json.transformer.internal.run.TransformationExecutor
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.EvaluationListener
@@ -70,6 +71,7 @@ internal class PathManipulationService {
         val target = targetTemplate(dstPathTrimmed, dstWildcards)
         // Only with this option does a missing leaf match, with the same null as one in the input.
         val nullsAreExplicit = Option.DEFAULT_PATH_LEAF_TO_NULL !in source.configuration().options
+        val operands = operands(mapping.operation?.operandPath, source)
 
         val counters = mutableMapOf<List<Int>, Int>()
         return found.mapIndexed { position, match ->
@@ -94,10 +96,44 @@ internal class PathManipulationService {
                 ),
                 match.value,
                 target?.let { resolve(it, targetIndexes) },
+                operands?.invoke(indexes),
                 explicitNull = nullsAreExplicit && match.value == null,
             )
         }
     }
+
+    /**
+     * The value at the operand [path] for the element at some source indexes, reading [source] once
+     * for all of them instead of compiling a path for each; null when there is no operand path, or
+     * when its matches cannot be told apart by index, so each element reads its own.
+     */
+    private fun operands(path: String?, source: DocumentContext): ((List<Int>) -> Lazy<Any?>?)? {
+        if (path == null) return null
+        val wildcards = countWildcards(path)
+        // The same path for every element: read when the first one needs it.
+        val whole = lazy { SourceValueExtractor().readOperand(path, source) }
+        if (wildcards == 0) return { whole }
+
+        val template = targetTemplate(path, wildcards) ?: return null
+        val positions = template.indices.filter { template[it] === PathSegment.WILDCARD }
+        val values by lazy { valuesByIndexes(path, source, template.size, positions) }
+        return { indexes ->
+            if (wildcards > indexes.size) whole
+            else values?.let { lazyOf(it[indexes.take(wildcards)]) }
+        }
+    }
+
+    /** The values [path] matches, by the indexes at [positions]; null if one cannot be told. */
+    private fun valuesByIndexes(
+        path: String,
+        source: DocumentContext,
+        size: Int,
+        positions: List<Int>,
+    ): Map<List<Int>, Any?>? =
+        matches(path, source).associate { match ->
+            val concrete = PathSegment.parse(match.path)?.takeIf { it.size == size } ?: return null
+            positions.map { concrete[it].index ?: return null } to match.value
+        }
 
     /**
      * The segments of [target], with its [wildcards] `[*]` left to resolve; null when it would not

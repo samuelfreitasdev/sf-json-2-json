@@ -23,23 +23,6 @@ internal class TransformationExecutor(
     private val operators: OperatorRegistry = OperatorRegistry.builtIn,
 ) {
 
-    fun executeTransformation(
-        mapping: Mapping,
-        inputObject: DocumentContext,
-        configuration: Configuration,
-        jsonContext: DocumentContext,
-        model: MappingSpec,
-        writes: MutableList<TracedWrite>? = null,
-    ) =
-        executeTransformation(
-            PreparedMapping(mapping),
-            inputObject,
-            configuration,
-            jsonContext,
-            model,
-            writes,
-        )
-
     /** Applies [prepared], using the source value and the target segments it already has. */
     fun executeTransformation(
         prepared: PreparedMapping,
@@ -56,7 +39,13 @@ internal class TransformationExecutor(
                 sourceValueExtractor.element(it, mapping.source!!, configuration)
             }
                 ?: if (prepared.explicitNull) SourceValueExtractor.EXPLICIT_NULL
-                else sourceValueExtractor.extractSourceValue(mapping, jsonContext, configuration)
+                else
+                    sourceValueExtractor.extractSourceValue(
+                        mapping,
+                        jsonContext,
+                        configuration,
+                        prepared.source,
+                    )
         var srcValue = sourceResult.value
 
         // A source that exists with an explicit null is written as null (unless the policy
@@ -89,6 +78,7 @@ internal class TransformationExecutor(
                 mapping,
                 jsonContext,
                 sourceResult.isConstant,
+                prepared.operand,
             )
 
         // A binary operation without its operand is skipped, like a mapping without its source
@@ -120,13 +110,16 @@ internal class TransformationExecutor(
         mapping: Mapping,
         jsonContext: DocumentContext,
         srcValueIsConstant: Boolean,
+        prepared: Lazy<Any?>?,
     ): Any? {
         val operation = mapping.operation
         if (srcValueIsConstant || operation == null) return srcValue
 
         // The spec validation already rejected unknown operators.
         val operator = operators[operation.operator] ?: return srcValue
-        val operand = sourceValueExtractor.extractOperand(operation, jsonContext)
+        val operand =
+            if (prepared != null) prepared.value
+            else sourceValueExtractor.extractOperand(operation, jsonContext)
         if (operand == null && !operator.unary) return MISSING_OPERAND
 
         // A list (from a deep scan, a filter or a list value) is operated on element by element,

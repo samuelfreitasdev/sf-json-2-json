@@ -104,6 +104,20 @@ class MissingValuesTest {
     }
 
     @Test
+    fun `skips the elements of a parent whose operand is missing`() {
+        val groups =
+            listOf(
+                mapOf("rate" to 2, "items" to listOf(mapOf("n" to 1), mapOf("n" to 3))),
+                mapOf("items" to listOf(mapOf("n" to 5))),
+                mapOf("rate" to 10, "items" to listOf(mapOf("n" to 7))),
+            )
+        val output =
+            transform(mapOf("g" to groups), times("$.g[*].items[*].n", "$.r[*]", "$.g[*].rate"))
+
+        assertEquals(mapOf("r" to listOf(2, 6, null, 70)), output)
+    }
+
+    @Test
     fun `copies an empty list like an empty object`() {
         val output =
             transform(
