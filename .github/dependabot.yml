@@ -2,18 +2,19 @@
 # start with `build(deps):` so they pass the Conventional Commits check; the PR rules workflow
 # lets `dependabot/*` branches into develop.
 version: 2
-updates:
-  - package-ecosystem: gradle
-    directory: /
-    target-branch: develop
+multi-ecosystem-groups:
+  all:
     schedule:
       interval: weekly
+    target-branch: develop
     commit-message:
       prefix: build
       include: scope
-    groups:
-      gradle-minor-and-patch:
-        update-types: [minor, patch]
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: all
     ignore:
       # Spring Boot manages Flyway; a new Flyway major comes with a Spring Boot update.
       - dependency-name: "org.flywaydb*"
@@ -21,21 +22,10 @@ updates:
 
   - package-ecosystem: npm
     directory: /sf-webcli
-    target-branch: develop
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: build
-      include: scope
-    groups:
-      npm-minor-and-patch:
-        update-types: [minor, patch]
+    patterns: ["*"]
+    multi-ecosystem-group: all
 
   - package-ecosystem: github-actions
     directory: /
-    target-branch: develop
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: ci
-      include: scope
+    patterns: ["*"]
+    multi-ecosystem-group: all
