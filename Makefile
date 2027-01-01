@@ -46,6 +46,10 @@ build: check-tools ## Compile, test and check formatting (Testcontainers needs D
 test: check-tools ## Run the tests
 	$(GRADLE) test
 
+.PHONY: bench
+bench: check-tools ## Run the JMH benchmarks (ARGS="LargeDocument" picks some)
+	$(GRADLE) :sf-benchmarks:jmh -PjmhArgs="$(ARGS)"
+
 .PHONY: run
 run: check-tools ## Run the app on :8080; PostgreSQL starts on its own
 	$(GRADLE) :sf-app:bootRun

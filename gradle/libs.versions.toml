@@ -10,6 +10,7 @@ testcontainers = "2.0.5"
 spotless = "8.12.0"
 springdoc = "3.3.1"
 jsonpath = "3.0.0"
+jmh = "1.37"
 
 jackson = "3.3.1"
 # The Flyway Gradle plugin and its PostgreSQL module, kept at the Flyway that Spring Boot manages.
@@ -73,6 +74,8 @@ jackson-core = { module = "tools.jackson.core:jackson-core" }
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 jackson-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
+jmh-core = { module = "org.openjdk.jmh:jmh-core", version.ref = "jmh" }
+jmh-processor = { module = "org.openjdk.jmh:jmh-generator-annprocess", version.ref = "jmh" }
 jsonpath = { module = "com.jayway.jsonpath:json-path", version.ref = "jsonpath" }
 
 pg-jdbc = { module = "org.postgresql:postgresql", version.ref = "postgres" }

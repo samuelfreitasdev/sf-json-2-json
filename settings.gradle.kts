@@ -11,3 +11,4 @@ include("sf-app")
 include("sf-repository")
 
 include("sf-json-transformer")
+include("sf-benchmarks")
