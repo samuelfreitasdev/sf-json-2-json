@@ -21,6 +21,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `MAX_BODY_SIZE` sets the largest request body the service accepts, still 256 KB by default
+  ([#137](https://github.com/samuelfreitasdev/sf-json-2-json/pull/137))
 - `DefaultJsonPathConfiguration.exactNumberModule()`, a Jackson module that makes your own mapper
   read numbers without losing digits
   ([#130](https://github.com/samuelfreitasdev/sf-json-2-json/pull/130))

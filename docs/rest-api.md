@@ -75,6 +75,7 @@ Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problems:
 | `400`  | The body is not valid JSON, gives the same name twice in one object, has a field the API does not know, or misses a required one; or `page`/`size` is out of range |
 | `404`  | No spec with that name                                               |
 | `409`  | A spec with that name already exists                                 |
+| `413`  | The request body is over the [size limit](running.md#request-size), 256 KB by default |
 
 ```json
 {

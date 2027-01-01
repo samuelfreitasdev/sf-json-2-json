@@ -27,6 +27,8 @@ services:
     environment:
       SPRING_R2DBC_URL: 'r2dbc:postgresql://db:5432/sf-json-2-json'
       SPRING_FLYWAY_URL: 'jdbc:postgresql://db:5432/sf-json-2-json'
+      # Passed on from the host when set, e.g. MAX_BODY_SIZE=10MB make up
+      MAX_BODY_SIZE:
     depends_on:
       db:
         condition: service_healthy
