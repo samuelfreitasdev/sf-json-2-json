@@ -3,6 +3,7 @@ package br.com.sf.json2json.transformer
 import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.MappingTrace
 import br.com.sf.json2json.core.transformer.model.TracedTransformation
+import br.com.sf.json2json.transformer.internal.path.UsedInput
 import br.com.sf.json2json.transformer.internal.processor.ProcessorRegistry
 import br.com.sf.json2json.transformer.internal.run.CompiledMapping
 import br.com.sf.json2json.transformer.internal.run.SpecRunner
@@ -25,6 +26,10 @@ internal constructor(
     private val pre = processors.chain(model.preProcessors, objectOnly = false)
     private val post = processors.chain(model.postProcessors, objectOnly = true)
 
+    // A pre-processor may read any of the input, so all of it is copied for one.
+    private val used =
+        if (model.preProcessors.isEmpty()) UsedInput.of(model.mappings) else UsedInput.ALL
+
     /**
      * Transforms [input], a JSON object or array: a `Map`, a `List` or JSON text. The input is not
      * changed.
@@ -46,7 +51,7 @@ internal constructor(
         val processed = pre.run(document(input))
         // Copied before the run: an output value may be the same object, and a post-processor
         // may change it.
-        val read = if (model.preProcessors.isEmpty()) null else copy(processed)
+        val read = if (model.preProcessors.isEmpty()) null else UsedInput.ALL.copy(processed)
         return TracedTransformation(run(processed, trace), trace, read)
     }
 
@@ -58,26 +63,19 @@ internal constructor(
     }
 
     /**
-     * The input as a document the run can read: text is parsed, and a `Map` or `List` is copied, so
-     * values the output takes from the input never share state with the caller's objects.
+     * The input as a document the run can read: text is parsed, and what the mappings read of a
+     * `Map` or `List` is copied, so values the output takes from the input never share state with
+     * the caller's objects.
      */
     private fun document(input: Any): Any {
         val document =
             if (input is String)
                 runCatching { configuration.jsonProvider().parse(input) }
                     .getOrElse { throw IllegalArgumentException("Input is not valid JSON", it) }
-            else copy(input)
+            else used.copy(input)
         require(document is Map<*, *> || document is List<*>) {
             "Input must be a JSON object or array, got ${input::class.simpleName}"
         }
         return document
     }
-
-    private fun copy(value: Any?): Any? =
-        when (value) {
-            is Map<*, *> ->
-                value.entries.associateTo(LinkedHashMap()) { it.key.toString() to copy(it.value) }
-            is List<*> -> value.mapTo(ArrayList(value.size)) { copy(it) }
-            else -> value
-        }
 }

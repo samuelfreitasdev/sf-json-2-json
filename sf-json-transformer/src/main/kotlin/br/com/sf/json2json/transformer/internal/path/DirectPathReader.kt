@@ -23,6 +23,10 @@ internal object DirectPathReader {
      */
     private val SIMPLE = Regex("""\$(\.[A-Za-z_][A-Za-z0-9_-]*|\['[^'\\,]*']|\[\d{1,9}]|\[\*])+""")
 
+    /** The segments of the [compiled] form of [path], or null when the path is not simple. */
+    fun simpleSegments(path: String, compiled: String): List<PathSegment>? =
+        if (SIMPLE.matches(path)) PathSegment.parse(compiled) else null
+
     /**
      * What the [compiled] form of [path] matches in [root], in order; null when the path is not
      * simple, or a `[*]` meets an object, which JsonPath reads field by field.

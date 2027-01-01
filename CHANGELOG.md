@@ -8,6 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- A `Map` or `List` input is copied only where the mappings read it, so a spec that reads a small
+  part of its input runs faster and allocates less; paths with deep scans, filters or functions,
+  and specs with pre-processors, still copy all of it
 - Wildcard mappings allocate less and run faster: the elements share one mapping, and their
   target paths are no longer written as text unless needed
   ([#143](https://github.com/samuelfreitasdev/sf-json-2-json/pull/143))
