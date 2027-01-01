@@ -74,7 +74,8 @@ List<Map<String, Object>> outputs = inputs.parallelStream().map(spec::transform)
 ### Memory
 
 Inputs are expected to be **up to 4 MB** of JSON. Larger ones are not refused by the library, but
-they are outside what it is meant for: split them before transforming.
+they are outside what it is meant for: split them before transforming
+([Streaming large documents](streaming.md)).
 
 A transformation holds the input, the parsed document and the whole output in memory; nothing is
 streamed. From JSON text to the output's bytes, a list of orders needed a heap of about 13 to 15
