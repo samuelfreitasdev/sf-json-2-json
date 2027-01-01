@@ -54,7 +54,8 @@ To add one, follow the `create-operation` skill (`.claude/skills/create-operatio
   `EvaluationListener` hands over each match's path and value. Each element keeps its value and
   its target as `PathSegment`s, so no element compiles a path again: a per-element
   `JsonPath.compile` was most of a run, since the concrete paths are all different and miss
-  JsonPath's cache. An element read as `null` is read again on its own, to tell an explicit
+  JsonPath's cache. Operand values with wildcards are read the same way, once for all elements
+  and matched to each by its source indexes. An element read as `null` is read again on its own, to tell an explicit
   `null` from a missing leaf (`DEFAULT_PATH_LEAF_TO_NULL`).
   Same wildcard count keeps every index; fewer target wildcards flatten the innermost levels.
   An operand path with wildcards (`operation.operandPath`) takes the leading source
