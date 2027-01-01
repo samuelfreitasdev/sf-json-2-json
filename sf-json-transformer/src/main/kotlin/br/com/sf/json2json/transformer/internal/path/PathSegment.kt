@@ -30,11 +30,7 @@ internal class PathSegment private constructor(val key: String?, val index: Int?
         fun index(index: Int) = PathSegment(null, index)
 
         /** [segments] as a path in JsonPath syntax: `$['a'][0]`. */
-        fun text(segments: List<PathSegment>): String {
-            val path = StringBuilder(48).append('$')
-            for (segment in segments) path.append(segment.toString())
-            return path.toString()
-        }
+        fun text(segments: List<PathSegment>): String = segments.joinToString("", prefix = "$")
 
         /**
          * Splits a path as JsonPath prints a compiled one (`$['a b']["c.d"][0][*]`) into its
