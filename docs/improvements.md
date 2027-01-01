@@ -2,13 +2,6 @@
 
 Candidates found by reading the code at commit `f6e3443`. None is implemented or promised; each one has an issue.
 
-## Speed
-
-A benchmark module with JMH would give steadier figures than the timing loops of
-[`Candidates.java`](measurements/Candidates.java), run with
-`docs/measurements/reproduce.sh candidates`, and would catch a slowdown before it is merged
-([#115](https://github.com/samuelfreitasdev/sf-json-2-json/issues/115)).
-
 ## Behaviour and features
 
 - Read decimals in JSON text as `BigDecimal`

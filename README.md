@@ -184,6 +184,7 @@ add its own processors, as it can add operators.
 | `sf-domain`           | The service's domain: versioned specs and their storage port.     |
 | `sf-repository`       | PostgreSQL storage of versioned specs (R2DBC + Flyway).            |
 | `sf-app`              | Spring Boot WebFlux service: REST API, serves the web UI.          |
+| `sf-benchmarks`       | JMH benchmarks of the engine, run on demand.                       |
 | `sf-webcli`           | React UI to write, version and debug specs.                        |
 
 ## Contributing

@@ -58,6 +58,20 @@ What they support:
 
 Parallel runs, which `1f6dfad` also aimed at, were not measured.
 
+## JMH benchmarks
+
+The `sf-benchmarks` module runs the documents of `Bench.java` and `Candidates.java` with
+[JMH](https://github.com/openjdk/jmh), which gives steadier figures than those timing loops:
+
+```bash
+./gradlew :sf-benchmarks:jmh                                   # all of them, about 2 minutes
+./gradlew :sf-benchmarks:jmh -PjmhArgs="LargeDocument"         # the ones matching a name
+make bench ARGS="ManyMappings -p fields=600"                   # with any JMH option
+```
+
+CI compiles them but does not run them: timings on shared runners vary too much to fail a pull
+request on. To check a change, run them on the same idle machine before and after it.
+
 ## Numbers
 
 From `claims`, with the input passed as JSON text:

@@ -25,6 +25,7 @@ The library (`sf-json-transformer`) is the core product; the app and web client 
 | `sf-repository`       | R2DBC adapter for `SpecificationPort` + Flyway migrations (`src/main/resources/db/migration`).        |
 | `sf-app`              | Spring Boot 4 WebFlux app: `SpecificationController` (`/api/specification`), uses Jackson **3.x** (`tools.jackson`). |
 | `sf-webcli`           | Vite + React + TypeScript UI, built by Gradle (Node downloaded by the node plugin) and served by `sf-app`. |
+| `sf-benchmarks`       | JMH benchmarks of the engine, in Java; compiled by `build`, run on demand, never published.           |
 
 Dependency direction: `sf-app` → `sf-repository` → `sf-domain` → `sf-core` ← `sf-json-transformer`.
 `sf-app` plugs `sf-json-transformer` into the `EntityTransformerApi` port (`TransformerConfig`) and
@@ -45,6 +46,7 @@ CI builds on 21 and 25, and the Docker image runs on 25. Always use the wrapper.
 ./gradlew compileKotlin compileTestKotlin         # fast compile check
 ./gradlew :sf-json-transformer:test               # library tests
 ./gradlew :sf-json-transformer:test --tests '*DeeplySetTest*'
+./gradlew :sf-benchmarks:jmh                      # JMH benchmarks, about 2 minutes
 ./gradlew spotlessApply                           # format (ktfmt kotlinlang style)
 docker compose up -d                              # PostgreSQL on :5432 (db sf-json-2-json)
 ./gradlew :sf-app:bootRun                         # run the API (also starts compose via spring-boot-docker-compose)
