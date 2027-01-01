@@ -14,6 +14,7 @@ history.
 docs/measurements/reproduce.sh tests    # the tests of the library
 docs/measurements/reproduce.sh claims   # lists, constants, numbers, null, errors
 docs/measurements/reproduce.sh bench    # the speed-ups, before and after
+docs/measurements/reproduce.sh memory   # the heap a transformation needs
 docs/measurements/reproduce.sh tools    # the JOLT and JSLT snippets (downloads from Maven Central)
 docs/measurements/reproduce.sh candidates  # the costs behind improvements.md
 ```
@@ -71,6 +72,24 @@ make bench ARGS="ManyMappings -p fields=600"                   # with any JMH op
 
 CI compiles them but does not run them: timings on shared runners vary too much to fail a pull
 request on. To check a change, run them on the same idle machine before and after it.
+
+## Memory
+
+`memory` was run on 2027-01-01 at commit `ca9fe8b`, on the same machine, once per size.
+[`Memory.java`](measurements/Memory.java) transforms a list of orders, with five list-to-list
+mappings, from JSON text to the output's bytes. The script looks for the smallest heap (`-Xmx`)
+that finishes, to within 10%.
+
+| Input  | Smallest heap | Heap / input |
+|--------|---------------|--------------|
+| 1 MB   | 21 MB         | 21           |
+| 10 MB  | 147 MB        | 15           |
+| 50 MB  | 686 MB        | 14           |
+| 100 MB | 1356 MB       | 14           |
+| 200 MB | 2697 MB       | 13           |
+
+These are figures for this document and this spec. Nested lists and the service, which also holds
+the request and the response, were not measured.
 
 ## Numbers
 

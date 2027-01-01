@@ -71,6 +71,14 @@ List<Map<String, Object>> outputs = inputs.parallelStream().map(spec::transform)
 - In a server built on an event loop (WebFlux, Ktor), run transformations of large inputs on
   such a pool, not on the event loop: `withContext(Dispatchers.Default) { spec.transform(input) }`.
 
+### Memory
+
+A transformation holds the input, the parsed document and the whole output in memory; nothing is
+streamed. From JSON text to the output's bytes, a list of orders needed a heap of about 13 to 15
+times the size of the input, for inputs of 10 to 200 MB ([figures](measurements.md#memory)).
+Measure your own documents before relying on that ratio, and multiply by the number of
+transformations you run in parallel.
+
 ### From Java
 
 ```java
