@@ -64,7 +64,8 @@ internal class UsedInput private constructor() {
         fun of(mappings: List<Mapping>): UsedInput {
             val used = UsedInput()
             for (mapping in mappings) {
-                for (path in listOfNotNull(mapping.source, mapping.operation?.operandPath)) {
+                for (path in
+                    listOfNotNull(mapping.source) + mapping.steps.mapNotNull { it.operandPath }) {
                     val compiled = JsonPath.compile(path).path
                     used.add(DirectPathReader.simpleSegments(path, compiled) ?: return ALL)
                 }

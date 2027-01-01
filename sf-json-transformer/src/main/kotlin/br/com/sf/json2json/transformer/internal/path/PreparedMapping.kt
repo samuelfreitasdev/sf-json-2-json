@@ -8,11 +8,11 @@ import com.jayway.jsonpath.JsonPath
  * A [mapping] to apply, with what is already known about it. For one element of a wildcard mapping,
  * [value] is its source value, read with the other elements (null when it was not read, or read as
  * `null`, so the executor reads it again to tell an explicit `null` from a missing one), and
- * [target] is its target split into segments, and [operand] gives the value at its operand path
- * (null when it was not prepared, so the executor reads the path). [explicitNull] tells that the
- * `null` read is in the input, so the element is not read again. For a mapping that runs as a
- * whole, [source] is its source path and [target] its definite target, both prepared once for every
- * input.
+ * [target] is its target split into segments, and [operands] give the values at the operand paths
+ * of its [steps] (null when it was not prepared, so the executor reads the path). [explicitNull]
+ * tells that the `null` read is in the input, so the element is not read again. For a mapping that
+ * runs as a whole, [source] is its source path and [target] its definite target, both prepared once
+ * for every input.
  *
  * The elements of a wildcard mapping share its [mapping]: each has its own [sourcePath] and the
  * indexes of its wildcards, and the paths with those indexes are written only when asked for.
@@ -21,7 +21,7 @@ internal class PreparedMapping(
     val mapping: Mapping,
     val value: Any? = null,
     val target: List<PathSegment>? = null,
-    val operand: Lazy<Any?>? = null,
+    val operands: List<Lazy<Any?>?> = emptyList(),
     val source: JsonPath? = null,
     val explicitNull: Boolean = false,
     val sourcePath: String? = mapping.source,
@@ -32,21 +32,33 @@ internal class PreparedMapping(
     val targetPath: String
         get() = replaceWildcards(mapping.target, targetIndexes)
 
-    /** The operation, with the `[*]` of its operand path resolved for this element. */
-    val operation: Operation?
-        get() {
-            val operation = mapping.operation ?: return null
-            val operand = operation.operandPath ?: return operation
-            val wildcards = countWildcards(operand)
-            if (wildcards == 0 || wildcards > sourceIndexes.size) return operation
-            val path = replaceWildcards(operand, sourceIndexes.take(wildcards))
-            return operation.copy(operandPath = path)
-        }
+    /** The operations, with the `[*]` of their operand paths resolved for this element. */
+    val steps: List<Operation>
+        get() = mapping.steps.map(::resolve)
 
     /** This mapping, or this element, as a mapping of its own. */
     fun toMapping(): Mapping =
-        mapping.copy(source = sourcePath, target = targetPath, operation = operation)
+        mapping.copy(
+            source = sourcePath,
+            target = targetPath,
+            operation = mapping.operation?.let(::resolve),
+            operations = mapping.operations?.map(::resolve),
+        )
+
+    /** [operation] with the `[*]` of its operand path resolved for this element. */
+    fun resolve(operation: Operation): Operation {
+        val operand = operation.operandPath ?: return operation
+        val wildcards = countWildcards(operand)
+        if (wildcards == 0 || wildcards > sourceIndexes.size) return operation
+        return operation.copy(
+            operandPath = replaceWildcards(operand, sourceIndexes.take(wildcards)),
+        )
+    }
 }
+
+/** The operations a mapping applies, in order. */
+internal val Mapping.steps: List<Operation>
+    get() = operations ?: listOfNotNull(operation)
 
 internal const val WILDCARD = "[*]"
 

@@ -38,6 +38,7 @@ enum class ErrorCode {
     OPERAND_HAS_MORE_WILDCARDS,
     /** Both `operand` and `operandPath` are set. */
     AMBIGUOUS_OPERAND,
+    AMBIGUOUS_OPERATION,
     /** A constant or an operand that is an object or a list. */
     CONSTANT_NOT_SCALAR,
     INVALID_LOOKUP_NAME,

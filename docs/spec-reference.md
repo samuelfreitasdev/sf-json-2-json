@@ -25,6 +25,7 @@ whole input before the mappings and the whole output after them (see
 | `lookup`      | Name of one of the `lookups`, which translates the source value.           |
 | `constant`    | A value written as is, in place of `source` (see [Constants](#constants)). |
 | `operation`   | An [operation](operations.md) on the source value.                         |
+| `operations`  | A list of operations applied in order, in place of `operation`.            |
 
 | `operation` field | Meaning                                             |
 |-------------------|-----------------------------------------------------|
@@ -33,6 +34,22 @@ whole input before the mappings and the whole output after them (see
 | `operandPath`     | A JSONPath in the input whose value is the operand. |
 
 `operand` and `operandPath` are mutually exclusive, and unary operators take neither.
+
+With `operations`, each one works on the result of the one before:
+
+```json
+{
+  "source": "$.price",
+  "target": "$.total",
+  "operations": [
+    { "operator": "MULTIPLY", "operandPath": "$.qty" },
+    { "operator": "ADD", "operand": 5 }
+  ]
+}
+```
+
+A mapping cannot have both `operation` and `operations`. A missing operand in any step skips the
+mapping.
 
 ## Paths
 

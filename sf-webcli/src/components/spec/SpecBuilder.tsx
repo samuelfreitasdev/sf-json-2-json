@@ -183,25 +183,31 @@ function MappingRow({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 pl-9">
-        <Select value={operation?.operator ?? NONE} onValueChange={setOperator}>
-          <SelectTrigger className="h-8 w-44 text-xs" aria-label={`Mapping ${index} operation`}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NONE}>No operation</SelectItem>
-            {unknownOperator && <SelectItem value={unknownOperator}>{unknownOperator}</SelectItem>}
-            {groupByType(operators).map(([type, list]) => (
-              <SelectGroup key={type}>
-                <SelectLabel>{TYPE_LABELS[type]}</SelectLabel>
-                {list.map((o) => (
-                  <SelectItem key={o.name} value={o.name}>
-                    {o.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
-          </SelectContent>
-        </Select>
+        {mapping.operations ? (
+          <span className="text-xs text-muted-foreground">
+            {mapping.operations.map((o) => o.operator).join(' → ')} (edited in the JSON view)
+          </span>
+        ) : (
+          <Select value={operation?.operator ?? NONE} onValueChange={setOperator}>
+            <SelectTrigger className="h-8 w-44 text-xs" aria-label={`Mapping ${index} operation`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>No operation</SelectItem>
+              {unknownOperator && <SelectItem value={unknownOperator}>{unknownOperator}</SelectItem>}
+              {groupByType(operators).map(([type, list]) => (
+                <SelectGroup key={type}>
+                  <SelectLabel>{TYPE_LABELS[type]}</SelectLabel>
+                  {list.map((o) => (
+                    <SelectItem key={o.name} value={o.name}>
+                      {o.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
 
         {operation && !operator?.unary && (
           <>

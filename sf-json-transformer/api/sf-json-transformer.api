@@ -13,6 +13,7 @@ public final class br/com/sf/json2json/transformer/DefaultJsonPathConfiguration 
 
 public final class br/com/sf/json2json/transformer/ErrorCode : java/lang/Enum {
 	public static final field AMBIGUOUS_OPERAND Lbr/com/sf/json2json/transformer/ErrorCode;
+	public static final field AMBIGUOUS_OPERATION Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field CONSTANT_NOT_SCALAR Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field CONSTANT_WITH_SOURCE Lbr/com/sf/json2json/transformer/ErrorCode;
 	public static final field INVALID_LOOKUP_NAME Lbr/com/sf/json2json/transformer/ErrorCode;

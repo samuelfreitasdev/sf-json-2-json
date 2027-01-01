@@ -16,12 +16,15 @@ export interface Mapping {
   source?: string | null;
   target: string;
   lookup?: string | null;
-  operation?: {
-    operator: string;
-    operand?: unknown;
-    operandPath?: string | null;
-  } | null;
+  operation?: Operation | null;
+  operations?: Operation[] | null;
   constant?: unknown;
+}
+
+export interface Operation {
+  operator: string;
+  operand?: unknown;
+  operandPath?: string | null;
 }
 
 /** The output of a run plus what each mapping read and wrote, as normalized JsonPaths. */
