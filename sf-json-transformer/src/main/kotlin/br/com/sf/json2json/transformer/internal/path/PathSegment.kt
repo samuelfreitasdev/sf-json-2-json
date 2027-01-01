@@ -10,7 +10,12 @@ internal class PathSegment private constructor(val key: String?, val index: Int?
     /**
      * The segment in JsonPath syntax, escaped so that JsonPath reads it back: `['it\'s']`, `[0]`.
      */
-    override fun toString(): String =
+    override fun toString(): String = cached ?: text().also { cached = it }
+
+    /** Built once: a field segment is shared by every element a path matches. */
+    private var cached: String? = null
+
+    private fun text(): String =
         when {
             key != null -> "['" + key.replace("\\", "\\\\").replace("'", "\\'") + "']"
             index != null -> "[$index]"
@@ -25,7 +30,11 @@ internal class PathSegment private constructor(val key: String?, val index: Int?
         fun index(index: Int) = PathSegment(null, index)
 
         /** [segments] as a path in JsonPath syntax: `$['a'][0]`. */
-        fun text(segments: List<PathSegment>): String = segments.joinToString("", prefix = "$")
+        fun text(segments: List<PathSegment>): String {
+            val path = StringBuilder(48).append('$')
+            for (segment in segments) path.append(segment.toString())
+            return path.toString()
+        }
 
         /**
          * Splits a path as JsonPath prints a compiled one (`$['a b']["c.d"][0][*]`) into its

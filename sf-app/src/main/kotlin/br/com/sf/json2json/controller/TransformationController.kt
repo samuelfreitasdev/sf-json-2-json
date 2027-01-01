@@ -11,6 +11,7 @@ import org.springframework.http.server.reactive.ServerHttpResponse
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -34,8 +35,16 @@ class TransformationController(private val transformationService: Transformation
     suspend fun transform(
         @RequestBody request: TransformRequest,
         response: ServerHttpResponse,
+        @RequestParam(defaultValue = "false") directPaths: Boolean,
     ): Map<String, Any?> =
-        timed(response) { transformationService.transform(request.specification, request.input) }
+        timed(response) {
+            transformationService.transform(
+                request.specification,
+                request.input,
+                directPaths,
+                response::allocated,
+            )
+        }
 
     /**
      * Like `/api/transform`, and also tells, for each mapping (by its index in `mappings`), the
@@ -45,8 +54,16 @@ class TransformationController(private val transformationService: Transformation
     suspend fun trace(
         @RequestBody request: TransformRequest,
         response: ServerHttpResponse,
+        @RequestParam(defaultValue = "false") directPaths: Boolean,
     ): TracedTransformation =
-        timed(response) { transformationService.trace(request.specification, request.input) }
+        timed(response) {
+            transformationService.trace(
+                request.specification,
+                request.input,
+                directPaths,
+                response::allocated,
+            )
+        }
 
     /**
      * Runs [transformation] and adds how long it took to the `Server-Timing` header, as
@@ -68,4 +85,9 @@ class TransformationController(private val transformationService: Transformation
     }
 
     data class TransformRequest(val specification: MappingSpec, val input: Any)
+}
+
+/** Prototype: tells the Debugger how much memory the engine allocated for this request. */
+private fun ServerHttpResponse.allocated(bytes: Long) {
+    headers.add("X-Allocated-Bytes", bytes.toString())
 }

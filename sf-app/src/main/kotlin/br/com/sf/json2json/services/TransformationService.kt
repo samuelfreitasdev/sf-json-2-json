@@ -6,6 +6,8 @@ import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
 import br.com.sf.json2json.domain.model.Specification
 import br.com.sf.json2json.domain.ports.SpecificationPort
+import com.sun.management.ThreadMXBean
+import java.lang.management.ManagementFactory
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,6 +23,7 @@ class TransformationService(
     private val specificationPort: SpecificationPort,
     private val transformer: EntityTransformerApi,
     private val compiler: SpecCompiler,
+    private val directPaths: DirectPathsEngine,
 ) {
 
     /** The active version of each saved specification that was run, compiled. */
@@ -36,13 +39,36 @@ class TransformationService(
         return withContext(Dispatchers.Default) { compiledFor(specification).run(input) }
     }
 
-    /** Transforms [input] with a specification that does not need to be saved. */
-    suspend fun transform(spec: MappingSpec, input: Any): Map<String, Any?> =
-        withContext(Dispatchers.Default) { transformer.transform(input, spec) }
+    /**
+     * Transforms [input] with a specification that does not need to be saved. [direct] picks the
+     * direct path reading prototype; [allocated] receives the bytes the engine allocated.
+     */
+    suspend fun transform(
+        spec: MappingSpec,
+        input: Any,
+        direct: Boolean = false,
+        allocated: (Long) -> Unit = {},
+    ): Map<String, Any?> = run(allocated) { engine(direct).transform(input, spec) }
 
     /** Like [transform], plus the input paths each mapping read and the output paths it wrote. */
-    suspend fun trace(spec: MappingSpec, input: Any): TracedTransformation =
-        withContext(Dispatchers.Default) { transformer.trace(input, spec) }
+    suspend fun trace(
+        spec: MappingSpec,
+        input: Any,
+        direct: Boolean = false,
+        allocated: (Long) -> Unit = {},
+    ): TracedTransformation = run(allocated) { engine(direct).trace(input, spec) }
+
+    private fun engine(direct: Boolean) = if (direct) directPaths.transformer else transformer
+
+    /** Runs [work] off the event loop, and tells what its thread allocated meanwhile. */
+    private suspend fun <T> run(allocated: (Long) -> Unit, work: () -> T): T =
+        withContext(Dispatchers.Default) {
+            val threads = ManagementFactory.getThreadMXBean() as? ThreadMXBean
+            val before = threads?.currentThreadAllocatedBytes
+            work().also {
+                if (before != null) allocated(threads.currentThreadAllocatedBytes - before)
+            }
+        }
 
     /**
      * The compiled [specification]. The active version is read on every request, and what was
@@ -70,3 +96,6 @@ class TransformationService(
         val transformation: CompiledTransformation,
     )
 }
+
+/** The engine with the direct path reading prototype on. */
+class DirectPathsEngine(val transformer: EntityTransformerApi)

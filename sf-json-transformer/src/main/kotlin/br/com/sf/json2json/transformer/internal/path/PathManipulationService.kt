@@ -10,7 +10,7 @@ import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
 
 /** Handles path manipulation operations like wildcard expansion. */
-internal class PathManipulationService {
+internal class PathManipulationService(private val directReading: Boolean = false) {
 
     /**
      * Expands a wildcard mapping into definite mappings, one per element matched in [source].
@@ -61,16 +61,23 @@ internal class PathManipulationService {
         val wildcardPositions = pattern.indices.filter { pattern[it] == WILDCARD }
         if (wildcardPositions.size != srcWildcards) return unchanged
 
-        val found = matches(srcPathTrimmed, source)
-        val concretes = ArrayList<List<PathSegment>>(found.size)
-        for (match in found) {
-            val concrete = PathSegment.parse(match.path)
-            if (concrete == null || concrete.size != pattern.size) return unchanged
-            concretes += concrete
-        }
-        val target = targetTemplate(dstPathTrimmed, dstWildcards)
         // Only with this option does a missing leaf match, with the same null as one in the input.
         val nullsAreExplicit = Option.DEFAULT_PATH_LEAF_TO_NULL !in source.configuration().options
+        val direct =
+            if (directReading && nullsAreExplicit) readDirectly(srcPathTrimmed, source) else null
+        val found: List<Match>
+        val concretes: List<List<PathSegment>>
+        if (direct != null) {
+            found = direct.map { Match(PathSegment.text(it.path), it.value) }
+            concretes = direct.map { it.path }
+        } else {
+            found = matches(srcPathTrimmed, source)
+            concretes = found.map { match ->
+                PathSegment.parse(match.path)?.takeIf { it.size == pattern.size }
+                    ?: return unchanged
+            }
+        }
+        val target = targetTemplate(dstPathTrimmed, dstWildcards)
         val operands = operands(mapping.operation?.operandPath, source)
 
         val counters = mutableMapOf<List<Int>, Int>()
@@ -129,11 +136,23 @@ internal class PathManipulationService {
         source: DocumentContext,
         size: Int,
         positions: List<Int>,
-    ): Map<List<Int>, Any?>? =
-        matches(path, source).associate { match ->
-            val concrete = PathSegment.parse(match.path)?.takeIf { it.size == size } ?: return null
-            positions.map { concrete[it].index ?: return null } to match.value
-        }
+    ): Map<List<Int>, Any?>? {
+        fun indexes(concrete: List<PathSegment>) = positions.map { concrete[it].index }
+        val direct = if (directReading) readDirectly(path, source) else null
+        val read =
+            direct?.map { indexes(it.path) to it.value }
+                ?: matches(path, source).map { match ->
+                    val concrete =
+                        PathSegment.parse(match.path)?.takeIf { it.size == size } ?: return null
+                    indexes(concrete) to match.value
+                }
+        return read.associate { (at, value) -> at.map { it ?: return null } to value }
+    }
+
+    private fun readDirectly(path: String, source: DocumentContext): List<DirectMatch>? {
+        val compiled = PathSegment.parse(JsonPath.compile(path).path) ?: return null
+        return DirectPathReader.read(path, compiled, source.json<Any?>())
+    }
 
     /**
      * The segments of [target], with its [wildcards] `[*]` left to resolve; null when it would not

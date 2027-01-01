@@ -94,6 +94,8 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const [expectedJson, setExpectedJson] = useSessionState('debugger.expected', '');
   const [showExpected, setShowExpected] = useSessionState('debugger.showExpected', false);
   const [autoRun, setAutoRun] = useSessionState('debugger.autoRun', true);
+  // Prototype: run with the engine's direct path reading, to compare the two in Performance.
+  const [directPaths, setDirectPaths] = useSessionState('debugger.directPaths', false);
   const [mode, setMode] = useSessionState<HighlightMode>('debugger.highlight', 'off');
   const [inputView, setInputView] = useSessionState<InputView>('debugger.inputView', 'original');
   const [result, setResult] = useState<Result | null>(null);
@@ -120,7 +122,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
   const spec = specJson.trim() ? parseJson(specJson) : null;
   const input = inputJson.trim() ? parseJson(inputJson) : null;
   const ready = !!spec?.ok && !!input?.ok;
-  const current = specJson + '\u0000' + inputJson;
+  const current = specJson + '\u0000' + inputJson + '\u0000' + directPaths;
   const stale = !!result && ranWith !== current;
   const trace = result?.kind === 'output' && !stale ? (result.trace ?? null) : null;
   const highlight = useMappingHighlight(mode, trace);
@@ -198,8 +200,8 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       const wantsTrace = mode !== 'off' || showMappings;
       const traced = wantsTrace || (model.preProcessors?.length ?? 0) > 0;
       const { value, timing } = traced
-        ? await api.trace(model, input.value)
-        : await api.transform(model, input.value);
+        ? await api.trace(model, input.value, directPaths)
+        : await api.transform(model, input.value, directPaths);
       const { output, trace, input: read } = traced
         ? (value as TracedTransformation)
         : { output: value, trace: undefined, input: undefined };
@@ -238,7 +240,7 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
       setRanWith(current);
       setRunning(false);
     }
-  }, [spec, input, current, mode, showMappings]);
+  }, [spec, input, current, mode, showMappings, directPaths]);
 
   /** Runs the same spec and input several times in a row, for steadier statistics. */
   const runRepeatedly = async () => {
@@ -351,6 +353,12 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
           <Gauge />
           Performance
         </Toggle>
+        <div className="flex items-center gap-2 px-1">
+          <Switch id="direct-paths" checked={directPaths} onCheckedChange={setDirectPaths} />
+          <Label htmlFor="direct-paths" className="text-sm font-normal text-muted-foreground">
+            Direct paths
+          </Label>
+        </div>
         <div className="flex items-center gap-2 px-1">
           <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
           <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">

@@ -43,6 +43,8 @@ export interface Timing {
   roundTripMs: number;
   /** The engine's own time, from the `Server-Timing` header; absent when the server sends none. */
   engineMs?: number;
+  /** Bytes the engine allocated, from the `X-Allocated-Bytes` header (prototype). */
+  allocatedBytes?: number;
   /** Sizes of the request and response bodies, in bytes. */
   requestBytes: number;
   responseBytes: number;
@@ -84,6 +86,7 @@ async function measured<T>(path: string, init?: RequestInit): Promise<Measured<T
     timing: {
       roundTripMs: performance.now() - started,
       engineMs: engineTime(response.headers.get('Server-Timing')),
+      allocatedBytes: Number(response.headers.get('X-Allocated-Bytes')) || undefined,
       requestBytes: typeof init?.body === 'string' ? byteLength(init.body) : 0,
       responseBytes: byteLength(text),
     },
@@ -121,12 +124,15 @@ export const api = {
   remove: (name: string) => request<void>(spec(name), { method: 'DELETE' }),
 
   /** Runs a spec that does not need to be saved: used to debug a draft. */
-  transform: (specification: MappingSpec, input: unknown) =>
-    measured<unknown>('/transform', { method: 'POST', body: json({ specification, input }) }),
+  transform: (specification: MappingSpec, input: unknown, directPaths = false) =>
+    measured<unknown>(`/transform?directPaths=${directPaths}`, {
+      method: 'POST',
+      body: json({ specification, input }),
+    }),
 
   /** Like `transform`, plus the input paths each mapping read and the output paths it wrote. */
-  trace: (specification: MappingSpec, input: unknown) =>
-    measured<TracedTransformation>('/transform/trace', {
+  trace: (specification: MappingSpec, input: unknown, directPaths = false) =>
+    measured<TracedTransformation>(`/transform/trace?directPaths=${directPaths}`, {
       method: 'POST',
       body: json({ specification, input }),
     }),

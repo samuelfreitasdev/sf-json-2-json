@@ -65,6 +65,7 @@ public final class br/com/sf/json2json/transformer/JsonTransformer : br/com/sf/j
 public final class br/com/sf/json2json/transformer/JsonTransformer$Builder {
 	public final fun build ()Lbr/com/sf/json2json/transformer/JsonTransformer;
 	public final fun configuration (Lcom/jayway/jsonpath/Configuration;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
+	public final fun directPathReading (Z)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
 	public final fun nullValuePolicy (Lbr/com/sf/json2json/transformer/NullValuePolicy;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
 	public final fun operator (Lbr/com/sf/json2json/transformer/Operator;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
 	public final fun processor (Lbr/com/sf/json2json/transformer/Processor;)Lbr/com/sf/json2json/transformer/JsonTransformer$Builder;
