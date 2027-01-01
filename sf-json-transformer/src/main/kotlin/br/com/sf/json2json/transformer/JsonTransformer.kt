@@ -4,6 +4,7 @@ import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
 import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.transformer.internal.operator.OperatorRegistry
+import br.com.sf.json2json.transformer.internal.path.DirectPathManipulationService
 import br.com.sf.json2json.transformer.internal.path.PathManipulationService
 import br.com.sf.json2json.transformer.internal.processor.ProcessorRegistry
 import br.com.sf.json2json.transformer.internal.processor.builtInProcessors
@@ -49,6 +50,8 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
                 builder.nullValuePolicy,
                 operators = operatorRegistry,
             ),
+            if (builder.directPathReading) DirectPathManipulationService()
+            else PathManipulationService(),
         )
 
     /**
@@ -105,6 +108,7 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
         internal var configuration: Configuration =
             DefaultJsonPathConfiguration.configurationDefault()
         internal var nullValuePolicy: NullValuePolicy = NullValuePolicy.WRITE
+        internal var directPathReading: Boolean = false
         internal val operators = mutableListOf<Operator>()
         internal val rules = mutableListOf<SpecRule>()
         internal val processors = mutableListOf<Processor>()
@@ -121,6 +125,12 @@ class JsonTransformer private constructor(builder: Builder) : EntityTransformerA
          * What to do with a source that is an explicit `null`; [NullValuePolicy.WRITE] by default.
          */
         fun nullValuePolicy(policy: NullValuePolicy) = apply { nullValuePolicy = policy }
+
+        /**
+         * A prototype, off by default: reads simple wildcard paths (`$.a[*].b`) by walking the
+         * input, which allocates less. The output is meant to be the same.
+         */
+        fun directPathReading(enabled: Boolean) = apply { directPathReading = enabled }
 
         /**
          * Adds [operator] to the built-in ones, for specs to name. Its name must differ from every

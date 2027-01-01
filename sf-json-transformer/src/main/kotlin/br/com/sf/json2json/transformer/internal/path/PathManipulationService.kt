@@ -10,7 +10,7 @@ import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.Option
 
 /** Handles path manipulation operations like wildcard expansion. */
-internal class PathManipulationService {
+internal open class PathManipulationService {
 
     /**
      * Expands a wildcard mapping into definite mappings, one per element matched in [source].
@@ -61,21 +61,15 @@ internal class PathManipulationService {
         val wildcardPositions = pattern.indices.filter { pattern[it] == WILDCARD }
         if (wildcardPositions.size != srcWildcards) return unchanged
 
-        val found = matches(srcPathTrimmed, source)
-        val concretes = ArrayList<List<PathSegment>>(found.size)
-        for (match in found) {
-            val concrete = PathSegment.parse(match.path)
-            if (concrete == null || concrete.size != pattern.size) return unchanged
-            concretes += concrete
-        }
-        val target = targetTemplate(dstPathTrimmed, dstWildcards)
         // Only with this option does a missing leaf match, with the same null as one in the input.
         val nullsAreExplicit = Option.DEFAULT_PATH_LEAF_TO_NULL !in source.configuration().options
+        val found = matches(srcPathTrimmed, pattern.size, source) ?: return unchanged
+        val target = targetTemplate(dstPathTrimmed, dstWildcards)
         val operands = operands(mapping.operation?.operandPath, source)
 
         val counters = mutableMapOf<List<Int>, Int>()
         return found.mapIndexed { position, match ->
-            val concrete = concretes[position]
+            val concrete = match.segments
             val indexes = wildcardPositions.map { concrete[it].index ?: return unchanged }
             val targetIndexes =
                 if (dstWildcards == srcWildcards) {
@@ -130,9 +124,8 @@ internal class PathManipulationService {
         size: Int,
         positions: List<Int>,
     ): Map<List<Int>, Any?>? =
-        matches(path, source).associate { match ->
-            val concrete = PathSegment.parse(match.path)?.takeIf { it.size == size } ?: return null
-            positions.map { concrete[it].index ?: return null } to match.value
+        matches(path, size, source)?.associate { match ->
+            positions.map { match.segments[it].index ?: return null } to match.value
         }
 
     /**
@@ -184,27 +177,27 @@ internal class PathManipulationService {
         return target.replace(WILDCARD, "[$index]")
     }
 
-    /** A definite [path] that a path matched, and the [value] it has. */
-    private class Match(val path: String, val value: Any?)
-
     /**
      * What [path] matches in [source], in order: the same paths as [concretePaths], with their
-     * values, from one read.
+     * values, from one read. Null when one of them does not have [size] segments.
      */
-    private fun matches(path: String, source: DocumentContext): List<Match> {
+    protected open fun matches(path: String, size: Int, source: DocumentContext): List<Match>? {
         val found = mutableListOf<Match>()
+        var aligned = true
         val configuration =
             source
                 .configuration()
                 .addOptions(Option.SUPPRESS_EXCEPTIONS)
                 .addEvaluationListeners(
                     {
-                        found += Match(it.path(), it.result())
+                        val segments = PathSegment.parse(it.path())?.takeIf { s -> s.size == size }
+                        if (segments == null) aligned = false
+                        else found += Match(segments, it.result(), it.path())
                         EvaluationListener.EvaluationContinuation.CONTINUE
                     },
                 )
         JsonPath.using(configuration).parse(source.json<Any?>()).read<Any?>(path)
-        return found
+        return found.takeIf { aligned }
     }
 
     /** Returns the normalized definite paths (e.g. `$[0]['a'][1]`) matched by [path]. */

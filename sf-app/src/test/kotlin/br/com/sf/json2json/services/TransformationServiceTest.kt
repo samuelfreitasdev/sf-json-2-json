@@ -50,7 +50,8 @@ class TransformationServiceTest {
         }
     }
 
-    private val service = TransformationService(port, transformer, compiler)
+    private val service =
+        TransformationService(port, transformer, compiler, DirectPathsEngine(transformer))
 
     @Test
     fun `compiles a saved specification once and again only when its active version changes`() =

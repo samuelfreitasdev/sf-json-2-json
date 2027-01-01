@@ -34,6 +34,7 @@ interface Baseline {
   engine?: number;
   roundTrip?: number;
   overhead?: number;
+  allocated?: number;
   runs: number;
 }
 
@@ -69,12 +70,16 @@ export function PerformancePanel({
   const overhead = same.flatMap((s) =>
     s.timing.engineMs === undefined ? [] : [s.timing.roundTripMs - s.timing.engineMs],
   );
+  const allocated = same.flatMap((s) =>
+    s.timing.allocatedBytes === undefined ? [] : [s.timing.allocatedBytes],
+  );
   const [baseline, setBaseline] = useSessionState<Baseline | null>('debugger.baseline', null);
   const pin = () =>
     setBaseline({
       engine: percentile(engine, 50),
       roundTrip: percentile(roundTrips, 50),
       overhead: percentile(overhead, 50),
+      allocated: percentile(allocated, 50),
       runs: same.length,
     });
 
@@ -138,7 +143,7 @@ export function PerformancePanel({
         </div>
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-4 p-3 lg:flex-row">
-        <div className="grid shrink-0 grid-cols-2 gap-2 lg:w-[25rem]">
+        <div className="grid shrink-0 grid-cols-2 gap-2 lg:w-[32rem] lg:grid-cols-3">
           <Stat
             label="Engine"
             value={median(engine)}
@@ -157,6 +162,14 @@ export function PerformancePanel({
             value={median(overhead)}
             spread={share(overhead, roundTrips)}
             change={change(overhead, baseline?.overhead)}
+          />
+          <Stat
+            label="Allocated"
+            value={median(allocated, formatBytes)}
+            spread="memory the engine allocated"
+            empty={latest ? 'not sent by the server' : undefined}
+            change={change(allocated, baseline?.allocated)}
+            format={formatBytes}
           />
           <Stat
             label="Response"
@@ -186,6 +199,7 @@ function Stat({
   spread,
   empty,
   change,
+  format = formatMs,
 }: {
   label: string;
   value?: string;
@@ -193,6 +207,8 @@ function Stat({
   empty?: string;
   /** How the median compares with the baseline's. */
   change?: Change;
+  /** How the baseline's value is written. */
+  format?: (value: number) => string;
 }) {
   return (
     <div className="rounded-lg border bg-background/60 px-3 py-2">
@@ -202,7 +218,7 @@ function Stat({
         {value && change && (
           <span
             className={`text-xs font-medium ${change.faster ? 'text-success' : change.slower ? 'text-destructive' : 'text-muted-foreground'}`}
-            title={`Baseline ${formatMs(change.from)}`}
+            title={`Baseline ${format(change.from)}`}
           >
             {change.text}
           </span>
@@ -262,9 +278,9 @@ function RunsTable({ samples, firstRun }: { samples: RunSample[]; firstRun: numb
   );
 }
 
-const median = (values: number[]) => {
+const median = (values: number[], format = formatMs) => {
   const value = percentile(values, 50);
-  return value === undefined ? undefined : formatMs(value);
+  return value === undefined ? undefined : format(value);
 };
 
 /** "p95 6.10 ms · min 5.20 ms", or nothing for a single run. */
