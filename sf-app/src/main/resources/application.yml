@@ -1,4 +1,9 @@
 spring:
+  http:
+    codecs:
+      # The largest request body the service accepts; a larger one is a 413. A transformation can
+      # need about 15 times the size of its input in memory, so raise the heap along with it.
+      max-in-memory-size: ${MAX_BODY_SIZE:256KB}
   output:
     ansi:
       enabled: always

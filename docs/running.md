@@ -67,6 +67,19 @@ environment variables:
   -Pflyway.url=jdbc:postgresql://db-host:5432/sf-json-2-json
 ```
 
+### Request size
+
+The service refuses a request body over 256 KB with `413 Content Too Large`. The
+`MAX_BODY_SIZE` environment variable changes the limit:
+
+```bash
+MAX_BODY_SIZE=10MB make up     # in Docker
+MAX_BODY_SIZE=10MB make run    # from the sources
+```
+
+The whole body is held in memory, and a transformation can need about 15 times the size of its
+input, so raise the JVM's heap along with the limit.
+
 ## Working on the web client
 
 For hot reload, run the Vite dev server next to the API:
