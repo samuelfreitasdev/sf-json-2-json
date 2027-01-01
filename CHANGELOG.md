@@ -8,8 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Wildcard mappings allocate less and run faster: the elements share one mapping, and their paths
-  are written only for a trace or an error
+- Wildcard mappings allocate less and run faster: the elements share one mapping, and their
+  target paths are no longer written as text unless needed
+  ([#143](https://github.com/samuelfreitasdev/sf-json-2-json/pull/143))
 - Wildcard mappings over inputs with many explicit `null`s run faster: each one is read once
   ([#134](https://github.com/samuelfreitasdev/sf-json-2-json/pull/134))
 - Wildcard mappings with an operand path run faster: its values are read once for all elements
