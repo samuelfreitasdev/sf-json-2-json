@@ -14,7 +14,6 @@ docs/measurements/reproduce.sh candidates
 
 | Idea | What happens today | Measured |
 |------|--------------------|----------|
-| Compile definite paths once, in `CompiledSpec` ([#112](https://github.com/samuelfreitasdev/sf-json-2-json/issues/112)) | A mapping without wildcards compiles its source and target on every run | Compiling those 40 paths alone: about 7 µs |
 | Read explicit `null`s under wildcards without a second, strict read ([#113](https://github.com/samuelfreitasdev/sf-json-2-json/issues/113)) | Each `null` element is read again to tell it from a missing one | 1000 elements: about 1.3 ms with `null`, 0.5 ms with a value |
 | Compile an operand path once per wildcard mapping ([#114](https://github.com/samuelfreitasdev/sf-json-2-json/issues/114)) | It is compiled for each element | Not measured |
 

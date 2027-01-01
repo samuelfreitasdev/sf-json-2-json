@@ -8,6 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- A compiled spec compiles the paths of each mapping once, so mappings without wildcards run
+  faster
+  ([#132](https://github.com/samuelfreitasdev/sf-json-2-json/pull/132))
 - The service compiles a saved specification once and reuses it until a new version is saved,
   instead of compiling it on every request
   ([#131](https://github.com/samuelfreitasdev/sf-json-2-json/pull/131))
