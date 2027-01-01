@@ -23,23 +23,6 @@ internal class TransformationExecutor(
     private val operators: OperatorRegistry = OperatorRegistry.builtIn,
 ) {
 
-    fun executeTransformation(
-        mapping: Mapping,
-        inputObject: DocumentContext,
-        configuration: Configuration,
-        jsonContext: DocumentContext,
-        model: MappingSpec,
-        writes: MutableList<TracedWrite>? = null,
-    ) =
-        executeTransformation(
-            PreparedMapping(mapping),
-            inputObject,
-            configuration,
-            jsonContext,
-            model,
-            writes,
-        )
-
     /** Applies [prepared], using the source value and the target segments it already has. */
     fun executeTransformation(
         prepared: PreparedMapping,
@@ -54,7 +37,13 @@ internal class TransformationExecutor(
         val sourceResult =
             prepared.value?.let {
                 sourceValueExtractor.element(it, mapping.source!!, configuration)
-            } ?: sourceValueExtractor.extractSourceValue(mapping, jsonContext, configuration)
+            }
+                ?: sourceValueExtractor.extractSourceValue(
+                    mapping,
+                    jsonContext,
+                    configuration,
+                    prepared.source,
+                )
         var srcValue = sourceResult.value
 
         // A source that exists with an explicit null is written as null (unless the policy

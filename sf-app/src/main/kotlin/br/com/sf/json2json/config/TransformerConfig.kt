@@ -1,6 +1,8 @@
 package br.com.sf.json2json.config
 
 import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
+import br.com.sf.json2json.services.CompiledTransformation
+import br.com.sf.json2json.services.SpecCompiler
 import br.com.sf.json2json.transformer.DefaultJsonPathConfiguration
 import br.com.sf.json2json.transformer.JsonTransformer
 import org.springframework.context.annotation.Bean
@@ -15,6 +17,12 @@ import tools.jackson.databind.JacksonModule
 class TransformerConfig {
 
     @Bean fun entityTransformer(): JsonTransformer = JsonTransformer()
+
+    @Bean
+    fun specCompiler(transformer: JsonTransformer) = SpecCompiler { spec ->
+        val compiled = transformer.compile(spec)
+        CompiledTransformation(compiled::transform)
+    }
 
     /** Request bodies and saved specs keep every digit of their numbers, as the engine does. */
     @Bean fun exactNumbers(): JacksonModule = DefaultJsonPathConfiguration.exactNumberModule()

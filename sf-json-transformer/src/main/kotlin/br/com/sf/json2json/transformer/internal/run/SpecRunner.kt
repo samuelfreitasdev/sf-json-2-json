@@ -50,7 +50,7 @@ internal class SpecRunner(
                         }
                     Kind.SINGLE ->
                         executor.executeTransformation(
-                            mapping,
+                            compiled.prepared!!,
                             output,
                             configuration,
                             input,

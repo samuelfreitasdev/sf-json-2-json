@@ -4,7 +4,9 @@ import br.com.sf.json2json.core.transformer.api.EntityTransformerApi
 import br.com.sf.json2json.core.transformer.model.MappingSpec
 import br.com.sf.json2json.core.transformer.model.TracedTransformation
 import br.com.sf.json2json.domain.exception.SpecificationNotFoundException
+import br.com.sf.json2json.domain.model.Specification
 import br.com.sf.json2json.domain.ports.SpecificationPort
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.springframework.stereotype.Service
@@ -18,15 +20,20 @@ import org.springframework.stereotype.Service
 class TransformationService(
     private val specificationPort: SpecificationPort,
     private val transformer: EntityTransformerApi,
+    private val compiler: SpecCompiler,
 ) {
+
+    /** The active version of each saved specification that was run, compiled. */
+    private val compiled = ConcurrentHashMap<String, Compiled>()
 
     /** Transforms [input] with the active version of the specification called [name]. */
     suspend fun transform(name: String, input: Any): Map<String, Any?> {
-        val specification =
-            specificationPort.findActiveByName(name) ?: throw SpecificationNotFoundException(name)
-        return withContext(Dispatchers.Default) {
-            transformer.transform(input, specification.specification)
+        val specification = specificationPort.findActiveByName(name)
+        if (specification == null) {
+            compiled.remove(name)
+            throw SpecificationNotFoundException(name)
         }
+        return withContext(Dispatchers.Default) { compiledFor(specification).run(input) }
     }
 
     /** Transforms [input] with a specification that does not need to be saved. */
@@ -36,4 +43,30 @@ class TransformationService(
     /** Like [transform], plus the input paths each mapping read and the output paths it wrote. */
     suspend fun trace(spec: MappingSpec, input: Any): TracedTransformation =
         withContext(Dispatchers.Default) { transformer.trace(input, spec) }
+
+    /**
+     * The compiled [specification]. The active version is read on every request, and what was
+     * compiled is reused only while it is the same, so a save or a delete made by another instance
+     * of the service is seen at once.
+     */
+    private fun compiledFor(specification: Specification): CompiledTransformation {
+        val cached = compiled[specification.name]
+        if (
+            cached != null &&
+                cached.version == specification.version &&
+                cached.spec == specification.specification
+        ) {
+            return cached.transformation
+        }
+        val transformation = compiler.compile(specification.specification)
+        compiled[specification.name] =
+            Compiled(specification.version, specification.specification, transformation)
+        return transformation
+    }
+
+    private class Compiled(
+        val version: Int,
+        val spec: MappingSpec,
+        val transformation: CompiledTransformation,
+    )
 }

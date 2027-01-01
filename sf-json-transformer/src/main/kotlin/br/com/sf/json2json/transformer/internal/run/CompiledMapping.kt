@@ -2,6 +2,8 @@ package br.com.sf.json2json.transformer.internal.run
 
 import br.com.sf.json2json.core.transformer.model.Mapping
 import br.com.sf.json2json.transformer.internal.path.JsonPathWildcardUtil.isArrayWildCard
+import br.com.sf.json2json.transformer.internal.path.PathSegment
+import br.com.sf.json2json.transformer.internal.path.PreparedMapping
 import com.jayway.jsonpath.JsonPath
 
 /**
@@ -11,12 +13,35 @@ import com.jayway.jsonpath.JsonPath
  */
 internal class CompiledMapping(val index: Int, val mapping: Mapping) {
 
+    private val source: JsonPath? = mapping.source?.let(JsonPath::compile)
+    private val target: JsonPath = JsonPath.compile(mapping.target)
+
     val kind: Kind =
         when {
             isListFill(mapping) -> Kind.LIST_FILL
-            isWildcardExpansion(mapping) -> Kind.WILDCARD_EXPANSION
+            isWildcardExpansion() -> Kind.WILDCARD_EXPANSION
             else -> Kind.SINGLE
         }
+
+    /**
+     * The mapping of a [Kind.SINGLE] run, with its paths compiled: they are the same for every
+     * input. A target that is not definite is left to the run, which reports it.
+     */
+    val prepared: PreparedMapping? =
+        if (kind != Kind.SINGLE) null
+        else
+            PreparedMapping(
+                mapping,
+                target = if (target.isDefinite) PathSegment.parse(target.path) else null,
+                source = source,
+            )
+
+    private fun isWildcardExpansion(): Boolean =
+        source != null &&
+            !source.isDefinite &&
+            !target.isDefinite &&
+            isArrayWildCard(mapping.source!!) &&
+            isArrayWildCard(mapping.target)
 
     enum class Kind {
         /** A constant with wildcards in its target, written into the elements already output. */
@@ -40,13 +65,5 @@ internal class CompiledMapping(val index: Int, val mapping: Mapping) {
 
         private fun isListFill(mapping: Mapping): Boolean =
             mapping.source == null && isArrayWildCard(mapping.target)
-
-        private fun isWildcardExpansion(mapping: Mapping): Boolean {
-            val source = mapping.source ?: return false
-            return !JsonPath.compile(source).isDefinite &&
-                !JsonPath.compile(mapping.target).isDefinite &&
-                isArrayWildCard(source) &&
-                isArrayWildCard(mapping.target)
-        }
     }
 }
