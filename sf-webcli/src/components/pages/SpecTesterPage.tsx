@@ -11,6 +11,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
+import { Hinted } from '../Hinted';
 import { MappingTrace, Spec, MappingSpec, TracedTransformation } from '../../lib/types';
 import { api, ApiError, SpecProblem } from '../../lib/api';
 import { parseJson, pretty } from '../../lib/json';
@@ -305,102 +306,100 @@ export function SpecTesterPage({ specName, example }: SpecTesterPageProps) {
             ))}
           </SelectContent>
         </Select>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              title="Load an example spec with an input to run it on"
-            >
-              <Sparkles />
-              Examples
-              <ChevronDown className="opacity-60" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {EXAMPLE_GROUPS.map((group) => (
-              <DropdownMenuSub key={group.name}>
-                <DropdownMenuSubTrigger>{group.name}</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-72">
-                  {group.examples.map((example) => (
-                    <DropdownMenuItem
-                      key={example.title}
-                      className="flex-col items-start gap-0.5"
-                      onSelect={() => loadExample(example)}
-                    >
-                      <span>{example.title}</span>
-                      <span className="text-xs text-muted-foreground">{example.description}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Hinted hint="Load an example spec with an input to run it on">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Sparkles />
+                Examples
+                <ChevronDown className="opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {EXAMPLE_GROUPS.map((group) => (
+                <DropdownMenuSub key={group.name}>
+                  <DropdownMenuSubTrigger>{group.name}</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="w-72">
+                    {group.examples.map((example) => (
+                      <DropdownMenuItem
+                        key={example.title}
+                        className="flex-col items-start gap-0.5"
+                        onSelect={() => loadExample(example)}
+                      >
+                        <span>{example.title}</span>
+                        <span className="text-xs text-muted-foreground">{example.description}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </Hinted>
         <HighlightModeToggle mode={mode} onChange={setMode} />
-        <Toggle
-          variant="outline"
-          size="sm"
-          pressed={showExpected}
-          onPressedChange={setShowExpected}
-          aria-label="Compare the output with the expected one"
-          title="Compare the output with an expected one and mark the differences"
-          className="px-2.5 text-xs"
-        >
-          <ListChecks />
-          Expected
-        </Toggle>
-        <Toggle
-          variant="outline"
-          size="sm"
-          pressed={showPerformance}
-          onPressedChange={setShowPerformance}
-          aria-label="Show how long the runs take"
-          title="Show how long the runs take, and compare them with a pinned baseline"
-          className="px-2.5 text-xs"
-        >
-          <Gauge />
-          Performance
-        </Toggle>
-        <div
-          className="flex items-center gap-2 px-1"
-          title="On, the engine walks the input for simple wildcard paths instead of asking JsonPath for them. Same output, less memory and time"
-        >
-          <Switch id="direct-paths" checked={directPaths} onCheckedChange={setDirectPaths} />
-          <Label htmlFor="direct-paths" className="text-sm font-normal text-muted-foreground">
-            Direct paths
-          </Label>
-        </div>
-        <div
-          className="flex items-center gap-2 px-1"
-          title="On, the response has no indentation, so it is smaller and quicker to send. The output pane looks the same either way"
-        >
-          <Switch id="compact" checked={compact} onCheckedChange={setCompact} />
-          <Label htmlFor="compact" className="text-sm font-normal text-muted-foreground">
-            Compact response
-          </Label>
-        </div>
-        <div
-          className="flex items-center gap-2 px-1"
-          title="Run again by itself shortly after you stop editing the input or the spec"
-        >
-          <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
-          <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">
-            Auto-run
-          </Label>
-        </div>
-        <Button
-          size="sm"
-          onClick={() => run()}
-          disabled={!ready || running}
-          title="Run the spec on the input; nothing is saved"
-        >
-          {running ? <Loader2 className="animate-spin" /> : <Play />}
-          Run
-          <kbd className="ml-1 rounded bg-primary-foreground/15 px-1.5 font-sans text-[11px]">
-            {isMac ? '⌘' : 'Ctrl'} ↵
-          </kbd>
-        </Button>
+        <Hinted hint="Compare the output with an expected one and mark the differences">
+          <Toggle
+            variant="outline"
+            size="sm"
+            pressed={showExpected}
+            onPressedChange={setShowExpected}
+            aria-label="Compare the output with the expected one"
+            className="px-2.5 text-xs"
+          >
+            <ListChecks />
+            Expected
+          </Toggle>
+        </Hinted>
+        <Hinted hint="Show how long the runs take, and compare them with a pinned baseline">
+          <Toggle
+            variant="outline"
+            size="sm"
+            pressed={showPerformance}
+            onPressedChange={setShowPerformance}
+            aria-label="Show how long the runs take"
+            className="px-2.5 text-xs"
+          >
+            <Gauge />
+            Performance
+          </Toggle>
+        </Hinted>
+        <Hinted hint="On, the engine walks the input for simple wildcard paths instead of asking JsonPath for them. Same output, less memory and time">
+          <div className="flex items-center gap-2 px-1">
+            <Switch id="direct-paths" checked={directPaths} onCheckedChange={setDirectPaths} />
+            <Label htmlFor="direct-paths" className="text-sm font-normal text-muted-foreground">
+              Direct paths
+            </Label>
+          </div>
+        </Hinted>
+        <Hinted hint="On, the response has no indentation, so it is smaller and quicker to send. The output pane looks the same either way">
+          <div className="flex items-center gap-2 px-1">
+            <Switch id="compact" checked={compact} onCheckedChange={setCompact} />
+            <Label htmlFor="compact" className="text-sm font-normal text-muted-foreground">
+              Compact response
+            </Label>
+          </div>
+        </Hinted>
+        <Hinted hint="Run again by itself shortly after you stop editing the input or the spec">
+          <div className="flex items-center gap-2 px-1">
+            <Switch id="auto-run" checked={autoRun} onCheckedChange={setAutoRun} />
+            <Label htmlFor="auto-run" className="text-sm font-normal text-muted-foreground">
+              Auto-run
+            </Label>
+          </div>
+        </Hinted>
+        <Hinted hint="Run the spec on the input; nothing is saved">
+          <Button
+            size="sm"
+            onClick={() => run()}
+            disabled={!ready || running}
+          >
+            {running ? <Loader2 className="animate-spin" /> : <Play />}
+            Run
+            <kbd className="ml-1 rounded bg-primary-foreground/15 px-1.5 font-sans text-[11px]">
+              {isMac ? '⌘' : 'Ctrl'} ↵
+            </kbd>
+          </Button>
+        </Hinted>
       </PageHeader>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 pt-0">

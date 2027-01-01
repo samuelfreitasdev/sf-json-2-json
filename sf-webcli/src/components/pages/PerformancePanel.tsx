@@ -1,4 +1,5 @@
 import { Gauge, Loader2, Pin, PinOff, Repeat, Trash2 } from 'lucide-react';
+import { Hinted } from '../Hinted';
 import type { Timing } from '../../lib/api';
 import { formatBytes, formatMs, percentile } from '../../lib/format';
 import { useSessionState } from '../../lib/hooks';
@@ -98,47 +99,51 @@ export function PerformancePanel({
         </p>
         <div className="ml-auto flex items-center gap-2">
           {baseline ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setBaseline(null)}
-              title="Stop comparing with the pinned medians"
-            >
-              <PinOff />
-              Unpin baseline
-            </Button>
+            <Hinted hint="Stop comparing with the pinned medians">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setBaseline(null)}
+              >
+                <PinOff />
+                Unpin baseline
+              </Button>
+            </Hinted>
           ) : (
+            <Hinted hint="Pin these medians, to compare the next runs with them">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={pin}
+                disabled={same.length === 0}
+              >
+                <Pin />
+                Pin as baseline
+              </Button>
+            </Hinted>
+          )}
+          <Hinted hint={`Run the spec ${BENCHMARK_RUNS} times in a row, for steadier medians`}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onBenchmark}
+              disabled={!canBenchmark || !!benchmark}
+            >
+              {benchmark ? <Loader2 className="animate-spin" /> : <Repeat />}
+              {benchmark ? `Running ${benchmark.done}/${benchmark.total}` : `Run ${BENCHMARK_RUNS}×`}
+            </Button>
+          </Hinted>
+          <Hinted hint="Forget the runs measured so far">
             <Button
               variant="ghost"
               size="sm"
-              onClick={pin}
-              disabled={same.length === 0}
-              title="Pin these medians, to compare the next runs with them"
+              onClick={onClear}
+              disabled={samples.length === 0 || !!benchmark}
             >
-              <Pin />
-              Pin as baseline
+              <Trash2 />
+              Clear
             </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onBenchmark}
-            disabled={!canBenchmark || !!benchmark}
-            title={`Run the spec ${BENCHMARK_RUNS} times in a row, for steadier medians`}
-          >
-            {benchmark ? <Loader2 className="animate-spin" /> : <Repeat />}
-            {benchmark ? `Running ${benchmark.done}/${benchmark.total}` : `Run ${BENCHMARK_RUNS}×`}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClear}
-            disabled={samples.length === 0 || !!benchmark}
-            title="Forget the runs measured so far"
-          >
-            <Trash2 />
-            Clear
-          </Button>
+          </Hinted>
           <CloseButton title="Performance" onClick={onClose} />
         </div>
       </header>

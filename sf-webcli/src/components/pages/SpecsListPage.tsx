@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
+import { Hinted } from '../Hinted';
 import { Spec } from '../../lib/types';
 import { api, ApiError } from '../../lib/api';
 import { timeAgo } from '../../lib/time';
@@ -170,16 +171,17 @@ export function SpecsListPage({ onEditSpec, onDebugSpec }: SpecsListPageProps) {
             className="h-8 w-64 pl-8"
           />
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={addExamples}
-          disabled={addingExamples}
-          title="Save the Debugger's examples as specs, each with its input"
-        >
-          <Sparkles />
-          {addingExamples ? 'Adding…' : 'Add examples'}
-        </Button>
+        <Hinted hint="Save the Debugger's examples as specs, each with its input">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={addExamples}
+            disabled={addingExamples}
+          >
+            <Sparkles />
+            {addingExamples ? 'Adding…' : 'Add examples'}
+          </Button>
+        </Hinted>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           <Plus />
           New spec

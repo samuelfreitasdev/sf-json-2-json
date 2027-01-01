@@ -35,6 +35,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- An (i) icon beside the described actions of the web UI says what each does, on hover, focus or
+  click
 - The controls of the Debugger describe themselves on hover ([#142](https://github.com/samuelfreitasdev/sf-json-2-json/pull/142))
 - `MAX_BODY_SIZE` sets the largest request body the service accepts, still 256 KB by default
   ([#137](https://github.com/samuelfreitasdev/sf-json-2-json/pull/137))
