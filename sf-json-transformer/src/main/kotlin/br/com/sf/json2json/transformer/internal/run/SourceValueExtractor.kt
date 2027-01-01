@@ -43,12 +43,16 @@ internal class SourceValueExtractor {
     /** The operand of [operation]: its constant, or the value at its path (`null` if missing). */
     fun extractOperand(operation: Operation, jsonContext: DocumentContext): Any? {
         val path = operation.operandPath ?: return operation.operand
-        return try {
+        return readOperand(path, jsonContext)
+    }
+
+    /** The value at the operand [path], `null` if missing. */
+    fun readOperand(path: String, jsonContext: DocumentContext): Any? =
+        try {
             jsonContext.read<Any?>(JsonPath.compile(path))
         } catch (_: PathNotFoundException) {
             null
         }
-    }
 
     private fun extractFromJsonPath(
         srcPath: String,

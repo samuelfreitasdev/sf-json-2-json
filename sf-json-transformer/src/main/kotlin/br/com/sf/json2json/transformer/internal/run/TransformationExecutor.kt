@@ -76,6 +76,7 @@ internal class TransformationExecutor(
                 mapping,
                 jsonContext,
                 sourceResult.isConstant,
+                prepared.operand,
             )
 
         // A binary operation without its operand is skipped, like a mapping without its source
@@ -107,13 +108,16 @@ internal class TransformationExecutor(
         mapping: Mapping,
         jsonContext: DocumentContext,
         srcValueIsConstant: Boolean,
+        prepared: Lazy<Any?>?,
     ): Any? {
         val operation = mapping.operation
         if (srcValueIsConstant || operation == null) return srcValue
 
         // The spec validation already rejected unknown operators.
         val operator = operators[operation.operator] ?: return srcValue
-        val operand = sourceValueExtractor.extractOperand(operation, jsonContext)
+        val operand =
+            if (prepared != null) prepared.value
+            else sourceValueExtractor.extractOperand(operation, jsonContext)
         if (operand == null && !operator.unary) return MISSING_OPERAND
 
         // A list (from a deep scan, a filter or a list value) is operated on element by element,

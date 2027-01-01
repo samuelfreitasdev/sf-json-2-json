@@ -15,7 +15,6 @@ docs/measurements/reproduce.sh candidates
 | Idea | What happens today | Measured |
 |------|--------------------|----------|
 | Read explicit `null`s under wildcards without a second, strict read ([#113](https://github.com/samuelfreitasdev/sf-json-2-json/issues/113)) | Each `null` element is read again to tell it from a missing one | 1000 elements: about 1.3 ms with `null`, 0.5 ms with a value |
-| Compile an operand path once per wildcard mapping ([#114](https://github.com/samuelfreitasdev/sf-json-2-json/issues/114)) | It is compiled for each element | Not measured |
 
 The times are for the engine alone: in the service, the database and HTTP take their own.
 A benchmark module with JMH would give steadier figures than the timing loops used here, and
