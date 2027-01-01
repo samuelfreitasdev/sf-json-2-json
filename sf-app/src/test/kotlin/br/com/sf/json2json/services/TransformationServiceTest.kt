@@ -51,7 +51,7 @@ class TransformationServiceTest {
     }
 
     private val service =
-        TransformationService(port, transformer, compiler, DirectPathsEngine(transformer))
+        TransformationService(port, transformer, compiler, JsonPathEngine(transformer))
 
     @Test
     fun `compiles a saved specification once and again only when its active version changes`() =

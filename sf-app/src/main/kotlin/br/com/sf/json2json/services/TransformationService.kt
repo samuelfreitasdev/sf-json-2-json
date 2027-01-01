@@ -23,7 +23,7 @@ class TransformationService(
     private val specificationPort: SpecificationPort,
     private val transformer: EntityTransformerApi,
     private val compiler: SpecCompiler,
-    private val directPaths: DirectPathsEngine,
+    private val jsonPath: JsonPathEngine,
 ) {
 
     /** The active version of each saved specification that was run, compiled. */
@@ -40,13 +40,13 @@ class TransformationService(
     }
 
     /**
-     * Transforms [input] with a specification that does not need to be saved. [direct] picks the
-     * direct path reading prototype; [allocated] receives the bytes the engine allocated.
+     * Transforms [input] with a specification that does not need to be saved. Without [direct],
+     * wildcard paths are read by JsonPath; [allocated] receives the bytes the engine allocated.
      */
     suspend fun transform(
         spec: MappingSpec,
         input: Any,
-        direct: Boolean = false,
+        direct: Boolean = true,
         allocated: (Long) -> Unit = {},
     ): Map<String, Any?> = measured(allocated) { engine(direct).transform(input, spec) }
 
@@ -54,11 +54,11 @@ class TransformationService(
     suspend fun trace(
         spec: MappingSpec,
         input: Any,
-        direct: Boolean = false,
+        direct: Boolean = true,
         allocated: (Long) -> Unit = {},
     ): TracedTransformation = measured(allocated) { engine(direct).trace(input, spec) }
 
-    private fun engine(direct: Boolean) = if (direct) directPaths.transformer else transformer
+    private fun engine(direct: Boolean) = if (direct) transformer else jsonPath.transformer
 
     /** Runs [work] off the event loop, and tells what its thread allocated meanwhile. */
     private suspend fun <T> measured(allocated: (Long) -> Unit, work: () -> T): T =
@@ -97,5 +97,5 @@ class TransformationService(
     )
 }
 
-/** The engine with the direct path reading prototype on. */
-class DirectPathsEngine(val transformer: EntityTransformerApi)
+/** The engine with direct path reading off. */
+class JsonPathEngine(val transformer: EntityTransformerApi)

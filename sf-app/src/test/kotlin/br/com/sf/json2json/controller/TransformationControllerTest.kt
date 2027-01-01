@@ -19,6 +19,23 @@ class TransformationControllerTest : ApiTest() {
     }
 
     @Test
+    fun `indents the response only when asked to`() {
+        val body = """{ "specification": $renameSpec, "input": { "a": 1 } }"""
+        transform(body).expectBody(String::class.java).isEqualTo("""{"b":1}""")
+
+        client
+            .post()
+            .uri("/api/transform?compact=false")
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue(body)
+            .exchange()
+            .expectHeader()
+            .contentType(MediaType.APPLICATION_JSON)
+            .expectBody(String::class.java)
+            .value { assertTrue("\n  \"b\" : 1" in it!!, it) }
+    }
+
+    @Test
     fun `tells how long the engine took in the Server-Timing header of a draft run`() {
         val body = """{ "specification": $renameSpec, "input": { "a": 1 } }"""
 
